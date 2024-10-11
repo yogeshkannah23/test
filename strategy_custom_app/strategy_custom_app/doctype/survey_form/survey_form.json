@@ -12,6 +12,10 @@
   "natural_person",
   "legal_entity",
   "legal_form",
+  "section_break_hgwj",
+  "latitude",
+  "column_break_bhua",
+  "longitude",
   "section_break_uaal",
   "rccm_trade_and_personal_property_credit_register",
   "telephone",
@@ -57,7 +61,8 @@
   "photos_and_documents",
   "column_break_rbcs",
   "secondary_establishments",
-  "servce_map"
+  "section_break_ddgy",
+  "service_map"
  ],
  "fields": [
   {
@@ -345,11 +350,6 @@
    "label": "Secondary establishments"
   },
   {
-   "fieldname": "servce_map",
-   "fieldtype": "Geolocation",
-   "label": "servce map"
-  },
-  {
    "fieldname": "column_break_rbcs",
    "fieldtype": "Column Break"
   },
@@ -358,11 +358,38 @@
    "fieldtype": "Select",
    "label": "Legal Form",
    "options": "NATURAL PERSON\nLIMITED LIABILITY COMPANY\nLIMITED LIABILITY COMPANY\nSOCIETE D'ETAT\nPUBLIC ADMINISTRATIVE ESTABLISHMENT\nNON-GOVERNMENTAL ORGANIZATIONS\nSEMI-PUBLIC COMPANY\nPUBLIC INDUSTRIAL AND COMMERCIAL ESTABLISHMENT\nNATIONAL PUBLIC AUTHORITIES\nDECENTRALIZED PUBLIC AUTHORITIES\nPROFESSIONAL PARTNERSHIP\nSOCI\u00c9T\u00c9 CIVILE DE MOYENS\nLIMITED PARTNERSHIP\nBRANCHES\nLIMITED PARTNERSHIP WITH SHARES\nASSOCIATION\nCIVIL SOCIETY\nSOCI\u00c9T\u00c9 CIVILE IMMOBILI\u00c8RE DE GESTION\nINDIVISION\nSOCI\u00c9T\u00c9 CIVILE IMMOBILI\u00c8RE DE CONSTRUCTION - SALE\nSOCI\u00c9T\u00c9 CIVILE IMMOBILI\u00c8RE D'ATTRIBUTION\nGENERAL PARTNERSHIP\nDE FACTO COMPANY\nLIAISON OFFICE\nCOOPERATIVE\nECONOMIC INTEREST GROUPING\nINTERNATIONAL ORGANIZATIONS\nMISCELLANEOUS\nOPCVM - MUTUAL FUNDS\nSOCIETE UNIPERSONNELLE A RESPONSABILITE LIMITE\nSOCIETE CIVILE PARTICULIERE\nJOINT VENTURE\nSOCI\u00c9T\u00c9 CIVILE IMMOBILI\u00c8RE DE LOCATION\nSOCIETE ANONYME UNIPERSONNELLE\nSingle-member simplified joint stock company"
+  },
+  {
+   "fieldname": "section_break_hgwj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Data",
+   "label": "Latitude"
+  },
+  {
+   "fieldname": "column_break_bhua",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Data",
+   "label": "Longitude"
+  },
+  {
+   "fieldname": "section_break_ddgy",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "service_map",
+   "fieldtype": "Geolocation",
+   "label": "Service Map"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-09 19:40:29.153466",
+ "modified": "2024-10-11 18:18:36.277776",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Survey Form",
