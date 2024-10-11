@@ -389,14 +389,14 @@
   },
   {
    "fieldname": "status",
-   "fieldtype": "Data",
+   "fieldtype": "Select",
    "label": "Status",
    "options": "Completed\nPending"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-11 19:38:18.601534",
+ "modified": "2024-10-11 19:40:40.111310",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Survey Form",
