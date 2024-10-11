@@ -5,12 +5,15 @@ import requests
 from requests.auth import HTTPBasicAuth
 from strategy_custom_app.strategy_custom_app.api import url as URL
 
-env_data = frappe.get_hooks()
+# env_data = frappe.get_hooks()
 
-GEO_SERVER_URL = env_data.get("GEO_SERVER_URL")[0] if env_data.get("GEO_SERVER_URL") else None
-GEO_SERVER_USERNAME = env_data.get("GEO_SERVER_USERNAME")[0] if env_data.get("GEO_SERVER_USERNAME") else None
-GEO_SERVER_PASSWORD = env_data.get("GEO_SERVER_PASSWORD")[0] if env_data.get("GEO_SERVER_PASSWORD") else None
+# GEO_SERVER_URL = env_data.get("GEO_SERVER_URL")[0] if env_data.get("GEO_SERVER_URL") else None
+# GEO_SERVER_USERNAME = env_data.get("GEO_SERVER_USERNAME")[0] if env_data.get("GEO_SERVER_USERNAME") else None
+# GEO_SERVER_PASSWORD = env_data.get("GEO_SERVER_PASSWORD")[0] if env_data.get("GEO_SERVER_PASSWORD") else None
 
+GEO_SERVER_URL = 'https://geoserver.groupstrategy7.com'
+GEO_SERVER_USERNAME='admin'
+GEO_SERVER_PASSWORD='strategy@123'
 
 @frappe.whitelist()
 def get_layers():
