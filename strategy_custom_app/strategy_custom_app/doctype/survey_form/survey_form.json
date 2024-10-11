@@ -12,9 +12,9 @@
   "natural_person",
   "legal_entity",
   "legal_form",
-  "section_break_nhpx",
+  "section_break_hgwj",
   "latitude",
-  "column_break_pajz",
+  "column_break_bhua",
   "longitude",
   "section_break_uaal",
   "rccm_trade_and_personal_property_credit_register",
@@ -61,7 +61,7 @@
   "photos_and_documents",
   "column_break_rbcs",
   "secondary_establishments",
-  "section_break_xizi",
+  "section_break_ddgy",
   "service_map"
  ],
  "fields": [
@@ -69,7 +69,7 @@
    "fieldname": "name_or_business_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Name or Business name",
+   "label": "Name Or Business Name",
    "reqd": 1
   },
   {
@@ -83,7 +83,7 @@
    "fieldname": "natural_person",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Natural person",
+   "label": "Natural Person",
    "options": "Yes\nNo",
    "reqd": 1
   },
@@ -95,7 +95,7 @@
    "fieldname": "legal_entity",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Legal entity",
+   "label": "Legal Entity",
    "reqd": 1
   },
   {
@@ -128,7 +128,7 @@
   {
    "fieldname": "postal_address",
    "fieldtype": "Small Text",
-   "label": "Postal address",
+   "label": "Postal Address",
    "reqd": 1
   },
   {
@@ -139,20 +139,20 @@
    "default": "0",
    "fieldname": "ncc_taxpayer_account_number",
    "fieldtype": "Check",
-   "label": "NCC (Taxpayer account number)",
+   "label": "NCC (Taxpayer Account Number)",
    "reqd": 1
   },
   {
    "fieldname": "non_existent_ncc",
    "fieldtype": "Data",
-   "label": "Non existent NCC",
+   "label": "Non Existent NCC",
    "options": "0000000A",
    "reqd": 1
   },
   {
    "fieldname": "manager_telephone",
    "fieldtype": "Phone",
-   "label": "Manager telephone",
+   "label": "Manager Telephone",
    "reqd": 1
   },
   {
@@ -169,7 +169,7 @@
    "default": "11111111A",
    "fieldname": "ncc_forgotten",
    "fieldtype": "Data",
-   "label": "NCC forgotten",
+   "label": "NCC Forgotten",
    "reqd": 1
   },
   {
@@ -180,7 +180,7 @@
   {
    "fieldname": "head_office__owner_tab",
    "fieldtype": "Tab Break",
-   "label": "HEAD OFFICE / OWNER"
+   "label": "Head Office / Owner"
   },
   {
    "fieldname": "unique_land_identifier_of_ivory_coast",
@@ -201,14 +201,14 @@
   {
    "fieldname": "nature_of_premises",
    "fieldtype": "Data",
-   "label": "Nature of premises",
+   "label": "Nature Of Premises",
    "options": "Data 1\nData 2",
    "reqd": 1
   },
   {
    "fieldname": "annual_rental_value",
    "fieldtype": "Int",
-   "label": "Annual rental value",
+   "label": "Annual Rental Value",
    "reqd": 1
   },
   {
@@ -221,12 +221,12 @@
   {
    "fieldname": "shareholder_or_associate_section",
    "fieldtype": "Section Break",
-   "label": "Shareholder or Associate"
+   "label": "Shareholder Or Associate"
   },
   {
    "fieldname": "last_name_and_first_name",
    "fieldtype": "Data",
-   "label": "Last name and first name"
+   "label": "Last Name and First Name"
   },
   {
    "fieldname": "ncc",
@@ -256,13 +256,13 @@
   {
    "fieldname": "share_capital",
    "fieldtype": "Int",
-   "label": "Share capital",
+   "label": "Share Capital",
    "reqd": 1
   },
   {
    "fieldname": "start_of_activity",
    "fieldtype": "Date",
-   "label": "Start of activity",
+   "label": "Start Of Activity",
    "reqd": 1
   },
   {
@@ -272,14 +272,14 @@
   {
    "fieldname": "main_activity",
    "fieldtype": "Select",
-   "label": "Main activity ",
+   "label": "Main Activity ",
    "options": "Social science research and development, etc.\nDesign office\nQuality control\nCar Inspection\nAdvertising, Product promotion\nHostess and model\nCleaning of premises and areas\nSurveillance, security and guarding\nPrivate detectives\nOther services (aerial photography, etc.)\nLiaison offices\nHoldings\nPre-school and primary education\nGeneral and vocational secondary education\nGeneral and vocational higher education\nContinuing education and other teaching activities (driving school, sewing school, music, dance, etc.)\nHuman health (clinics, medical or dental practices, local infirmaries, biological analysis laboratories, etc.)\nVeterinary services\nSocial action (CNPS, etc.)\nSewage treatment (sewage companies, garbage collectors, civil engineering, etc.)\nPruning\nHairdressing, beauty care\nCouture and haute couture\nPress agencies\nFilm activities\nRadio and television (including local)\nShow promotion\nPhoto lab\nActivities of media libraries, museums, nature reserves (zoo, national parks, etc.)\nGambling (casino, PMU, LOTO, etc.)\nDomestic services\nGeneral administration (Institutions, \u00bf)\nEconomic administration (EPIC, EPA Research institutes)\nPublic health (university hospitals, hospitals, health centers, others)\nOther public prerogative services\nCompulsory social security (CGRAE)\nGrowing and processing palm nuts\nCoconut and copra growing and processing\nOther oilseed crops and processing\nPineapple growing and processing\nMango growing and processing\nGrowing and processing other fruits and vegetables\nGrowing and processing cereals\nGrowing and processing sugar cane\nCotton growing and processing\nRubber tree cultivation and processing\nOther crops and processing of agricultural products\nTuber and plantain cultivation\nGrowing vegetables and condiments\nFruit growing\nFishing and fish farming\nGrowing cocoa\nGrowing coffee\nCotton growing\nSweet banana cultivation\nOther export crops\nForestry\nForestry (logs, timber, firewood, industrial wood)\nCattle breeding\nSheep and goat farming\nPig farming (Pig farming)\nBreeding of equines and other animals (Breeding of horses, dogs, snails, ostriches and other land animals not elsewhere classified).\nActivities ancillary to agriculture (crop treatment and protection, land preparation, etc.)\nBoucher chevillard, Butcher\nDelicatessen\nBaker\nPastry cook\nIce cream maker, curd manufacturer\nCereal, vegetable and tuber grinders, coffee and cocoa decorticators, etc.\nManufacturer of atti\u00e9k\u00e9\nFish smoker\nOil producer\nManufacturer of beverages (alcoholic and non-alcoholic)\nWater bagging and ice maker\nPipefitter\nStaffer\nGlazier\nTilesetter\nCarpenter\nRoofer (sheet metal, tiles)\nElectronic electrician\nRefrigeration technician\nMason\nTile and brick manufacturer\nHouse painter\nPlumber\nShoemaker\nCabinetmaker\nIronmonger\nLocksmith\nFoundry\nStone engraver\nMarble mason\nLeather goods\nCarpenter, coffin maker\nManufacturer of crates and packaging\nCanoe builder and repairer\nJeweller\nSculptor\nWoodturner\nTanner\nCharcoal producer\nGraphic designer\nGraphic designer\nReporter (Photographer, cameraman)\nScreen printer\nNewspaper dispenser\nBoilermaker\nElectrical technician\nManufacturer of textile articles (weavers etc.,)\nManufacturer and repairer of plastic objects (flower pots, mannequins, tarpaulins, sails, etc.).\nRefrigeration specialist\nWatchmaker\nCar repairers (small garages, etc.)\nVulcanizer\nCycle and motorcycle repairer\nAppliance and electronics repairer\nLathe-mill\nCeramist\nDecorator\nPicture framer\nFlorist\nDecorative painter\nArtist painter\nPotter\nFlooring\nUpholsterer\nBonnetier\nHatter\nHairdresser\nEsthetician\nMasseur\nnaturotherapist\nTraditional pharmacopoeia\nDyer, launderer\nPet groomer\nShoe shine\nDrilling and sounding\nOther public works\nReal estate promotions\nBuilding construction (masonry, structural work, repairs)\nInstallation work (electricity, plumbing, telephony, etc.)\nOther building work\nFood and tobacco\nGeneral food and convenience products (boutique, supermarket, etc.)\nRice and sugar trade\nGrocery and bread distribution\nLivestock feed trade\nPet food trade\nCoffee and cocoa exports\nTimber exports\nBanana exports\nCotton exports\nExports of palm oil, peanuts, soybeans, cotton, coconut, etc.\nLatex export\nButcher's and delicatessen\nPoultry and poultry products (eggs)\nLivestock trade (beef, mutton, goats, etc.)\nTrade in new motor vehicles\nSale of cycles, motorcycles and accessories\nUsed vehicle sales\nTrade in industrial equipment and supplies\nDomestic gas trade\nService stations\nPerfumery and sales of beauty and cosmetic products\nTrade in fertilizers, insecticides and other chemical products\nPharmacies, trade in pharmaceutical and veterinary products\nTrade in fabrics and loincloths\nClothing accessories\nLeather goods - travel goods\nTimber trade other than exports (logs, lumber, plywood)\nTrade in flat-pack furniture and assembled wood products\nTrade in coal and firewood\nTrade in metals, building materials and bricks (iron, sheet metal, etc.)\nTrade in electrical, sanitary and plumbing materials\nTrade in recharge cards (telecoms, electronic banking, etc.)\nOptical eyewear\nSale of photographic and cinematographic equipment and video cassettes\nTrade in computer hardware and consumables\nTrade in musical instruments and consumables (records, audio cassettes, etc.)\nOffice furniture and equipment\nDepartment stores and chain stores\nOther specialty stores\nTrade in natural and artificial flowers\nJewelry, watches, gifts, luxury goods\nToy trade\nLayout, decoration\nTrade in beverages, wines and spirits (cellars, depots, sub-depot)\nTrade in packaging and other plastics\nCoffee and cocoa processing\nRice milling\nCotton processing\nFruit and cereal processing\nExploration and extraction of hydrocarbons and natural gas\nExtraction of precious metals (gold, silver, etc.), precious stones (diamonds, emeralds, rubies, etc.)\nRaw salt extraction\nExtraction of other products\nOil refining\nBitumen production\nManufacture of lubricants and other petroleum products\nMeat and meat products industry (raw hides and skins, etc.)\nFish and fish products industry\nWheat flour production\nCattle feed production\nOther cereal-based products\nCocoa processing and chocolate factories\nCoffee processing\nBakery\nPasta manufacturing\nPastries\nCookies\nSugar production (raw or refined cane sugar, sugar syrup)\nConfectionery (sweets etc.)\nButter and cheese production\nOther dairy industries\nBrewing and malting\nProduction of other alcoholic beverages (wine, champagne, gin...)\nTobacco industry, manufacture of tobacco products\nTextile fiber and yarn manufacturing\nManufacture of other textile products\nManufacture of leather and leather products\nManufacture of footwear, except plastic footwear\nPaper and cardboard industry (incl. packaging)\nPublishing of books, brochures, newspapers\nPublishing, reproduction and distribution of musical works\nBasic chemical industry\nManufacture of fertilizers and nitrogen products\nManufacture of soaps, detergents and cosmetics\nOther chemical products\nManufacture of dried rubber\nManufacture of plastic articles\nManufacture of rubber products\nPlastic shoe manufacturing\nGlasses and glassware\nManufacture of building materials\nMetallurgy: Primary steel processing\nMetal fabrication\nWelding, boilermaking, metalworking and metal coating\nManufacture of poles and towers\nHome appliance manufacturing\nManufacture of office machinery and computer equipment\nManufacture of electrical machinery and equipment n.e.c.\nRoad vehicle manufacturing\nAutomotive assembly\nShipbuilding and repair\nManufacture of vehicle accessories (bodywork, seats, tires, etc.)\nFurniture manufacturing\nJoinery, upholstery, manufacture of wooden articles other than furniture (doors, windows, wooden panels)\nVarious industries\nProduction and distribution of gaseous fuels\nIce cream production\nVehicle maintenance and repair (garages, mechanics, sheet metal work, painting)\nMaintenance and repair of bicycles and motorcycles\nRepairs to personal and household goods\nHotels\nMotels (guest rooms)\nRestaurants and bars\nOther restaurants (structured maquis, snack bars, chawarma, etc.)\nNightclubs and casino\nTourism and leisure\nUrban road passenger transport (cabs, transport companies and others...)\nMaritime and lagoon transport\nAir transport\nActivities auxiliary to transport: handling and storage\nIntercity passenger road transport\nRoad haulage (including mortuary transport)\nPipeline transport\nTransit\nOperation of transport infrastructures (ports, airports, bus stations, temporary parking facilities, toll roads, etc.).\nPort activities (pilotage, port towage, maritime consignment)\nAirport activities (airport facilities, air consignors, airspace control, etc.)\nTravel agencies (marketing of air and sea tickets, tourist guides, etc.)\nfreight transport organizations\nCash and parcel transport\nOther auxiliary transport activities (bunkering, etc.)\nPostal and courier activities\nTelecommunications, Internet service providers\nFinancial and stock market intermediation\nBanks\nInsurance and reinsurance (except social security)\nFinancial and insurance auxiliary activities (brokerage, etc.)\nMicrofinance institutions (financial cooperatives)\nShareholding companies\nExchange offices\nLeasing companies\nMoney transfer companies\nRental of real estate and production of housing services (real estate agencies)\nServices provided by non-trading property companies\nHomeowners (Individuals)\nRental of transport equipment.\nRental of machinery and equipment n c a ( agricultural equipment)\nRental of office machines and computer equipment,\nRental of civil engineering equipment\nConstruction equipment rental\nLabor rental\nRental of personal and household goods n.e.c. (videotapes and cassettes furniture household equipment)\nOther rentals\nIT consulting and software development\nLegal, accounting, tax, management consulting and debt collection services\nArchitecture, engineering and other technical activities (technical consulting)\nOther activities (IT, data processing and banking, recruitment agency ...)\nOil suppliers\nMedical and pharmaceutical R&D\nResearch and development in agronomy\nMining contractors\nUnknown activity\nAgricultural cooperatives\nTextile washing and cleaning (dry cleaning)\nCyber Caf\u00e9, word processing and photocopying, phone booths, call center\nRecreational, cultural and sporting activities (sports center, gymnasium, sport fishing, yacht club, etc.)\nPublic education (Universities, Grandes \u00c9coles\u00bf)\nSoy and shea cultivation and processing\nGrowing and processing oranges\nTuber cultivation and processing\nCereal crops (including wheat)\nCultivation of other food crops\nPineapple cultivation\nHorticulture, plants and seeds (flowers, cuttings, etc.)\nAnimal products (eggs, honey, fresh milk, hunting products, etc.)\nActivities related to fishing, fish farming and aquaculture\nOther fisheries and aquaculture (fish farming, turtles, crocodiles, shellfish, and other marine products: seaweed, natural sponges, etc.)\nMachine operator\nBuilding waterproofing\nPlasterer\nBlacksmith\nCouturier, model maker, stylist\nManufacturer of soaps and cosmetics\nSite preparation (earthworks, etc.)\nCivil engineering (road construction, engineering structures and networks, etc.)\nGeneral building maintenance (electricity, painting, waterproofing)\nGeneral trade in imported products\nPineapple exports\nOther exports (shea, mahogany, cashew, etc.)\nTrade in fish and other seawater and inland species\nSales of automotive parts and accessories and other engines\nOil companies distributing fuels and lubricants\nTrade in sanitary materials and equipment\nTrade in new and second-hand shoes and footwear\nSales of crockery, kitchen utensils and containers\nHardware, drugstore (paint, thinner, colorants, etc.)\nTrade in telecommunications equipment and accessories (fixed and mobile telephones, fax machines, etc.)\nStationery and office supplies bookstore\nCrude oil and oilcake production\nProduction of packaged milk (liquid, powder)\nManufacture of other non-dairy food products\nNon-alcoholic beverage production (including mineral water)\nClothing industry\nSawing (sawmills, etc.), slicing, peeling, veneering, planing, wood impregnation\nPrinting, reproduction, screen printing, calligraphy\nManufacture of pharmaceutical products\nManufacture of paints, varnishes, additives, printing inks\nManufacture of other non-metallic mineral products (ceramics, fired bricks, etc.)\nManufacture of general-purpose machinery and mechanical appliances\nManufacture of medical instruments, optics (glasses, lenses) and watches, etc.\nManufacture of other transport equipment (trailers etc.;)\nElectricity generation, collection, transmission and distribution\nMachine maintenance and repair\nMaintenance of networks (telephone, electrical, IT, etc.)\nRail transport\nWashing (cars, carpets and miscellaneous)\nFuneral services (mortuary activities other than mortuary transport (hearse))\nFinishing work (tiling and other floor and wall coverings, joinery, glazing, painting, etc.)\nBuyer of agricultural and processing products\nTrade in agricultural, forestry and industrial equipment\nSales of used automotive parts and accessories and other engines\nTrade in new and second-hand clothing (thrift shop)\nTrade in household appliances, radio-television, other domestic equipment and spare parts\nTrade in other electrical and electronic equipment\nSale of general merchandise (Other general trade)\nProduction of refined oils, margarines and fats\nManufacture of fruit and vegetable products (juices and preserves)\nWeaving, jersey manufacturing and textile finishing (dyeing, printing)\nManufacture of assembled wooden articles, packaging and miscellaneous wooden objects\nManufacture of phytosanitary and insecticide products\nStreet cleaning and waste management\nEmployer, professional, religious, political, trade union, sports and recreational organizations (NGOs, sports clubs, etc.)\nOther personal services (funeral services other than body transport, etc.)\nActivities ancillary to breeding (artificial insemination, etc.) and all services rendered to breeders, excluding veterinary services.)\nOilseed crops (palm, coconut, copra, shea, soy)\nPoultry farming ('Farming of chickens, guinea fowl, turkeys, quail, etc.)\nFish (sea fish, freshwater fish, fresh or chilled fish, fry and farmed fish)\nSmall maquis (Garba, alloco, kiosk, braised meat, braised fish, etc.)\nCement works, concrete or stone structures, asphalt products, bituminous products, etc,\nManufacture of special-purpose machinery\nManufacture of audiovisual and communications equipment (television, radio, cameras, video, fixed and mobile telephones, etc.).\nWater catchment, treatment and distribution (distributed drinking water)\nMaintenance of computer hardware, office equipment and other appliances\nOTHER",
    "reqd": 1
   },
   {
    "fieldname": "details_of_the_main_activity",
    "fieldtype": "Small Text",
-   "label": "Details of the main activity",
+   "label": "Details Of The Main Activity",
    "reqd": 1
   },
   {
@@ -290,19 +290,19 @@
    "default": "0",
    "fieldname": "secondary_activities",
    "fieldtype": "Check",
-   "label": "Secondary activities ",
+   "label": "Secondary Activities ",
    "reqd": 1
   },
   {
    "fieldname": "details_of_secondary_activities",
    "fieldtype": "Small Text",
-   "label": "Details of secondary activities",
+   "label": "Details Of Secondary Activities",
    "reqd": 1
   },
   {
    "fieldname": "number_of_establishments",
    "fieldtype": "Int",
-   "label": "Number of establishments",
+   "label": "Number Of Establishments",
    "reqd": 1
   },
   {
@@ -312,7 +312,7 @@
   {
    "fieldname": "number_of_employees",
    "fieldtype": "Int",
-   "label": "Number of employees",
+   "label": "Number Of Employees",
    "reqd": 1
   },
   {
@@ -324,14 +324,14 @@
   {
    "fieldname": "tax_regime",
    "fieldtype": "Select",
-   "label": "Tax regime",
+   "label": "Tax Regime",
    "options": "Data 1",
    "reqd": 1
   },
   {
    "fieldname": "additional_information_tab",
    "fieldtype": "Tab Break",
-   "label": "Additional information"
+   "label": "Additional Information"
   },
   {
    "fieldname": "observations",
@@ -341,7 +341,7 @@
   {
    "fieldname": "photos_and_documents",
    "fieldtype": "Attach",
-   "label": "Photos and documents"
+   "label": "Photos and Documents"
   },
   {
    "description": "(Number of proposals in reference to the number of establishments entered on the previous form)\n",
@@ -356,20 +356,11 @@
   {
    "fieldname": "legal_form",
    "fieldtype": "Select",
-   "label": "Legal form",
+   "label": "Legal Form",
    "options": "NATURAL PERSON\nLIMITED LIABILITY COMPANY\nLIMITED LIABILITY COMPANY\nSOCIETE D'ETAT\nPUBLIC ADMINISTRATIVE ESTABLISHMENT\nNON-GOVERNMENTAL ORGANIZATIONS\nSEMI-PUBLIC COMPANY\nPUBLIC INDUSTRIAL AND COMMERCIAL ESTABLISHMENT\nNATIONAL PUBLIC AUTHORITIES\nDECENTRALIZED PUBLIC AUTHORITIES\nPROFESSIONAL PARTNERSHIP\nSOCI\u00c9T\u00c9 CIVILE DE MOYENS\nLIMITED PARTNERSHIP\nBRANCHES\nLIMITED PARTNERSHIP WITH SHARES\nASSOCIATION\nCIVIL SOCIETY\nSOCI\u00c9T\u00c9 CIVILE IMMOBILI\u00c8RE DE GESTION\nINDIVISION\nSOCI\u00c9T\u00c9 CIVILE IMMOBILI\u00c8RE DE CONSTRUCTION - SALE\nSOCI\u00c9T\u00c9 CIVILE IMMOBILI\u00c8RE D'ATTRIBUTION\nGENERAL PARTNERSHIP\nDE FACTO COMPANY\nLIAISON OFFICE\nCOOPERATIVE\nECONOMIC INTEREST GROUPING\nINTERNATIONAL ORGANIZATIONS\nMISCELLANEOUS\nOPCVM - MUTUAL FUNDS\nSOCIETE UNIPERSONNELLE A RESPONSABILITE LIMITE\nSOCIETE CIVILE PARTICULIERE\nJOINT VENTURE\nSOCI\u00c9T\u00c9 CIVILE IMMOBILI\u00c8RE DE LOCATION\nSOCIETE ANONYME UNIPERSONNELLE\nSingle-member simplified joint stock company"
   },
   {
-   "fieldname": "service_map",
-   "fieldtype": "Geolocation",
-   "label": "service map"
-  },
-  {
-   "fieldname": "section_break_xizi",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "section_break_nhpx",
+   "fieldname": "section_break_hgwj",
    "fieldtype": "Section Break"
   },
   {
@@ -378,18 +369,27 @@
    "label": "Latitude"
   },
   {
-   "fieldname": "column_break_pajz",
+   "fieldname": "column_break_bhua",
    "fieldtype": "Column Break"
   },
   {
    "fieldname": "longitude",
    "fieldtype": "Data",
    "label": "Longitude"
+  },
+  {
+   "fieldname": "section_break_ddgy",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "service_map",
+   "fieldtype": "Geolocation",
+   "label": "Service Map"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-11 18:05:44.369110",
+ "modified": "2024-10-11 18:18:36.277776",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Survey Form",
