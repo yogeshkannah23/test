@@ -1,0 +1,19 @@
+{
+ "content": null,
+ "creation": "2024-10-11 13:07:01.501445",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2024-10-11 13:07:01.501445",
+ "modified_by": "Administrator",
+ "module": "Strategy Custom App",
+ "name": "geoserver-layer",
+ "owner": "Administrator",
+ "page_name": "geoserver-layer",
+ "roles": [],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "geoserver layer"
+}

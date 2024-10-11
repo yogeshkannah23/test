@@ -1,3 +1,8 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 app_name = "strategy_custom_app"
 app_title = "Strategy Custom App"
 app_publisher = "Oumar"
@@ -160,7 +165,7 @@ app_license = "mit"
 # ------------------------------
 #
 # override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "strategy_custom_app.event.get_events"
+# 	"frappe.core.doctype.user.user.sign_up": "strategy_custom_app.strategy_custom_app.api.sign_up"
 # }
 #
 # each overriding function accepts a `data` argument;
@@ -227,3 +232,6 @@ app_license = "mit"
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
+GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
+GEO_SERVER_USERNAME=os.getenv("USERNAME")
+GEO_SERVER_PASSWORD=os.getenv("PASSWORD")

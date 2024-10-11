@@ -8,6 +8,7 @@
   "taxpayer_identification_tab",
   "name_or_business_name",
   "acronym",
+  "status",
   "column_break_fkny",
   "natural_person",
   "legal_entity",
@@ -385,11 +386,17 @@
    "fieldname": "service_map",
    "fieldtype": "Geolocation",
    "label": "Service Map"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Completed\nPending"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-11 18:18:36.277776",
+ "modified": "2024-10-11 19:40:40.111310",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Survey Form",
