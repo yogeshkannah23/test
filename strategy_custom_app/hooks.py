@@ -1,8 +1,3 @@
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
 app_name = "strategy_custom_app"
 app_title = "Strategy Custom App"
 app_publisher = "Oumar"
@@ -231,7 +226,3 @@ app_license = "mit"
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
-
-GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
-GEO_SERVER_USERNAME=os.getenv("USERNAME")
-GEO_SERVER_PASSWORD=os.getenv("PASSWORD")
