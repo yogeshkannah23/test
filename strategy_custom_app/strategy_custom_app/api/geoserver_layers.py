@@ -27,3 +27,16 @@ def get_layers():
         return layer_names
     else:
         frappe.logger().error("Unable to fetch geoserver layers")
+
+
+@frappe.whitelist(allow_guest=True)
+def get_env_variables():
+    GEO_SERVER_URL= os.getenv('GEO_SERVER_URL')
+    GEO_SERVER_USERNAME= os.getenv('GEO_SERVER_USERNAME')
+    GEO_SERVER_PASSWORD= os.getenv('GEO_SERVER_PASSWORD')
+
+    return {
+        "GEO_SERVER_URL": GEO_SERVER_URL,
+        "GEO_SERVER_USERNAME": GEO_SERVER_USERNAME,
+        "GEO_SERVER_PASSWORD": GEO_SERVER_PASSWORD
+    }
