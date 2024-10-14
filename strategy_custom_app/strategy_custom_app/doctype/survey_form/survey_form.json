@@ -1,6 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "SF-.YYYY.-.MM.-.####",
  "creation": "2024-10-09 18:03:50.734735",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -396,10 +397,11 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-11 19:40:40.111310",
+ "modified": "2024-10-14 15:16:47.468253",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Survey Form",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
