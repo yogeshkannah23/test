@@ -5,13 +5,10 @@ frappe.pages['geoserver-layer'].on_page_load = function(wrapper) {
         single_column: true
     });
 
-    // $(wrapper).find('.page-content').html(`
-    //     <div id="map"></div>
-    // `);
     $(frappe.render_template("geoserver_layer"), {}).appendTo(page.main);
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const fullLayer = urlParams.get('layer');
+    const currentUrl = window.location.href;
+    const fullLayer = decodeURIComponent(currentUrl.split('/').pop())
     const [workspace, layer_name] = fullLayer.split(':');
 
     var map = L.map('map').setView([5.300, -3.950], 14); 
