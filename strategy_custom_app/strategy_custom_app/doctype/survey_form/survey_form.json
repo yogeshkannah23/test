@@ -26,11 +26,9 @@
   "postal_address",
   "section_break_uwhi",
   "ncc_taxpayer_account_number",
-  "non_existent_ncc",
   "manager_telephone",
   "column_break_rzty",
-  "existing_ncc",
-  "ncc_forgotten",
+  "ncc_tan",
   "head_office__owner_tab",
   "unique_land_identifier_of_ivory_coast",
   "pada",
@@ -47,6 +45,7 @@
   "activities_tab",
   "share_capital",
   "start_of_activity",
+  "activity_type",
   "column_break_30ne",
   "main_activity",
   "details_of_the_main_activity",
@@ -62,9 +61,7 @@
   "observations",
   "photos_and_documents",
   "column_break_rbcs",
-  "secondary_establishments",
-  "section_break_ddgy",
-  "service_map"
+  "secondary_establishments"
  ],
  "fields": [
   {
@@ -79,6 +76,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Acronym",
+   "options": "[^a-zA-Z0-9]",
    "reqd": 1
   },
   {
@@ -108,6 +106,7 @@
    "fieldname": "rccm_trade_and_personal_property_credit_register",
    "fieldtype": "Data",
    "label": "RCCM (Trade and Personal Property Credit Register)",
+   "options": "[^a-zA-Z0-9]",
    "reqd": 1
   },
   {
@@ -138,20 +137,6 @@
    "fieldtype": "Section Break"
   },
   {
-   "default": "0",
-   "fieldname": "ncc_taxpayer_account_number",
-   "fieldtype": "Check",
-   "label": "NCC (Taxpayer Account Number)",
-   "reqd": 1
-  },
-  {
-   "fieldname": "non_existent_ncc",
-   "fieldtype": "Data",
-   "label": "Non Existent NCC",
-   "options": "0000000A",
-   "reqd": 1
-  },
-  {
    "fieldname": "manager_telephone",
    "fieldtype": "Phone",
    "label": "Manager Telephone",
@@ -160,19 +145,6 @@
   {
    "fieldname": "column_break_rzty",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "existing_ncc",
-   "fieldtype": "Data",
-   "label": "Existing NCC",
-   "reqd": 1
-  },
-  {
-   "default": "11111111A",
-   "fieldname": "ncc_forgotten",
-   "fieldtype": "Data",
-   "label": "NCC Forgotten",
-   "reqd": 1
   },
   {
    "fieldname": "taxpayer_identification_tab",
@@ -188,12 +160,14 @@
    "fieldname": "unique_land_identifier_of_ivory_coast",
    "fieldtype": "Data",
    "label": "Unique Land Identifier of Ivory Coast",
+   "options": "[^a-zA-Z0-9]",
    "reqd": 1
   },
   {
    "fieldname": "pada",
    "fieldtype": "Data",
    "label": "PADA (Addressing Project for Roads and Public Places in the District of Abidjan)",
+   "options": "[^a-zA-Z0-9]",
    "reqd": 1
   },
   {
@@ -209,7 +183,7 @@
   },
   {
    "fieldname": "annual_rental_value",
-   "fieldtype": "Int",
+   "fieldtype": "Currency",
    "label": "Annual Rental Value",
    "reqd": 1
   },
@@ -233,7 +207,8 @@
   {
    "fieldname": "ncc",
    "fieldtype": "Data",
-   "label": "NCC"
+   "label": "NCC",
+   "options": "[^a-zA-Z0-9]"
   },
   {
    "fieldname": "column_break_f1sa",
@@ -241,7 +216,7 @@
   },
   {
    "fieldname": "shareholder_telephone",
-   "fieldtype": "Data",
+   "fieldtype": "Phone",
    "label": "Shareholder Telephone"
   },
   {
@@ -257,7 +232,7 @@
   },
   {
    "fieldname": "share_capital",
-   "fieldtype": "Int",
+   "fieldtype": "Currency",
    "label": "Share Capital",
    "reqd": 1
   },
@@ -319,7 +294,7 @@
   },
   {
    "fieldname": "turnover",
-   "fieldtype": "Int",
+   "fieldtype": "Currency",
    "label": "Turnover",
    "reqd": 1
   },
@@ -327,7 +302,7 @@
    "fieldname": "tax_regime",
    "fieldtype": "Select",
    "label": "Tax Regime",
-   "options": "Data 1",
+   "options": "LIBELLE_REGIME\nR\u00c9GIME DU R\u00c9EL NORMAL\nSIMPLIFIED ACTUAL SYSTEM\nSYNTHETIC TAX SYSTEM\nNON-COMMERCIAL PROFITS REGIME\nEMPLOYERS' PLAN\nWITHOUT PLAN\nTRANSPORTERS\nFLAT-RATE TAX FOR SMALL TRADERS AND CRAFTSMEN\nBRANCHES\nENTREPRENEURSHIP REGIME\nMICROENTERPRISE REGIMEc",
    "reqd": 1
   },
   {
@@ -338,7 +313,7 @@
   {
    "fieldname": "observations",
    "fieldtype": "Data",
-   "label": "Observations"
+   "label": "Additional Information"
   },
   {
    "fieldname": "photos_and_documents",
@@ -380,24 +355,35 @@
    "label": "Longitude"
   },
   {
-   "fieldname": "section_break_ddgy",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "service_map",
-   "fieldtype": "Geolocation",
-   "label": "Service Map"
-  },
-  {
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
    "options": "Completed\nPending"
+  },
+  {
+   "fieldname": "ncc_taxpayer_account_number",
+   "fieldtype": "Select",
+   "label": "NCC (Taxpayer Account Number)",
+   "options": "Existing NCC\nNon Existent NCC\nNCC Forgotten",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ncc_tan",
+   "fieldtype": "Data",
+   "label": "NCC TAN",
+   "options": "[^a-zA-Z0-9]",
+   "reqd": 1
+  },
+  {
+   "fieldname": "activity_type",
+   "fieldtype": "Select",
+   "label": "Activity type",
+   "options": "LIBEL\nIndustry\nTrade\nServices"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-14 15:16:47.468253",
+ "modified": "2024-10-15 12:23:33.592805",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Survey Form",
