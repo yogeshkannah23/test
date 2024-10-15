@@ -6,10 +6,6 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "cadastral_parcel_tab",
-  "section",
-  "ilots",
-  "lots",
   "taxpayer_identification_tab",
   "name_or_business_name",
   "acronym",
@@ -110,6 +106,7 @@
    "fieldname": "rccm_trade_and_personal_property_credit_register",
    "fieldtype": "Data",
    "label": "RCCM (Trade and Personal Property Credit Register)",
+   "options": "[^a-zA-Z0-9]",
    "reqd": 1
   },
   {
@@ -163,12 +160,14 @@
    "fieldname": "unique_land_identifier_of_ivory_coast",
    "fieldtype": "Data",
    "label": "Unique Land Identifier of Ivory Coast",
+   "options": "[^a-zA-Z0-9]",
    "reqd": 1
   },
   {
    "fieldname": "pada",
    "fieldtype": "Data",
    "label": "PADA (Addressing Project for Roads and Public Places in the District of Abidjan)",
+   "options": "[^a-zA-Z0-9]",
    "reqd": 1
   },
   {
@@ -208,7 +207,8 @@
   {
    "fieldname": "ncc",
    "fieldtype": "Data",
-   "label": "NCC"
+   "label": "NCC",
+   "options": "[^a-zA-Z0-9]"
   },
   {
    "fieldname": "column_break_f1sa",
@@ -371,7 +371,7 @@
    "fieldname": "ncc_tan",
    "fieldtype": "Data",
    "label": "NCC TAN",
-   "options": "[a-zA-Z0-9]+",
+   "options": "[^a-zA-Z0-9]",
    "reqd": 1
   },
   {
@@ -379,31 +379,11 @@
    "fieldtype": "Select",
    "label": "Activity type",
    "options": "LIBEL\nIndustry\nTrade\nServices"
-  },
-  {
-   "fieldname": "cadastral_parcel_tab",
-   "fieldtype": "Tab Break",
-   "label": "Cadastral Parcel"
-  },
-  {
-   "fieldname": "section",
-   "fieldtype": "Select",
-   "label": "Section"
-  },
-  {
-   "fieldname": "ilots",
-   "fieldtype": "Select",
-   "label": "Ilots"
-  },
-  {
-   "fieldname": "lots",
-   "fieldtype": "Select",
-   "label": "Lots"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-15 11:36:35.096689",
+ "modified": "2024-10-15 12:23:33.592805",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Survey Form",
