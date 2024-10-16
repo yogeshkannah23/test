@@ -6,6 +6,15 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "cadastral__parcel_tab",
+  "section",
+  "ilots",
+  "column_break_devn",
+  "lots",
+  "cadastral_parcel",
+  "cadastral_created_by_map",
+  "section_break_gpnr",
+  "surveys",
   "taxpayer_identification_tab",
   "name_or_business_name",
   "acronym",
@@ -69,14 +78,15 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Name Or Business Name",
-   "reqd": 1
+   "reqd": 1,
+   "translatable": 1
   },
   {
    "fieldname": "acronym",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Acronym",
-   "options": "[^a-zA-Z0-9]",
+   "options": "Alpha Numeric",
    "reqd": 1
   },
   {
@@ -85,7 +95,8 @@
    "in_list_view": 1,
    "label": "Natural Person",
    "options": "Yes\nNo",
-   "reqd": 1
+   "reqd": 1,
+   "translatable": 1
   },
   {
    "fieldname": "column_break_fkny",
@@ -106,7 +117,7 @@
    "fieldname": "rccm_trade_and_personal_property_credit_register",
    "fieldtype": "Data",
    "label": "RCCM (Trade and Personal Property Credit Register)",
-   "options": "[^a-zA-Z0-9]",
+   "options": "Alpha Numeric",
    "reqd": 1
   },
   {
@@ -160,14 +171,14 @@
    "fieldname": "unique_land_identifier_of_ivory_coast",
    "fieldtype": "Data",
    "label": "Unique Land Identifier of Ivory Coast",
-   "options": "[^a-zA-Z0-9]",
+   "options": "Alpha Numeric",
    "reqd": 1
   },
   {
    "fieldname": "pada",
    "fieldtype": "Data",
    "label": "PADA (Addressing Project for Roads and Public Places in the District of Abidjan)",
-   "options": "[^a-zA-Z0-9]",
+   "options": "Alpha Numeric",
    "reqd": 1
   },
   {
@@ -208,7 +219,7 @@
    "fieldname": "ncc",
    "fieldtype": "Data",
    "label": "NCC",
-   "options": "[^a-zA-Z0-9]"
+   "options": "Alpha Numeric"
   },
   {
    "fieldname": "column_break_f1sa",
@@ -371,7 +382,7 @@
    "fieldname": "ncc_tan",
    "fieldtype": "Data",
    "label": "NCC TAN",
-   "options": "[^a-zA-Z0-9]",
+   "options": "Alpha Numeric",
    "reqd": 1
   },
   {
@@ -379,11 +390,55 @@
    "fieldtype": "Select",
    "label": "Activity type",
    "options": "LIBEL\nIndustry\nTrade\nServices"
+  },
+  {
+   "fieldname": "cadastral__parcel_tab",
+   "fieldtype": "Tab Break",
+   "label": "Cadastral  Parcel"
+  },
+  {
+   "fieldname": "section",
+   "fieldtype": "Select",
+   "label": "Section"
+  },
+  {
+   "fieldname": "ilots",
+   "fieldtype": "Data",
+   "label": "ILOTS"
+  },
+  {
+   "fieldname": "column_break_devn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lots",
+   "fieldtype": "Data",
+   "label": "LOTS"
+  },
+  {
+   "fieldname": "cadastral_parcel",
+   "fieldtype": "Data",
+   "label": "Cadastral Parcel"
+  },
+  {
+   "fieldname": "section_break_gpnr",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "surveys",
+   "fieldtype": "Geolocation",
+   "label": "Surveys"
+  },
+  {
+   "default": "0",
+   "fieldname": "cadastral_created_by_map",
+   "fieldtype": "Check",
+   "label": "cadastral created by map"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-15 12:23:33.592805",
+ "modified": "2024-10-16 18:40:17.013479",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Survey Form",

@@ -23,7 +23,7 @@ frappe.pages['layers-preview'].on_page_load = function(wrapper) {
                 layers.forEach(layer => {
                     layers_html += `<tr>
                                         <td>${layer.name}</td>
-                                        <td><a class="redirect_link" onclick="window.open('/app/geoserver-layer/${layer.href}', '_blank', 'noopener noreferrer')">Click here</a></td>
+                                        <td><a class="redirect_link" onclick="window.open('${layer.href}', '_blank', 'noopener noreferrer')">Click here</a></td>
                                     </tr>`;
                 });
             
