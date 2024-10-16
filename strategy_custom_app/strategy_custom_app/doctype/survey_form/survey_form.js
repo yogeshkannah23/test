@@ -35,5 +35,100 @@ frappe.ui.form.on("Survey Form", {
     ncc: function(frm){
         value = frm.doc.ncc.replace(/[^a-zA-Z0-9]/g, '');
         cur_frm.set_value('ncc', value)
+    },
+    refresh: function(frm){
+        frappe.call({
+            method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_geoserver_layers',
+            callback: function(response) {
+                if (response.message) {
+                    
+                    set_field_options("section", response.message)
+                    
+                } 
+            }
+        });
+        map()
+    },
+
+    section: function(frm){
+        if (!frm.doc.cadastral_created_by_map){
+            frappe.call({
+                method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_ilots_layers',
+                args: {'section': frm.doc.section},
+                callback: function(response) {
+                    if (response.message) {
+                        set_field_options("ilots", response.message)
+                    } 
+                }
+            });
+        }
+    },
+    ilots: function(frm){
+        if (!frm.doc.cadastral_created_by_map){
+            frappe.call({
+                method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_lots_layers',
+                args: {'section': frm.doc.section, 'ilots': frm.doc.ilots},
+                callback: function(response) {
+                    if (response.message) {
+                        set_field_options("lots", response.message)
+                    }
+                }
+            })
+        }
+    },
+    lots: function(frm){
+        if (!frm.doc.cadastral_created_by_map){
+            frappe.call({
+                method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_cadastral_layers',
+                args: {'lots': frm.doc.lots},
+                callback: function(response) {
+                    if (response.message) {
+                        
+                        frm.set_value("cadastral_parcel", response.message)
+                    } else {
+                        frappe.msgprint(__('Failed to fetch data from GeoServer'));
+                    }
+                }
+            });
+        }
+        
+    },
+    surveys: function(frm){
+        map()
+        const coordinates =  JSON.parse(frm.doc.surveys)['features'][0]['geometry']['coordinates'];
+
+        const long = coordinates[0];
+        const latitude = coordinates[1];
+        frappe.call({
+            method: 'strategy_custom_app.strategy_custom_app.api.geoserver_layers.geospatial_data',
+            args: {'long': long, 'lat': latitude},
+            callback: function(response) {
+                if (response.message) {
+                    frm.set_value("cadastral_parcel", response.message['cadastral_parcel'])
+                    frm.set_value("lots", response.message['lots'])
+                    frm.set_value("ilots", response.message['ilots'])
+                    frm.set_value("section", response.message['section'])
+                    frm.set_value("cadastral_created_by_map", 1)
+                } 
+            }
+        });
     }
+
 });
+
+function map(){
+    const map = cur_frm.get_field('surveys').map
+
+    const tileLayer = L.tileLayer.wms(`https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement/wms`, {
+                        layers: '	donness_app_recensement:LOTS',
+                        format: 'image/png',
+                        transparent: true,
+                        version: '1.1.0',
+                        attribution: 'GeoServer WMS'
+                    }).addTo(map);
+
+    tileLayer.addTo(map);
+    map.setView([5.300, -3.980], 14);
+    cur_frm.get_field('surveys').map.invalidateSize();
+
+}
