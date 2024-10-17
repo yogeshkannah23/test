@@ -11,7 +11,7 @@ GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
-class SurveyForm(Document):
+class Enterprise(Document):
 	pass
 
 

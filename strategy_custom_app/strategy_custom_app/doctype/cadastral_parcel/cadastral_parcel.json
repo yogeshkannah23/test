@@ -1,0 +1,147 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format: CP-{YYYY}-{MM}-{DD}-{#####}",
+ "creation": "2024-10-17 11:40:43.388250",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section",
+  "ilots",
+  "column_break_otzm",
+  "lots",
+  "cadastral_parcel",
+  "section_break_oxfx",
+  "cadastral_parcel_address",
+  "column_break_rxlj",
+  "user",
+  "section_break_kgeh",
+  "latitude",
+  "created_datetime",
+  "column_break_pwki",
+  "longitude",
+  "status",
+  "section_break_fvgr",
+  "survey",
+  "section_break_cysn",
+  "enterprise"
+ ],
+ "fields": [
+  {
+   "fieldname": "section",
+   "fieldtype": "Data",
+   "label": "Section"
+  },
+  {
+   "fieldname": "ilots",
+   "fieldtype": "Data",
+   "label": "ILOTS"
+  },
+  {
+   "fieldname": "column_break_otzm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lots",
+   "fieldtype": "Data",
+   "label": "LOTS"
+  },
+  {
+   "fieldname": "cadastral_parcel",
+   "fieldtype": "Data",
+   "label": "Cadastral Parcel"
+  },
+  {
+   "fieldname": "section_break_fvgr",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "survey",
+   "fieldtype": "Geolocation",
+   "label": "Survey"
+  },
+  {
+   "fieldname": "section_break_cysn",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "enterprise",
+   "fieldtype": "Table",
+   "label": "Enterprise",
+   "options": "Cadastral Parcel Enterprise"
+  },
+  {
+   "fieldname": "section_break_kgeh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Data",
+   "label": "Latitude"
+  },
+  {
+   "fieldname": "column_break_pwki",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Data",
+   "label": "Longitude"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Issue\nCompleted\nPending"
+  },
+  {
+   "fieldname": "section_break_oxfx",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "cadastral_parcel_address",
+   "fieldtype": "Data",
+   "label": "Cadastral Parcel Address"
+  },
+  {
+   "fieldname": "column_break_rxlj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "created_datetime",
+   "fieldtype": "Datetime",
+   "label": "Created DateTime"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-10-17 14:38:52.223162",
+ "modified_by": "Administrator",
+ "module": "Strategy Custom App",
+ "name": "Cadastral Parcel",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

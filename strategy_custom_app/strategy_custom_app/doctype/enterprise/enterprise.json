@@ -1,24 +1,15 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "SF-.YYYY.-.MM.-.####",
+ "autoname": "ENP-.YYYY.-.MM.-.DD.-.####",
  "creation": "2024-10-09 18:03:50.734735",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "cadastral__parcel_tab",
-  "section",
-  "ilots",
-  "column_break_devn",
-  "lots",
-  "cadastral_parcel",
-  "cadastral_created_by_map",
-  "section_break_gpnr",
-  "surveys",
   "taxpayer_identification_tab",
   "name_or_business_name",
   "acronym",
-  "status",
+  "enterprise_creation_time",
   "column_break_fkny",
   "natural_person",
   "legal_entity",
@@ -366,12 +357,6 @@
    "label": "Longitude"
   },
   {
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "label": "Status",
-   "options": "Completed\nPending"
-  },
-  {
    "fieldname": "ncc_taxpayer_account_number",
    "fieldtype": "Select",
    "label": "NCC (Taxpayer Account Number)",
@@ -392,56 +377,17 @@
    "options": "LIBEL\nIndustry\nTrade\nServices"
   },
   {
-   "fieldname": "cadastral__parcel_tab",
-   "fieldtype": "Tab Break",
-   "label": "Cadastral  Parcel"
-  },
-  {
-   "fieldname": "section",
-   "fieldtype": "Select",
-   "label": "Section"
-  },
-  {
-   "fieldname": "ilots",
-   "fieldtype": "Data",
-   "label": "ILOTS"
-  },
-  {
-   "fieldname": "column_break_devn",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "lots",
-   "fieldtype": "Data",
-   "label": "LOTS"
-  },
-  {
-   "fieldname": "cadastral_parcel",
-   "fieldtype": "Data",
-   "label": "Cadastral Parcel"
-  },
-  {
-   "fieldname": "section_break_gpnr",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "surveys",
-   "fieldtype": "Geolocation",
-   "label": "Surveys"
-  },
-  {
-   "default": "0",
-   "fieldname": "cadastral_created_by_map",
-   "fieldtype": "Check",
-   "label": "cadastral created by map"
+   "fieldname": "enterprise_creation_time",
+   "fieldtype": "Datetime",
+   "label": "Enterprise Creation Time"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-16 18:40:17.013479",
+ "modified": "2024-10-17 14:27:25.438756",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
- "name": "Survey Form",
+ "name": "Enterprise",
  "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
