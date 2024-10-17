@@ -37,23 +37,28 @@ frappe.ui.form.on("Enterprise", {
         cur_frm.set_value('ncc', value)
     },
     refresh: function(frm){
-        frappe.call({
-            method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_geoserver_layers',
-            callback: function(response) {
-                if (response.message) {
+        // frappe.call({
+        //     method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.fetch_geoserver_layers',
+        //     callback: function(response) {
+        //         if (response.message) {
                     
-                    set_field_options("section", response.message)
+        //             set_field_options("section", response.message)
                     
-                } 
-            }
-        });
-        map()
+        //         } 
+        //     }
+        // });
+        // map()
+    },
+    after_save: function(frm){
+        if (frm.doc.cadastral_parent) {
+            frappe.set_route('Form', 'cadastral-parcel', frm.doc.cadastral_parent);
+        }
     },
 
     section: function(frm){
         if (!frm.doc.cadastral_created_by_map){
             frappe.call({
-                method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_ilots_layers',
+                method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.fetch_ilots_layers',
                 args: {'section': frm.doc.section},
                 callback: function(response) {
                     if (response.message) {
@@ -66,7 +71,7 @@ frappe.ui.form.on("Enterprise", {
     ilots: function(frm){
         if (!frm.doc.cadastral_created_by_map){
             frappe.call({
-                method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_lots_layers',
+                method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.fetch_lots_layers',
                 args: {'section': frm.doc.section, 'ilots': frm.doc.ilots},
                 callback: function(response) {
                     if (response.message) {
@@ -79,7 +84,7 @@ frappe.ui.form.on("Enterprise", {
     lots: function(frm){
         if (!frm.doc.cadastral_created_by_map){
             frappe.call({
-                method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_cadastral_layers',
+                method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.fetch_cadastral_layers',
                 args: {'lots': frm.doc.lots},
                 callback: function(response) {
                     if (response.message) {
