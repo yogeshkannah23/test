@@ -4,11 +4,19 @@
 frappe.ui.form.on("Cadastral Parcel", {
 	refresh(frm) {
         map()
+        frm.set_query('enterprise', function() {
+            return {
+                filters: {
+                    'parent': frm.doc.name
+                }
+            };
+        });
 	},
+
     // section: function(frm){
     //     if (!frm.doc.cadastral_created_by_map){
     //         frappe.call({
-    //             method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_ilots_layers',
+    //             method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.fetch_ilots_layers',
     //             args: {'section': frm.doc.section},
     //             callback: function(response) {
     //                 if (response.message) {
@@ -21,7 +29,7 @@ frappe.ui.form.on("Cadastral Parcel", {
     // ilots: function(frm){
     //     if (!frm.doc.cadastral_created_by_map){
     //         frappe.call({
-    //             method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_lots_layers',
+    //             method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.fetch_lots_layers',
     //             args: {'section': frm.doc.section, 'ilots': frm.doc.ilots},
     //             callback: function(response) {
     //                 if (response.message) {
@@ -34,7 +42,7 @@ frappe.ui.form.on("Cadastral Parcel", {
     // lots: function(frm){
     //     if (!frm.doc.cadastral_created_by_map){
     //         frappe.call({
-    //             method: 'strategy_custom_app.strategy_custom_app.doctype.survey_form.survey_form.fetch_cadastral_layers',
+    //             method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.fetch_cadastral_layers',
     //             args: {'lots': frm.doc.lots},
     //             callback: function(response) {
     //                 if (response.message) {
@@ -73,10 +81,15 @@ frappe.ui.form.on("Cadastral Parcel", {
                         }
                         frm.set_value("longitude", long)
                         frm.set_value("latitude", latitude)
-
-                    // frm.set_value("cadastral_created_by_map", 1)
                 } 
             }
+        });
+    },
+    create_enterprise: function(frm) {
+        frappe.new_doc('Enterprise', {
+            cadastral_parent: frm.doc.name
+        }).then(function(doc) {
+            frappe.set_route('Form', 'Enterprise', doc.name);
         });
     }
 
