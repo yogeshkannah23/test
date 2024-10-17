@@ -12,15 +12,7 @@ GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
 class Enterprise(Document):
-    def on_update(self):
-        if self.cadastral_parent:
-            frappe.get_doc({
-            'doctype': 'Cadastral Parcel Enterprise',
-            'enterprise': self.name,
-            'parent': self.cadastral_parent,
-            'parentfield': 'enterprise',
-            'parenttype': 'Cadastral Parcel'
-        }).insert(ignore_permissions=True)
+    pass
 
 
 @frappe.whitelist()

@@ -23,10 +23,12 @@
   "status",
   "section_break_fvgr",
   "survey",
-  "section_break_bvzn",
+  "section_break_yidb",
+  "column_break_asde",
+  "column_break_sagr",
   "create_enterprise",
-  "section_break_cysn",
-  "enterprise"
+  "section_break_bvzn",
+  "enterprises"
  ],
  "fields": [
   {
@@ -61,16 +63,6 @@
    "fieldname": "survey",
    "fieldtype": "Geolocation",
    "label": "Survey"
-  },
-  {
-   "fieldname": "section_break_cysn",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "enterprise",
-   "fieldtype": "Table",
-   "label": "Enterprise",
-   "options": "Cadastral Parcel Enterprise"
   },
   {
    "fieldname": "section_break_kgeh",
@@ -127,13 +119,29 @@
   {
    "fieldname": "create_enterprise",
    "fieldtype": "Button",
-   "hidden": 1,
    "label": "Create Enterprise"
+  },
+  {
+   "fieldname": "enterprises",
+   "fieldtype": "HTML",
+   "label": "Enterprises"
+  },
+  {
+   "fieldname": "section_break_yidb",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_asde",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_sagr",
+   "fieldtype": "Column Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-17 17:57:16.627625",
+ "modified": "2024-10-17 20:09:57.346069",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",

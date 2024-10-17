@@ -4,58 +4,28 @@
 frappe.ui.form.on("Cadastral Parcel", {
 	refresh(frm) {
         map()
-        frm.set_query('enterprise', function() {
-            return {
-                filters: {
-                    'parent': frm.doc.name
-                }
-            };
+        refresh_field('enterprise')
+        frappe.call({
+            method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_enterpresis",
+            args: { 'parent': frm.doc.name },
+            async: false,
+            callback: function (r) {
+                var wrapper = frm.fields_dict["enterprises"].$wrapper;
+                wrapper.html(r.message);
+            }
         });
-	},
 
-    // section: function(frm){
-    //     if (!frm.doc.cadastral_created_by_map){
-    //         frappe.call({
-    //             method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.fetch_ilots_layers',
-    //             args: {'section': frm.doc.section},
-    //             callback: function(response) {
-    //                 if (response.message) {
-    //                     set_field_options("ilots", response.message)
-    //                 } 
-    //             }
-    //         });
-    //     }
-    // },
-    // ilots: function(frm){
-    //     if (!frm.doc.cadastral_created_by_map){
-    //         frappe.call({
-    //             method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.fetch_lots_layers',
-    //             args: {'section': frm.doc.section, 'ilots': frm.doc.ilots},
-    //             callback: function(response) {
-    //                 if (response.message) {
-    //                     set_field_options("lots", response.message)
-    //                 }
-    //             }
-    //         })
-    //     }
-    // },
-    // lots: function(frm){
-    //     if (!frm.doc.cadastral_created_by_map){
-    //         frappe.call({
-    //             method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.fetch_cadastral_layers',
-    //             args: {'lots': frm.doc.lots},
-    //             callback: function(response) {
-    //                 if (response.message) {
-                        
-    //                     frm.set_value("cadastral_parcel", response.message)
-    //                 } else {
-    //                     frappe.msgprint(__('Failed to fetch data from GeoServer'));
-    //                 }
-    //             }
-    //         });
-    //     }
-        
-    // },
+        $('button[data-fieldname="create_enterprise"]').css({
+            'background-color':'#171717', 
+            'color': 'white',
+            'border': 'none',
+            'border-radius': '5px',
+            'padding': '10px 10px',
+            'cursor': 'pointer',
+            'float': 'right',
+        });
+    },
+ 
     survey: function(frm){
         map()
         const coordinates =  JSON.parse(frm.doc.survey)['features'][0]['geometry']['coordinates'];
@@ -88,9 +58,7 @@ frappe.ui.form.on("Cadastral Parcel", {
     create_enterprise: function(frm) {
         frappe.new_doc('Enterprise', {
             cadastral_parent: frm.doc.name
-        }).then(function(doc) {
-            frappe.set_route('Form', 'Enterprise', doc.name);
-        });
+        })
     }
 
 });

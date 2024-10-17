@@ -363,14 +363,13 @@
   {
    "fieldname": "cadastral_parent",
    "fieldtype": "Link",
-   "hidden": 1,
    "label": "Parent",
    "options": "Cadastral Parcel"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-17 16:47:30.423424",
+ "modified": "2024-10-17 19:57:36.975705",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
