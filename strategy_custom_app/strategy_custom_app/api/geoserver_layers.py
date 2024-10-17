@@ -63,14 +63,19 @@ def call_geoserver(bbox):
 
     response = requests.request("GET", url, auth=HTTPBasicAuth(GEO_SERVER_USERNAME, GEO_SERVER_PASSWORD), headers=headers, data=payload)
     
-    prop = response.json()['features'][0]['properties']
-    
-    result = {
+    if response.status_code == 200:
+        prop = response.json().get('features')
+        if not prop:
+            return {}
+        prop = prop[0].get('properties')
+        result = {
+            'cadastral_parcel': prop.get('NUM PARCEL') + " " + prop.get('CODE'),
+            'lots': prop.get('NUM LOTS'),
+            'ilots': prop.get('NUM ILOTS'),
+            'section': prop.get('NUMERO SEC')
+        }
 
-        'cadastral_parcel': prop.get('NUM PARCEL') + " " + prop.get('CODE'),
-        'lots': prop.get('NUM LOTS'),
-        'ilots': prop.get('NUM ILOTS'),
-        'section': prop.get('NUMERO SEC')
-    }
+    else:
+        result = {}
     return result
 

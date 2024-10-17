@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestSurveyForm(FrappeTestCase):
+class TestEnterprise(FrappeTestCase):
 	pass

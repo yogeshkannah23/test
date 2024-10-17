@@ -1,7 +1,7 @@
 // Copyright (c) 2024, Oumar and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on("Survey Form", {
+frappe.ui.form.on("Enterprise", {
 	ncc_taxpayer_account_number(frm) {
         
         if (frm.doc.ncc_taxpayer_account_number == 'Non Existent NCC')
@@ -104,10 +104,18 @@ frappe.ui.form.on("Survey Form", {
             args: {'long': long, 'lat': latitude},
             callback: function(response) {
                 if (response.message) {
-                    frm.set_value("cadastral_parcel", response.message['cadastral_parcel'])
-                    frm.set_value("lots", response.message['lots'])
-                    frm.set_value("ilots", response.message['ilots'])
-                    frm.set_value("section", response.message['section'])
+                        if ('cadastral_parcel' in response.message) {
+                            frm.set_value("cadastral_parcel", response.message['cadastral_parcel']);
+                        }
+                        if ('lots' in response.message) {
+                            frm.set_value("lots", response.message['lots']);
+                        }
+                        if ('ilots' in response.message) {
+                            frm.set_value("ilots", response.message['ilots']);
+                        }
+                        if ('section' in response.message) {
+                            frm.set_value("section", response.message['section']);
+                        }
                     frm.set_value("cadastral_created_by_map", 1)
                 } 
             }

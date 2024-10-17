@@ -6,12 +6,14 @@ import requests
 import os
 from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
+from dotenv import load_dotenv
 
+load_dotenv()
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
-class SurveyForm(Document):
+class Enterprise(Document):
 	pass
 
 
