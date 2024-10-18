@@ -2,6 +2,14 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Enterprise", {
+    async validate(frm){
+        const is_valid_ncc = await validate_ncc_tan(frm);
+        if (!is_valid_ncc) {
+            frappe.msgprint(__('NCC must be 8 characters long: 1 capital letter followed by 7 digits.'));
+            frappe.validated = false;  // Prevent form submission
+        }
+
+    },
 	ncc_taxpayer_account_number(frm) {
         
         if (frm.doc.ncc_taxpayer_account_number == 'Non Existent NCC')
@@ -25,8 +33,13 @@ frappe.ui.form.on("Enterprise", {
         cur_frm.set_value('rccm_trade_and_personal_property_credit_register', value)
     },
     unique_land_identifier_of_ivory_coast: function(frm){
-        value = frm.doc.unique_land_identifier_of_ivory_coast.replace(/[^a-zA-Z0-9]/g, '');
-        cur_frm.set_value('unique_land_identifier_of_ivory_coast', value)
+        value = cur_frm.doc.unique_land_identifier_of_ivory_coast.replace(/[^a-zA-Z0-9]/g, '');
+        if (value.length > 20){
+            cur_frm.set_value('unique_land_identifier_of_ivory_coast', value.slice(0,20))
+            frappe.msgprint(__("Only 20 characters are allowed"))
+        }else{
+            cur_frm.set_value('unique_land_identifier_of_ivory_coast', value)
+        }
     },
     pada: function(frm){
         value = frm.doc.pada.replace(/[^a-zA-Z0-9]/g, '');
@@ -48,7 +61,7 @@ frappe.ui.form.on("Enterprise", {
         //     }
         // });
         // map()
-    },
+            },
     after_save: function(frm){
         if (frm.doc.cadastral_parent) {
             frappe.set_route('Form', 'cadastral-parcel', frm.doc.cadastral_parent);
@@ -144,4 +157,12 @@ function map(){
     map.setView([5.300, -3.980], 14);
     cur_frm.get_field('surveys').map.invalidateSize();
 
+}
+
+
+const validate_ncc_tan = async (frm) => {
+    const ncc_tan_value = frm.doc.ncc_tan;
+    // Regular expression for validation (1 capital letter and 7 digits)
+    const ncc_pattern = /^[A-Z][0-9]{7}$/;
+    return ncc_tan_value && ncc_pattern.test(ncc_tan_value);
 }

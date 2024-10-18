@@ -34,12 +34,14 @@
   {
    "fieldname": "section",
    "fieldtype": "Data",
-   "label": "Section"
+   "label": "Section",
+   "translatable": 1
   },
   {
    "fieldname": "ilots",
    "fieldtype": "Data",
-   "label": "ILOTS"
+   "label": "ILOTS",
+   "translatable": 1
   },
   {
    "fieldname": "column_break_otzm",
@@ -48,12 +50,14 @@
   {
    "fieldname": "lots",
    "fieldtype": "Data",
-   "label": "LOTS"
+   "label": "LOTS",
+   "translatable": 1
   },
   {
    "fieldname": "cadastral_parcel",
    "fieldtype": "Data",
-   "label": "Cadastral Parcel"
+   "label": "Cadastral Parcel",
+   "translatable": 1
   },
   {
    "fieldname": "section_break_fvgr",
@@ -71,7 +75,8 @@
   {
    "fieldname": "latitude",
    "fieldtype": "Data",
-   "label": "Latitude"
+   "label": "Latitude",
+   "translatable": 1
   },
   {
    "fieldname": "column_break_pwki",
@@ -80,13 +85,15 @@
   {
    "fieldname": "longitude",
    "fieldtype": "Data",
-   "label": "Longitude"
+   "label": "Longitude",
+   "translatable": 1
   },
   {
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Issue\nCompleted\nPending"
+   "options": "Issue\nCompleted\nPending",
+   "translatable": 1
   },
   {
    "fieldname": "section_break_oxfx",
@@ -95,7 +102,8 @@
   {
    "fieldname": "cadastral_parcel_address",
    "fieldtype": "Data",
-   "label": "Cadastral Parcel Address"
+   "label": "Cadastral Parcel Address",
+   "translatable": 1
   },
   {
    "fieldname": "column_break_rxlj",
@@ -141,7 +149,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-17 20:09:57.346069",
+ "modified": "2024-10-18 21:26:42.143266",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
@@ -163,5 +171,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "translated_doctype": 1
 }
