@@ -1,0 +1,59 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "autoname": "field:libel",
+ "creation": "2024-10-21 12:25:46.542103",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "activity_type_id",
+  "column_break_gtnm",
+  "libel"
+ ],
+ "fields": [
+  {
+   "fieldname": "activity_type_id",
+   "fieldtype": "Data",
+   "label": "Activity Type ID",
+   "unique": 1
+  },
+  {
+   "fieldname": "libel",
+   "fieldtype": "Data",
+   "label": "Libel",
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_gtnm",
+   "fieldtype": "Column Break"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-10-21 14:50:04.894302",
+ "modified_by": "Administrator",
+ "module": "Strategy Custom App",
+ "name": "Enterprise Activity Type",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "libel",
+ "translated_doctype": 1
+}

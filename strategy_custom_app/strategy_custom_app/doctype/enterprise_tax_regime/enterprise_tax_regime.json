@@ -1,0 +1,71 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "autoname": "field:code_regime",
+ "creation": "2024-10-21 12:34:13.967891",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "code_regime",
+  "libelle_regime",
+  "column_break_irxg",
+  "abrege_regime",
+  "flag"
+ ],
+ "fields": [
+  {
+   "fieldname": "code_regime",
+   "fieldtype": "Data",
+   "label": "Code Regime",
+   "unique": 1
+  },
+  {
+   "fieldname": "libelle_regime",
+   "fieldtype": "Data",
+   "label": "Libelle Regime"
+  },
+  {
+   "fieldname": "abrege_regime",
+   "fieldtype": "Data",
+   "label": "Abrege Regime"
+  },
+  {
+   "fieldname": "flag",
+   "fieldtype": "Data",
+   "label": "Flag"
+  },
+  {
+   "fieldname": "column_break_irxg",
+   "fieldtype": "Column Break"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-10-21 12:39:27.719165",
+ "modified_by": "Administrator",
+ "module": "Strategy Custom App",
+ "name": "Enterprise Tax Regime",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "libelle_regime",
+ "translated_doctype": 1
+}
