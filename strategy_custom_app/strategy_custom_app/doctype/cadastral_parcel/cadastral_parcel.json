@@ -92,7 +92,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Issue\nCompleted\nPending",
+   "options": "Pending\nIssue\nCompleted",
    "translatable": 1
   },
   {
@@ -149,7 +149,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-18 21:26:42.143266",
+ "modified": "2024-10-21 20:37:39.853257",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
