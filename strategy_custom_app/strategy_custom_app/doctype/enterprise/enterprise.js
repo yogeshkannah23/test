@@ -3,11 +3,14 @@
 
 frappe.ui.form.on("Enterprise", {
     async validate(frm){
-        const is_valid_ncc = await validate_ncc_tan(frm);
-        if (!is_valid_ncc) {
-            frappe.msgprint(__('NCC must be 8 characters long: 1 capital letter followed by 7 digits.'));
-            frappe.validated = false;  // Prevent form submission
+        if (frm.doc.ncc_taxpayer_account_number == 'Existing NCC'){
+            const is_valid_ncc = await validate_ncc_tan(frm);
+            if (!is_valid_ncc ) {
+                frappe.msgprint(__('NCC must be 8 characters long: 1 capital letter followed by 7 digits.'));
+                frappe.validated = false; 
+            }
         }
+        
 
     },
 	ncc_taxpayer_account_number(frm) {
