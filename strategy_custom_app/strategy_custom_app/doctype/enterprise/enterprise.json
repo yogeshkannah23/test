@@ -294,7 +294,7 @@
    "fieldname": "tax_regime",
    "fieldtype": "Select",
    "label": "Tax Regime",
-   "options": "LIBELLE_REGIME\nR\u00c9GIME DU R\u00c9EL NORMAL\nSIMPLIFIED ACTUAL SYSTEM\nSYNTHETIC TAX SYSTEM\nNON-COMMERCIAL PROFITS REGIME\nEMPLOYERS' PLAN\nWITHOUT PLAN\nTRANSPORTERS\nFLAT-RATE TAX FOR SMALL TRADERS AND CRAFTSMEN\nBRANCHES\nENTREPRENEURSHIP REGIME\nMICROENTERPRISE REGIMEc",
+   "options": "R\u00c9GIME DU R\u00c9EL NORMAL\nSIMPLIFIED ACTUAL SYSTEM\nSYNTHETIC TAX SYSTEM\nNON-COMMERCIAL PROFITS REGIME\nEMPLOYERS' PLAN\nWITHOUT PLAN\nTRANSPORTERS\nFLAT-RATE TAX FOR SMALL TRADERS AND CRAFTSMEN\nBRANCHES\nENTREPRENEURSHIP REGIME\nMICROENTERPRISE REGIMEc",
    "reqd": 1,
    "sort_options": 1,
    "translatable": 1
@@ -353,7 +353,7 @@
    "fieldname": "activity_type",
    "fieldtype": "Select",
    "label": "Activity type",
-   "options": "LIBEL\nIndustry\nTrade\nServices",
+   "options": "Industry\nTrade\nServices",
    "sort_options": 1,
    "translatable": 1
   },
