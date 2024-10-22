@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprises</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .enterprise {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #dddddd;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            margin-bottom: 10px; 
+            box-sizing: border-box; 
+        }
+        .no-activity {
+            text-align: center;
+            padding: 30px;
+            border: 1px solid #dddddd;
+        }
+    </style>
+</head>
+<body>
+    <h4>Enterprises</h4>
+
+    {%  if not flag %}
+    <div class="single-activity no-activity text-muted">
+        <p>{{ __("No Enterprises") }}</p>
+    </div>
+    
+    {% endif %}
+
+    
+    {% for enterprise in enterprises %}
+    <div class="enterprise"><a href="/app/enterprise/{{ enterprise['name'] }}">{{ enterprise['name'] }} ({{ enterprise['name_or_business_name'] }})</a></div>
+    {% endfor %}
+</body>
+</html>

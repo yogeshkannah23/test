@@ -7,9 +7,9 @@
  "engine": "InnoDB",
  "field_order": [
   "taxpayer_identification_tab",
+  "date_and_time_of_the_inspection",
   "name_or_business_name",
   "acronym",
-  "enterprise_creation_time",
   "column_break_fkny",
   "legal_person",
   "legal_entity",
@@ -358,11 +358,6 @@
    "translatable": 1
   },
   {
-   "fieldname": "enterprise_creation_time",
-   "fieldtype": "Datetime",
-   "label": "Enterprise Creation Time"
-  },
-  {
    "fieldname": "cadastral_parent",
    "fieldtype": "Link",
    "label": "Parent",
@@ -408,11 +403,16 @@
    "fieldtype": "Data",
    "label": "Owner Name and Surname",
    "reqd": 1
+  },
+  {
+   "fieldname": "date_and_time_of_the_inspection",
+   "fieldtype": "Datetime",
+   "label": "Date and time of the inspection"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-21 20:37:02.885580",
+ "modified": "2024-10-22 11:48:45.381512",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
