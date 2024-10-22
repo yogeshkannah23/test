@@ -10,8 +10,10 @@ frappe.ui.form.on("Cadastral Parcel", {
             args: { 'parent': frm.doc.name },
             async: false,
             callback: function (r) {
+
+                html = frappe.render_template('cadastral_parcel', r.message)
                 var wrapper = frm.fields_dict["enterprises"].$wrapper;
-                wrapper.html(r.message);
+                wrapper.html(html);
             }
         });
 
@@ -48,6 +50,9 @@ frappe.ui.form.on("Cadastral Parcel", {
                         }
                         if ('section' in response.message) {
                             frm.set_value("section", response.message['section']);
+                        }
+                        if ('address' in response.message) {
+                            frm.set_value("cadastral_parcel_address", response.message['address']);
                         }
                         frm.set_value("longitude", long)
                         frm.set_value("latitude", latitude)

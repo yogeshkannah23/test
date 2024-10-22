@@ -6,6 +6,8 @@ import urllib.parse
 from requests.auth import HTTPBasicAuth
 from strategy_custom_app.strategy_custom_app.api import url as URL
 from pyproj import Proj, Transformer
+from geopy.geocoders import Nominatim
+
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
@@ -38,8 +40,15 @@ def geospatial_data(lat, long):
     max_y = y + buffer
 
     bbox = f"{min_x},{min_y},{max_x},{max_y}"
-    return call_geoserver(bbox)
 
+    result = call_geoserver(bbox)
+    result['address'] = get_address(lat, long)
+    return result
+
+def get_address(lat, long):
+    geolocator = Nominatim(user_agent="strategy")
+    location = geolocator.reverse((lat, long), exactly_one=True)
+    return location.address
 
 def call_geoserver(bbox):
     url = f"https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&FORMAT=image%2Fpng&TRANSPARENT=true&QUERY_LAYERS=donness_app_recensement%3ALOTS&STYLES&LAYERS=donness_app_recensement%3ALOTS&exceptions=application%2Fvnd.ogc.se_inimage&INFO_FORMAT=application/json&FEATURE_COUNT=50&X=50&Y=50&SRS=EPSG%3A32630&WIDTH=101&HEIGHT=101&BBOX={bbox}"

@@ -22,43 +22,7 @@ def get_enterpresis(parent):
 		fields=["name", "name_or_business_name"]
 	)
 
-	html = """
-	<!DOCTYPE html>
-	<html lang="en">
-	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>Enterprises</title>
-		<style>
-			body {
-				font-family: Arial, sans-serif;
-				margin: 20px;
-			}
-			.enterprise {
-				width: 100%;
-				padding: 15px;
-				border: 1px solid #171717; 
-				border-radius: 5px;
-				background-color: #f8f9fa;
-				margin-bottom: 10px; 
-				box-sizing: border-box; 
-			}
-		</style>
-	</head>
-	<body>
-
-		<h2>Enterprises</h2>
-	"""
-
-	for enterprise in enterprises:
-		html += f'<div class="enterprise"><a href="/app/enterprise/{enterprise["name"]}">{enterprise["name"]} ({enterprise["name_or_business_name"]})</a></div>'
-
-	html += """
-	</body>
-	</html>
-	"""
-     
-	return html
+	return {'enterprises': enterprises, "flag": len(enterprises) > 0}
 
     
 
