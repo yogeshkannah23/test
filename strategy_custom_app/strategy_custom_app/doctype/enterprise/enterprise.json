@@ -336,7 +336,7 @@
    "fieldname": "ncc_taxpayer_account_number",
    "fieldtype": "Select",
    "label": "NCC (Taxpayer Account Number)",
-   "options": "Existing NCC\nNon Existent NCC\nNCC Forgotten",
+   "options": "CCN existante\nCCN inexistante\nCCN oubli\u00e9e",
    "reqd": 1,
    "translatable": 1
   },
@@ -410,7 +410,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-23 12:30:26.716658",
+ "modified": "2024-10-23 17:06:26.708442",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
