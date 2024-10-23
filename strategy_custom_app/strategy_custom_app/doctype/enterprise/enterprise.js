@@ -3,7 +3,7 @@
 
 frappe.ui.form.on("Enterprise", {
     async validate(frm){
-        if (frm.doc.ncc_taxpayer_account_number == 'Existing NCC'){
+        if (frm.doc.ncc_taxpayer_account_number == 'CCN existante'){
             const is_valid_ncc = await validate_ncc_tan(frm);
             if (!is_valid_ncc ) {
                 frappe.msgprint(__('NCC must be 8 characters long: 1 capital letter followed by 7 digits.'));
@@ -15,11 +15,11 @@ frappe.ui.form.on("Enterprise", {
     },
 	ncc_taxpayer_account_number(frm) {
         
-        if (frm.doc.ncc_taxpayer_account_number == 'Non Existent NCC')
+        if (frm.doc.ncc_taxpayer_account_number == 'CCN inexistante')
             cur_frm.set_value('ncc_tan', '0000000A')
-        if (frm.doc.ncc_taxpayer_account_number == 'NCC Forgotten')
+        if (frm.doc.ncc_taxpayer_account_number == 'CCN oubliée')
             cur_frm.set_value('ncc_tan', '11111111A')
-        if (frm.doc.ncc_taxpayer_account_number == 'Existing NCC')
+        if (frm.doc.ncc_taxpayer_account_number == 'CCN existante')
             cur_frm.set_value('ncc_tan', '')
 	},
 
