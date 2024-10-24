@@ -33,7 +33,7 @@
   },
   {
    "fieldname": "libel",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Libel"
   },
   {
@@ -47,7 +47,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-21 12:26:41.364161",
+ "modified": "2024-10-24 13:11:59.556115",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise Main Activity",
