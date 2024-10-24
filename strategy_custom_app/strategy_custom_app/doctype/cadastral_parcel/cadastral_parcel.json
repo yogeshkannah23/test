@@ -92,7 +92,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Pending\nIssue\nCompleted",
+   "options": "En attente\nProbl\u00e8me\nCompl\u00e9t\u00e9",
    "translatable": 1
   },
   {
@@ -149,7 +149,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-21 20:37:39.853257",
+ "modified": "2024-10-24 11:04:48.136159",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
@@ -171,6 +171,19 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": [],
+ "states": [
+  {
+   "color": "Blue",
+   "title": "En attente"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  }
+ ],
  "translated_doctype": 1
 }
