@@ -101,7 +101,7 @@
   },
   {
    "fieldname": "cadastral_parcel_address",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Cadastral Parcel Address",
    "translatable": 1
   },
@@ -149,7 +149,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-24 15:31:03.781628",
+ "modified": "2024-10-25 18:42:01.866082",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
