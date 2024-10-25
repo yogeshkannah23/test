@@ -110,10 +110,12 @@ def fetch_lots_layers(section, ilots):
 @frappe.whitelist()
 def fetch_cadastral_layers(lots):
     try:
+        workspace = 'donness_app_recensement_updates'
+        layer_name = 'donness_app_recensement_updates:lots'
         url = (
-            f"{GEO_SERVER_URL}/geoserver/donness_app_recensement/wms?"
+            f"{GEO_SERVER_URL}/geoserver/{workspace}/wms?"
             "service=WMS&version=1.1.0&request=GetMap&"
-            "layers=donness_app_recensement:donness_section_lots_ilots&"
+            f"layers={layer_name}&"
             "bbox=389318.1550159744,582574.051204608,394434.9157468257,588058.5403378756&"
             "width=716&height=768&srs=EPSG:32630&styles=&"
             "format=application/json;type=topojson"

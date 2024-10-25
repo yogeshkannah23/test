@@ -23,9 +23,9 @@
   "postal_address",
   "section_break_uwhi",
   "ncc_taxpayer_account_number",
-  "manager_telephone",
-  "column_break_rzty",
   "ncc_tan",
+  "column_break_rzty",
+  "manager_telephone",
   "head_office__owner_tab",
   "unique_land_identifier_of_ivory_coast",
   "pada",
@@ -356,15 +356,13 @@
    "default": "+225-",
    "fieldname": "telephone_of_the_owner",
    "fieldtype": "Phone",
-   "label": "Telephone of the owner",
-   "reqd": 1
+   "label": "Telephone of the owner"
   },
   {
    "fieldname": "owner_email",
    "fieldtype": "Data",
    "label": "Owner Email",
    "options": "Email",
-   "reqd": 1,
    "translatable": 1
   },
   {
@@ -387,14 +385,12 @@
   {
    "fieldname": "owners_first_name",
    "fieldtype": "Data",
-   "label": "Owner's First Name",
-   "reqd": 1
+   "label": "Owner's First Name"
   },
   {
    "fieldname": "owners_last_name",
    "fieldtype": "Data",
-   "label": "Owner's Last Name",
-   "reqd": 1
+   "label": "Owner's Last Name"
   },
   {
    "fieldname": "manager_name",
@@ -412,13 +408,12 @@
    "fieldtype": "Data",
    "label": "Owner's National ID (NCC)",
    "options": "Alpha Numeric",
-   "reqd": 1,
    "translatable": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-25 14:26:31.782231",
+ "modified": "2024-10-25 16:19:33.128118",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",

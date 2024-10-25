@@ -70,9 +70,11 @@ frappe.ui.form.on("Cadastral Parcel", {
 
 function map(){
     const map = cur_frm.get_field('survey').map
-
-    const tileLayer = L.tileLayer.wms(`https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement/wms`, {
-                        layers: '	donness_app_recensement:LOTS',
+    const workspace = 'donness_app_recensement_updates'
+    const layer_name = 'donness_app_recensement_updates:lots'
+    const tileLayer = L.tileLayer.wms(`https://geoserver.groupstrategy7.com/geoserver/${workspace}/wms`, {
+                        maxZoom: 35,
+                        layers: layer_name,
                         format: 'image/png',
                         transparent: true,
                         version: '1.1.0',
