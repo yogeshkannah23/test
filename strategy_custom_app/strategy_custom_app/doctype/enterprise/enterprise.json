@@ -12,8 +12,9 @@
   "acronym",
   "column_break_fkny",
   "legal_person",
-  "legal_entity",
   "legal_form",
+  "manager_name",
+  "shareholder_or_partner",
   "section_break_uaal",
   "rccm_trade_and_personal_property_credit_register",
   "telephone",
@@ -32,12 +33,11 @@
   "nature_of_premises",
   "annual_rental_value",
   "occupation_type",
-  "shareholder_or_associate_section",
-  "shareholder_or_partner",
-  "owner_name_and_surname",
-  "ncc",
+  "owner_section",
+  "owners_first_name",
+  "owner_national_id_ncc",
   "column_break_f1sa",
-  "shareholder_owner",
+  "owners_last_name",
   "telephone_of_the_owner",
   "owner_email",
   "activities_tab",
@@ -60,7 +60,8 @@
   "photos_and_documents",
   "column_break_rbcs",
   "secondary_establishments",
-  "cadastral_parent"
+  "cadastral_parent",
+  "cadastral_parcel"
  ],
  "fields": [
   {
@@ -83,14 +84,6 @@
   {
    "fieldname": "column_break_fkny",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "legal_entity",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Legal Entity",
-   "reqd": 1,
-   "translatable": 1
   },
   {
    "fieldname": "section_break_uaal",
@@ -158,7 +151,7 @@
   {
    "fieldname": "unique_land_identifier_of_ivory_coast",
    "fieldtype": "Data",
-   "label": "Unique Land Identifier of Ivory Coast",
+   "label": "Unique Land Identifier of Ivory Coast (IDUFCI)",
    "options": "Alpha Numeric",
    "reqd": 1,
    "translatable": 1
@@ -196,18 +189,6 @@
    "label": "Occupation Type",
    "options": "Emplacement\nPropri\u00e9t\u00e9",
    "reqd": 1,
-   "translatable": 1
-  },
-  {
-   "fieldname": "shareholder_or_associate_section",
-   "fieldtype": "Section Break",
-   "label": "Shareholder Or Associate"
-  },
-  {
-   "fieldname": "ncc",
-   "fieldtype": "Data",
-   "label": "NCC Owner",
-   "options": "Alpha Numeric",
    "translatable": 1
   },
   {
@@ -336,14 +317,14 @@
    "fieldname": "ncc_taxpayer_account_number",
    "fieldtype": "Select",
    "label": "NCC (Taxpayer Account Number)",
-   "options": "CCN existante\nCCN inexistante\nCCN oubli\u00e9e",
+   "options": "NCC existant\nNCC inexistant\nNCC oubli\u00e9",
    "reqd": 1,
    "translatable": 1
   },
   {
    "fieldname": "ncc_tan",
    "fieldtype": "Data",
-   "label": "NCC TAN",
+   "label": "NCC",
    "options": "Alpha Numeric",
    "reqd": 1,
    "translatable": 1
@@ -351,15 +332,16 @@
   {
    "fieldname": "activity_type",
    "fieldtype": "Link",
-   "label": "Activity type",
+   "label": "Industry sector",
    "options": "Enterprise Activity Type",
    "sort_options": 1
   },
   {
    "fieldname": "cadastral_parent",
    "fieldtype": "Link",
-   "label": "Parent",
-   "options": "Cadastral Parcel"
+   "label": "Associated survey number",
+   "options": "Cadastral Parcel",
+   "read_only": 1
   },
   {
    "fieldname": "legal_person",
@@ -386,31 +368,57 @@
    "translatable": 1
   },
   {
+   "fieldname": "date_and_time_of_the_inspection",
+   "fieldtype": "Datetime",
+   "label": "Date and time of the inspection"
+  },
+  {
+   "fetch_from": "cadastral_parent.cadastral_parcel",
+   "fieldname": "cadastral_parcel",
+   "fieldtype": "Data",
+   "label": "Cadastral Parcel",
+   "read_only": 1
+  },
+  {
+   "fieldname": "owner_section",
+   "fieldtype": "Section Break",
+   "label": "Owner"
+  },
+  {
+   "fieldname": "owners_first_name",
+   "fieldtype": "Data",
+   "label": "Owner's First Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "owners_last_name",
+   "fieldtype": "Data",
+   "label": "Owner's Last Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "manager_name",
+   "fieldtype": "Data",
+   "label": "Manager Name"
+  },
+  {
    "fieldname": "shareholder_or_partner",
    "fieldtype": "Select",
    "label": "Shareholder or Partner",
    "options": "Oui\nNon"
   },
   {
-   "fieldname": "shareholder_owner",
+   "fieldname": "owner_national_id_ncc",
    "fieldtype": "Data",
-   "label": "Owner"
-  },
-  {
-   "fieldname": "owner_name_and_surname",
-   "fieldtype": "Data",
-   "label": "Owner Name and Surname",
-   "reqd": 1
-  },
-  {
-   "fieldname": "date_and_time_of_the_inspection",
-   "fieldtype": "Datetime",
-   "label": "Date and time of the inspection"
+   "label": "Owner's National ID (NCC)",
+   "options": "Alpha Numeric",
+   "reqd": 1,
+   "translatable": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-23 17:06:26.708442",
+ "modified": "2024-10-25 14:26:31.782231",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",

@@ -149,7 +149,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-24 13:44:04.381346",
+ "modified": "2024-10-24 15:31:03.781628",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
@@ -183,6 +183,10 @@
   {
    "color": "Green",
    "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
   }
  ],
  "translated_doctype": 1
