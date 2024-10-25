@@ -51,7 +51,9 @@ def get_address(lat, long):
     return location.address
 
 def call_geoserver(bbox):
-    url = f"https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&FORMAT=image%2Fpng&TRANSPARENT=true&QUERY_LAYERS=donness_app_recensement%3ALOTS&STYLES&LAYERS=donness_app_recensement%3ALOTS&exceptions=application%2Fvnd.ogc.se_inimage&INFO_FORMAT=application/json&FEATURE_COUNT=50&X=50&Y=50&SRS=EPSG%3A32630&WIDTH=101&HEIGHT=101&BBOX={bbox}"
+    workspace = 'donness_app_recensement_updates'
+    layer_name = 'donness_app_recensement_updates:lots'
+    url = f"https://geoserver.groupstrategy7.com/geoserver/{workspace}/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&FORMAT=image%2Fpng&TRANSPARENT=true&QUERY_LAYERS={layer_name}&STYLES&LAYERS={layer_name}&exceptions=application%2Fvnd.ogc.se_inimage&INFO_FORMAT=application/json&FEATURE_COUNT=50&X=50&Y=50&SRS=EPSG%3A32630&WIDTH=101&HEIGHT=101&BBOX={bbox}"
 
     payload = {}
     headers = {
@@ -59,7 +61,7 @@ def call_geoserver(bbox):
     'Accept-Language': 'en-GB,en-US;q=0.9,en;q=0.8,fr;q=0.7',
     'Connection': 'keep-alive',
     'Cookie': 'GS_FLOW_CONTROL=GS_CFLOW_6a9434e0:19271e07ab2:-55c3; remember-me=YWRtaW4lNDBkZWZhdWx0OjE3Mjk3NTA2NzE1MTQ6OWU5NDM2ZTkzOWYzNjZkOTQ4YjJmZmI3YjQyYjkyMzU; JSESSIONID=3AE9E14688758C687876E19F6D256D61; GS_FLOW_CONTROL=GS_CFLOW_6a9434e0:19271e07ab2:-55c3',
-    'Referer': 'https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3ALOTS&bbox=389318.1550159744%2C582574.051204608%2C394296.992421971%2C588053.7373378754&width=697&height=768&srs=EPSG%3A32630&styles=&format=application/openlayers',    # 'Sec-Fetch-Dest': 'iframe',
+    'Referer': f'https://geoserver.groupstrategy7.com/geoserver/{workspace}/wms?service=WMS&version=1.1.0&request=GetMap&layers={layer_name}&bbox=389318.1550159744%2C582574.051204608%2C394296.992421971%2C588053.7373378754&width=697&height=768&srs=EPSG%3A32630&styles=&format=application/openlayers', 
     # 'Sec-Fetch-Mode': 'navigate',
     # 'Sec-Fetch-Site': 'same-origin',
     # 'Sec-Fetch-User': '?1',
@@ -78,10 +80,10 @@ def call_geoserver(bbox):
             return {}
         prop = prop[0].get('properties')
         result = {
-            'cadastral_parcel': prop.get('NUM PARCEL') + " " + prop.get('CODE'),
-            'lots': prop.get('NUM LOTS'),
-            'ilots': prop.get('NUM ILOTS'),
-            'section': prop.get('NUMERO SEC')
+            'cadastral_parcel': prop.get('NUM_PARCEL') + " " + prop.get('CODE'),
+            'lots': prop.get('NUM_LOTS'),
+            'ilots': prop.get('NUM_ILOTS'),
+            'section': prop.get('NUMERO_SEC')
         }
 
     else:
