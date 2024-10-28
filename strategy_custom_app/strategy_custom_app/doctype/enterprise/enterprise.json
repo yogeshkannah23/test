@@ -60,7 +60,7 @@
   "column_break_txqf",
   "turnover",
   "tax_regime",
-  "additional_information_tab",
+  "additional_details_tab",
   "observations",
   "photos_and_documents",
   "column_break_rbcs",
@@ -268,11 +268,6 @@
    "sort_options": 1
   },
   {
-   "fieldname": "additional_information_tab",
-   "fieldtype": "Tab Break",
-   "label": "Additional Information"
-  },
-  {
    "fieldname": "observations",
    "fieldtype": "Data",
    "label": "Additional Information",
@@ -438,11 +433,16 @@
    "fieldtype": "Table",
    "label": "Enterprise Secondary Activities",
    "options": "Enterprise Secondary Activities"
+  },
+  {
+   "fieldname": "additional_details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Additional details"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-28 20:19:57.245018",
+ "modified": "2024-10-28 20:27:04.636305",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
