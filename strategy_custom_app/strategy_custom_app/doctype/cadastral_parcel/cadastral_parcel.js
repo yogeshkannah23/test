@@ -27,7 +27,7 @@ frappe.ui.form.on("Cadastral Parcel", {
             'float': 'right',
         });
     },
- 
+   
     survey: function(frm){
         map()
         const coordinates =  JSON.parse(frm.doc.survey)['features'][0]['geometry']['coordinates'];
