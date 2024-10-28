@@ -10,8 +10,34 @@ frappe.ui.form.on("Enterprise", {
                 frappe.validated = false; 
             }
         }
+    },
+    number_of_establishments: function(frm) {
         
+        frm.clear_table('establishments');
+        let count = frm.doc.number_of_establishments;
+        for (let i = 0; i < count; i++) {
+            let row = frm.add_child('establishments');
+            row.is_data_added = 'Yes'; 
+            row.location = '';  
+        }
 
+        frm.refresh_field('establishments');
+        frm.fields_dict.establishments.grid.fields_map.establishment_name.reqd = true;
+        frm.fields_dict.establishments.grid.fields_map.location.reqd = true;
+    },
+
+    number_of_secondary_activities: function(frm){
+        frm.clear_table('enterprise_secondary_activities');
+        let count = frm.doc.number_of_secondary_activities;
+        for (let i = 0; i < count; i++) {
+            let row = frm.add_child('enterprise_secondary_activities');
+            row.is_data_added = 'Yes'; 
+            row.location = '';  
+        }
+
+        frm.refresh_field('enterprise_secondary_activities');
+        frm.fields_dict.establishments.grid.fields_map.establishment_name.reqd = true;
+        frm.fields_dict.establishments.grid.fields_map.location.reqd = true;
     },
 	ncc_taxpayer_account_number(frm) {
         
@@ -77,7 +103,6 @@ function map(){
     tileLayer.addTo(map);
     map.setView([5.300, -3.980], 14);
     cur_frm.get_field('surveys').map.invalidateSize();
-
 }
 
 
