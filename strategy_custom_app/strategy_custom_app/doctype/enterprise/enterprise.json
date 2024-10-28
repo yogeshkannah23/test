@@ -67,8 +67,6 @@
   "secondary_establishments",
   "cadastral_parent",
   "cadastral_parcel",
-  "name_of_establishment",
-  "name_of_establishment_1",
   "section_break_segc",
   "establishments"
  ],
@@ -430,16 +428,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "name_of_establishment",
-   "fieldtype": "Data",
-   "label": "Name of establishment"
-  },
-  {
-   "fieldname": "name_of_establishment_1",
-   "fieldtype": "Data",
-   "label": "Name of establishment 1"
-  },
-  {
    "fieldname": "section_break_segc",
    "fieldtype": "Section Break"
   },
@@ -462,7 +450,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-28 18:27:54.148818",
+ "modified": "2024-10-28 19:32:18.801136",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
