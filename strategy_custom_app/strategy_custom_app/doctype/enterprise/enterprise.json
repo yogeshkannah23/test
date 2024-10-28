@@ -64,7 +64,6 @@
   "observations",
   "photos_and_documents",
   "column_break_rbcs",
-  "secondary_establishments",
   "cadastral_parent",
   "cadastral_parcel",
   "section_break_segc",
@@ -285,13 +284,6 @@
    "label": "Photos and Documents"
   },
   {
-   "description": "(Number of proposals in reference to the number of establishments entered on the previous form)\n",
-   "fieldname": "secondary_establishments",
-   "fieldtype": "Data",
-   "label": "Secondary establishments",
-   "translatable": 1
-  },
-  {
    "fieldname": "column_break_rbcs",
    "fieldtype": "Column Break"
   },
@@ -450,7 +442,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-28 19:32:18.801136",
+ "modified": "2024-10-28 20:19:57.245018",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
