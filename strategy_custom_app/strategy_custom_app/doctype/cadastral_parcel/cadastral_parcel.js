@@ -17,7 +17,7 @@ frappe.ui.form.on("Cadastral Parcel", {
             }
         });
 
-        $('button[data-fieldname="create_enterprise"]').css({
+        $('button[data-fieldname="add_a_company"]').css({
             'background-color':'#171717', 
             'color': 'white',
             'border': 'none',
@@ -60,7 +60,7 @@ frappe.ui.form.on("Cadastral Parcel", {
             }
         });
     },
-    create_enterprise: function(frm) {
+    add_a_company: function(frm) {
         frappe.new_doc('Enterprise', {
             cadastral_parent: frm.doc.name
         })
