@@ -26,7 +26,7 @@
   "section_break_yidb",
   "column_break_asde",
   "column_break_sagr",
-  "create_enterprise",
+  "add_a_company",
   "section_break_bvzn",
   "enterprises"
  ],
@@ -125,11 +125,6 @@
    "fieldtype": "Section Break"
   },
   {
-   "fieldname": "create_enterprise",
-   "fieldtype": "Button",
-   "label": "Create Enterprise"
-  },
-  {
    "fieldname": "enterprises",
    "fieldtype": "HTML",
    "label": "Enterprises"
@@ -145,11 +140,16 @@
   {
    "fieldname": "column_break_sagr",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "add_a_company",
+   "fieldtype": "Button",
+   "label": "Add a Company"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-25 18:42:01.866082",
+ "modified": "2024-10-28 12:51:43.179704",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",

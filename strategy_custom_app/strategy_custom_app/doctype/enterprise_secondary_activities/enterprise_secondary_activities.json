@@ -1,0 +1,52 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-10-28 18:26:24.881400",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "number_of_secondary_activities",
+  "details_of_secondary_activities",
+  "is_data_added"
+ ],
+ "fields": [
+  {
+   "fieldname": "number_of_secondary_activities",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Number of secondary activities",
+   "reqd": 1
+  },
+  {
+   "fieldname": "details_of_secondary_activities",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Details Of Secondary Activities",
+   "reqd": 1
+  },
+  {
+   "fieldname": "is_data_added",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Is Data Added",
+   "options": "No\nYes"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2024-10-28 18:48:40.937089",
+ "modified_by": "Administrator",
+ "module": "Strategy Custom App",
+ "name": "Enterprise Secondary Activities",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

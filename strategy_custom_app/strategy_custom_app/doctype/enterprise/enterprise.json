@@ -11,7 +11,7 @@
   "name_or_business_name",
   "acronym",
   "column_break_fkny",
-  "legal_person",
+  "taxpayer_type",
   "legal_form",
   "manager_name",
   "shareholder_or_partner",
@@ -26,18 +26,19 @@
   "ncc_tan",
   "column_break_rzty",
   "manager_telephone",
-  "head_office__owner_tab",
+  "registered_office_and_property_owner",
   "unique_land_identifier_of_ivory_coast",
   "pada",
+  "are_you_the_owner",
   "column_break_vdqb",
   "nature_of_premises",
   "annual_rental_value",
   "occupation_type",
   "owner_section",
-  "owners_first_name",
-  "owner_national_id_ncc",
+  "last_name",
+  "ncc",
   "column_break_f1sa",
-  "owners_last_name",
+  "first_name",
   "telephone_of_the_owner",
   "owner_email",
   "activities_tab",
@@ -49,10 +50,14 @@
   "details_of_the_main_activity",
   "section_break_1og2",
   "secondary_activities",
-  "details_of_secondary_activities",
-  "number_of_establishments",
   "column_break_ceeq",
+  "number_of_secondary_activities",
+  "section_break_ywim",
+  "enterprise_secondary_activities",
+  "section_break_kkqy",
+  "number_of_establishments",
   "number_of_employees",
+  "column_break_txqf",
   "turnover",
   "tax_regime",
   "additional_information_tab",
@@ -61,7 +66,11 @@
   "column_break_rbcs",
   "secondary_establishments",
   "cadastral_parent",
-  "cadastral_parcel"
+  "cadastral_parcel",
+  "name_of_establishment",
+  "name_of_establishment_1",
+  "section_break_segc",
+  "establishments"
  ],
  "fields": [
   {
@@ -131,7 +140,7 @@
    "default": "+225-",
    "fieldname": "manager_telephone",
    "fieldtype": "Phone",
-   "label": "Manager Telephone",
+   "label": "Director's phone number",
    "reqd": 1
   },
   {
@@ -144,16 +153,10 @@
    "label": "Taxpayer Identification"
   },
   {
-   "fieldname": "head_office__owner_tab",
-   "fieldtype": "Tab Break",
-   "label": "Head Office / Owner"
-  },
-  {
    "fieldname": "unique_land_identifier_of_ivory_coast",
    "fieldtype": "Data",
    "label": "Unique Land Identifier of Ivory Coast (IDUFCI)",
    "options": "Alpha Numeric",
-   "reqd": 1,
    "translatable": 1
   },
   {
@@ -186,9 +189,9 @@
   {
    "fieldname": "occupation_type",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Occupation Type",
    "options": "Location\nPropri\u00e9t\u00e9",
-   "reqd": 1,
    "translatable": 1
   },
   {
@@ -198,13 +201,12 @@
   {
    "fieldname": "activities_tab",
    "fieldtype": "Tab Break",
-   "label": "Activities"
+   "label": "Activities (description and revenue)"
   },
   {
    "fieldname": "share_capital",
    "fieldtype": "Currency",
-   "label": "Share Capital",
-   "reqd": 1
+   "label": "Share Capital"
   },
   {
    "fieldname": "start_of_activity",
@@ -242,18 +244,9 @@
    "reqd": 1
   },
   {
-   "depends_on": "eval:Boolean(doc.secondary_activities)",
-   "fieldname": "details_of_secondary_activities",
-   "fieldtype": "Small Text",
-   "label": "Details Of Secondary Activities",
-   "mandatory_depends_on": "eval:Boolean(doc.secondary_activities)",
-   "translatable": 1
-  },
-  {
    "fieldname": "number_of_establishments",
    "fieldtype": "Int",
-   "label": "Number Of Establishments",
-   "reqd": 1
+   "label": "Number Of Establishments"
   },
   {
    "fieldname": "column_break_ceeq",
@@ -262,14 +255,12 @@
   {
    "fieldname": "number_of_employees",
    "fieldtype": "Int",
-   "label": "Number Of Employees",
-   "reqd": 1
+   "label": "Number Of Employees"
   },
   {
    "fieldname": "turnover",
    "fieldtype": "Currency",
-   "label": "Turnover",
-   "reqd": 1
+   "label": "Turnover"
   },
   {
    "fieldname": "tax_regime",
@@ -334,6 +325,7 @@
    "fieldtype": "Link",
    "label": "Industry sector",
    "options": "Enterprise Activity Type",
+   "reqd": 1,
    "sort_options": 1
   },
   {
@@ -344,19 +336,10 @@
    "read_only": 1
   },
   {
-   "fieldname": "legal_person",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Legal person",
-   "options": "Oui\nNon",
-   "reqd": 1,
-   "translatable": 1
-  },
-  {
    "default": "+225-",
    "fieldname": "telephone_of_the_owner",
    "fieldtype": "Phone",
-   "label": "Telephone of the owner"
+   "label": "Telephone"
   },
   {
    "fieldname": "owner_email",
@@ -368,7 +351,9 @@
   {
    "fieldname": "date_and_time_of_the_inspection",
    "fieldtype": "Datetime",
-   "label": "Date and time of the inspection"
+   "label": "Date and time of the inspection",
+   "options": "Today",
+   "reqd": 1
   },
   {
    "fetch_from": "cadastral_parent.cadastral_parcel",
@@ -383,16 +368,6 @@
    "label": "Owner"
   },
   {
-   "fieldname": "owners_first_name",
-   "fieldtype": "Data",
-   "label": "Owner's First Name"
-  },
-  {
-   "fieldname": "owners_last_name",
-   "fieldtype": "Data",
-   "label": "Owner's Last Name"
-  },
-  {
    "fieldname": "manager_name",
    "fieldtype": "Data",
    "label": "Manager Name"
@@ -404,16 +379,90 @@
    "options": "Oui\nNon"
   },
   {
-   "fieldname": "owner_national_id_ncc",
+   "fieldname": "taxpayer_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Taxpayer type",
+   "options": "Personne morale\nPersonne physique",
+   "reqd": 1,
+   "translatable": 1
+  },
+  {
+   "fieldname": "registered_office_and_property_owner",
+   "fieldtype": "Tab Break",
+   "label": "Registered office and property owner"
+  },
+  {
+   "fieldname": "are_you_the_owner",
+   "fieldtype": "Select",
+   "label": "Are you the owner?",
+   "options": "Oui\nNon"
+  },
+  {
+   "fieldname": "first_name",
    "fieldtype": "Data",
-   "label": "Owner's National ID (NCC)",
+   "label": "First Name"
+  },
+  {
+   "fieldname": "last_name",
+   "fieldtype": "Data",
+   "label": "Name"
+  },
+  {
+   "fieldname": "ncc",
+   "fieldtype": "Data",
+   "label": "NCC",
    "options": "Alpha Numeric",
    "translatable": 1
+  },
+  {
+   "fieldname": "number_of_secondary_activities",
+   "fieldtype": "Int",
+   "label": "Number of secondary activities",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_kkqy",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_txqf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "name_of_establishment",
+   "fieldtype": "Data",
+   "label": "Name of establishment"
+  },
+  {
+   "fieldname": "name_of_establishment_1",
+   "fieldtype": "Data",
+   "label": "Name of establishment 1"
+  },
+  {
+   "fieldname": "section_break_segc",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "establishments",
+   "fieldtype": "Table",
+   "label": "Establishments",
+   "options": "Enterprise Establishment"
+  },
+  {
+   "fieldname": "section_break_ywim",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "enterprise_secondary_activities",
+   "fieldtype": "Table",
+   "label": "Enterprise Secondary Activities",
+   "options": "Enterprise Secondary Activities"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-25 19:52:35.214861",
+ "modified": "2024-10-28 18:27:54.148818",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
