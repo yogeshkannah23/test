@@ -21,7 +21,7 @@ class Enterprise(Document):
 
 
     def validate_ncc_tan(self):
-        if self.ncc_taxpayer_account_number == 'NCC existant':
+        if self.ncc_taxpayer_account_number == 'NCC existant' and self.ncc_tan:
             ncc_tan_value = self.ncc_tan
             ncc_pattern = r"^[A-Z][0-9]{7}$"
 
@@ -33,14 +33,16 @@ class Enterprise(Document):
         for field in fields:
             if hasattr(self, field):
                 field_value = getattr(self, field)
-                if not re.match(r'^[a-zA-Z0-9]*$', field_value):
+
+                if field_value and not re.match(r'^[a-zA-Z0-9]*$', field_value):
                     frappe.throw(f"Invalid value for {field}. Only alphanumeric characters are allowed.")
 
 
     def validate_unique_land_identifier(doc):
-        value = doc.unique_land_identifier_of_ivory_coast
-        
-        if len(value) > 20:
-            truncated_value = value[:20]
-            doc.unique_land_identifier_of_ivory_coast = truncated_value 
-            frappe.throw("Only 20 characters are allowed. The value has been truncated.")
+        if doc.unique_land_identifier_of_ivory_coast:
+            value = doc.unique_land_identifier_of_ivory_coast
+            
+            if len(value) > 20:
+                truncated_value = value[:20]
+                doc.unique_land_identifier_of_ivory_coast = truncated_value 
+                frappe.throw("Only 20 characters are allowed. The value has been truncated.")
