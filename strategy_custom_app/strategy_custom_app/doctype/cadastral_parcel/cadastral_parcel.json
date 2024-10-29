@@ -142,6 +142,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval: !doc.__islocal",
    "fieldname": "add_a_company",
    "fieldtype": "Button",
    "label": "Add a Company"
@@ -149,7 +150,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-29 09:19:57.402770",
+ "modified": "2024-10-29 12:03:01.229486",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",

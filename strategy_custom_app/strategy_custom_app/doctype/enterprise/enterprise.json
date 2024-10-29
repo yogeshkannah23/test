@@ -161,7 +161,6 @@
    "fieldtype": "Data",
    "label": "PADA (Addressing Project for Roads and Public Places in the District of Abidjan)",
    "options": "Alpha Numeric",
-   "reqd": 1,
    "translatable": 1
   },
   {
@@ -442,7 +441,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-28 20:27:04.636305",
+ "modified": "2024-10-29 12:26:54.319443",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
