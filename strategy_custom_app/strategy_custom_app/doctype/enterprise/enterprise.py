@@ -16,7 +16,7 @@ class Enterprise(Document):
     def validate(self):
         self.validate_ncc_tan()
         self.sanitize_fields(['ncc_tan', 'acronym', 'rccm_trade_and_personal_property_credit_register',
-                              'unique_land_identifier_of_ivory_coast'])
+                            'unique_land_identifier_of_ivory_coast'])
         self.validate_unique_land_identifier()
 
 
