@@ -1,0 +1,1 @@
+SENDER_MAIL_ID = 'erpnext@groupstrategy7.com'

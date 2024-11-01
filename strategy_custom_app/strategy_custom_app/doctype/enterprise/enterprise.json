@@ -10,6 +10,7 @@
   "date_and_time_of_the_inspection",
   "name_or_business_name",
   "acronym",
+  "status",
   "column_break_fkny",
   "taxpayer_type",
   "legal_form",
@@ -437,11 +438,17 @@
    "fieldname": "additional_details_tab",
    "fieldtype": "Tab Break",
    "label": "Additional details"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Investigation Inprogress\nPending Verification\nPending Supervisor Validation\nRejected\nPending Linking Approval\nPending SAID Chief Approval\nSubmitted"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-30 07:01:02.746804",
+ "modified": "2024-11-01 14:22:40.411222",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
