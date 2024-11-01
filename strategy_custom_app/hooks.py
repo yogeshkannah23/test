@@ -102,9 +102,11 @@ app_license = "mit"
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
+permission_query_conditions = {
+	"Cadastral Parcel": "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_permission_query_conditions",
+	"Enterprise": "strategy_custom_app.strategy_custom_app.doctype.enterprise.enterprise.get_permission_query_conditions",
+    
+}
 #
 # has_permission = {
 # 	"Event": "frappe.desk.doctype.event.event.has_permission",
