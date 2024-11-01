@@ -6,6 +6,9 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "section_break_fvgr",
+  "survey",
+  "section_break_bgwy",
   "section",
   "ilots",
   "column_break_otzm",
@@ -13,16 +16,18 @@
   "cadastral_parcel",
   "section_break_oxfx",
   "cadastral_parcel_address",
-  "column_break_rxlj",
-  "user",
   "section_break_kgeh",
   "latitude",
   "created_datetime",
   "column_break_pwki",
   "longitude",
   "status",
-  "section_break_fvgr",
-  "survey",
+  "section_break_lwny",
+  "said_chiefs",
+  "supervisors",
+  "column_break_ximr",
+  "plate_investigators",
+  "investigators",
   "section_break_yidb",
   "column_break_asde",
   "column_break_sagr",
@@ -106,19 +111,9 @@
    "translatable": 1
   },
   {
-   "fieldname": "column_break_rxlj",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "created_datetime",
    "fieldtype": "Datetime",
    "label": "Created DateTime"
-  },
-  {
-   "fieldname": "user",
-   "fieldtype": "Link",
-   "label": "User",
-   "options": "User"
   },
   {
    "fieldname": "section_break_bvzn",
@@ -146,11 +141,48 @@
    "fieldname": "add_a_company",
    "fieldtype": "Button",
    "label": "Add a Company"
+  },
+  {
+   "fieldname": "section_break_bgwy",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section_break_lwny",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "said_chiefs",
+   "fieldtype": "Table MultiSelect",
+   "label": "SAID Chiefs",
+   "options": "Cadastral Emails"
+  },
+  {
+   "fieldname": "supervisors",
+   "fieldtype": "Table MultiSelect",
+   "label": "Supervisors",
+   "options": "Cadastral Emails"
+  },
+  {
+   "fieldname": "column_break_ximr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "investigators",
+   "fieldtype": "Table MultiSelect",
+   "label": "Investigators",
+   "options": "Cadastral Emails"
+  },
+  {
+   "fieldname": "plate_investigators",
+   "fieldtype": "Table MultiSelect",
+   "label": "Plate Investigators",
+   "options": "Cadastral Emails"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-29 12:03:01.229486",
+ "modified": "2024-11-01 13:20:46.149474",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
