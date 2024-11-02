@@ -1,0 +1,62 @@
+[
+ {
+  "action": "frappe.sessions.clear",
+  "action_type": "Server Action",
+  "custom": 0,
+  "docstatus": 0,
+  "doctype": "DocType Action",
+  "group": null,
+  "hidden": 0,
+  "label": "Clear Cache",
+  "modified": "2024-09-30 11:17:57.638920",
+  "name": "cks8jjg4ct",
+  "parent": "Website Settings",
+  "parentfield": "actions",
+  "parenttype": "DocType"
+ },
+ {
+  "action": "frappe.core.doctype.scheduled_job_type.scheduled_job_type.execute_event",
+  "action_type": "Server Action",
+  "custom": 0,
+  "docstatus": 0,
+  "doctype": "DocType Action",
+  "group": null,
+  "hidden": 0,
+  "label": "Execute",
+  "modified": "2024-09-30 11:17:54.605129",
+  "name": "ckra3fvip6",
+  "parent": "Scheduled Job Type",
+  "parentfield": "actions",
+  "parenttype": "DocType"
+ },
+ {
+  "action": "/app/console-log",
+  "action_type": "Route",
+  "custom": 0,
+  "docstatus": 0,
+  "doctype": "DocType Action",
+  "group": null,
+  "hidden": 0,
+  "label": "Logs",
+  "modified": "2024-09-30 11:18:01.430049",
+  "name": "cktee7mo8e",
+  "parent": "System Console",
+  "parentfield": "actions",
+  "parenttype": "DocType"
+ },
+ {
+  "action": "frappe.desk.doctype.system_console.system_console.execute_code",
+  "action_type": "Server Action",
+  "custom": 0,
+  "docstatus": 0,
+  "doctype": "DocType Action",
+  "group": null,
+  "hidden": 1,
+  "label": "Execute",
+  "modified": "2024-09-30 11:18:01.430049",
+  "name": "ckte2svdqj",
+  "parent": "System Console",
+  "parentfield": "actions",
+  "parenttype": "DocType"
+ }
+]
