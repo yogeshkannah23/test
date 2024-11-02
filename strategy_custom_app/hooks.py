@@ -233,7 +233,6 @@ fixtures = [
     "DocType Action",
     "DocType State",
     "Role",
-    "Workspace",
     "Workflow",
     "Workflow State",
     "Workflow Action Master"
