@@ -115,5 +115,23 @@
   "name": "Pending Supervisor Validation",
   "style": "",
   "workflow_state_name": "Pending Supervisor Validation"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-11-02 10:50:23.813569",
+  "name": "Supervisor Rejected",
+  "style": "",
+  "workflow_state_name": "Supervisor Rejected"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-11-02 10:54:10.759312",
+  "name": "SAID Cheif Rejected",
+  "style": "",
+  "workflow_state_name": "SAID Cheif Rejected"
  }
 ]
