@@ -104,8 +104,7 @@ app_license = "mit"
 
 permission_query_conditions = {
 	"Cadastral Parcel": "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_permission_query_conditions",
-	"Enterprise": "strategy_custom_app.strategy_custom_app.doctype.enterprise.enterprise.get_permission_query_conditions",
-    
+	"Enterprise": "strategy_custom_app.strategy_custom_app.doctype.enterprise.enterprise.get_permission_query_conditions", 
 }
 #
 # has_permission = {
@@ -228,3 +227,14 @@ permission_query_conditions = {
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
+
+fixtures = [
+    
+    "DocType Action",
+    "DocType State",
+    "Role",
+    "Workspace",
+    "Workflow",
+    "Workflow State",
+    "Workflow Action Master"
+]
