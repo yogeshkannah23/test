@@ -31,9 +31,11 @@ class Enterprise(Document):
         self.sanitize_fields(['ncc_tan', 'acronym', 'rccm_trade_and_personal_property_credit_register',
                             'unique_land_identifier_of_ivory_coast'])
         self.validate_unique_land_identifier()
+        self.update_workflow_details()
 
     def on_update(self):
         self.mail_notification()
+        
 
 
     def validate_ncc_tan(self):
@@ -110,3 +112,38 @@ class Enterprise(Document):
             subject=subject,
             message=content,
         )
+
+    def update_workflow_details(self):
+        user = frappe.get_user()
+        full_name = user.doc.full_name
+        email = user.name
+        cur_date_time = frappe.utils.get_datetime()
+        if self.status == 'Investigation Inprogress':
+            self.investigation_time = cur_date_time
+            self.investigator_name = full_name
+            self.investigator_email = email
+
+        elif self.status == 'Pending Verification':
+            self.investigation_completion_time = cur_date_time
+            self.investigator_agent_check_carried_out_time = cur_date_time
+
+        elif self.status == 'Pending Supervisor Validation':
+            self.supervisor_check_carried_out_time = cur_date_time
+            self.investigator_agent_check_completed_time = cur_date_time
+            self.investigator_agent_email = email
+            self.investigator_agent_name = full_name
+
+        elif self.status in ('Pending SAID Chief Approval', 'Supervisor Rejected'):
+            self.supervisor_check_completed_time = cur_date_time
+            self.said_cheif_check_carried_out_time = cur_date_time
+            self.supervisor_email = email
+            self.supervisor_name = full_name
+
+        elif self.status in ('Submitted', 'SAID Cheif Rejected'):
+            self.said_cheif_check_completed_time = cur_date_time
+            self.said_cheif_email = email
+            self.said_cheif_name = full_name
+
+
+
+

@@ -68,7 +68,32 @@
   "cadastral_parent",
   "cadastral_parcel",
   "section_break_segc",
-  "establishments"
+  "establishments",
+  "workflow_details_tab",
+  "investigator_details_section",
+  "investigation_time",
+  "investigator_email",
+  "column_break_pmvp",
+  "investigation_completion_time",
+  "investigator_name",
+  "investigator_assessment_agent_section",
+  "investigator_agent_check_carried_out_time",
+  "investigator_agent_email",
+  "column_break_gysa",
+  "investigator_agent_check_completed_time",
+  "investigator_agent_name",
+  "supervisor_section",
+  "supervisor_check_carried_out_time",
+  "supervisor_email",
+  "column_break_dlmg",
+  "supervisor_check_completed_time",
+  "supervisor_name",
+  "said_chief_section",
+  "said_cheif_check_carried_out_time",
+  "said_cheif_email",
+  "column_break_payb",
+  "said_cheif_check_completed_time",
+  "said_cheif_name"
  ],
  "fields": [
   {
@@ -404,7 +429,7 @@
    "fieldname": "number_of_secondary_activities",
    "fieldtype": "Int",
    "label": "Number of secondary activities",
-   "reqd": 1
+   "mandatory_depends_on": "eval: doc.secondary_activities"
   },
   {
    "fieldname": "section_break_kkqy",
@@ -443,12 +468,139 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Investigation Inprogress\nPending Verification\nPending Supervisor Validation\nRejected\nPending Linking Approval\nPending SAID Chief Approval\nSubmitted"
+   "options": "Investigation Inprogress\nPending Verification\nPending Supervisor Validation\nSupervisor Rejected\nSAID Cheif Rejected\nPending Linking Approval\nPending SAID Chief Approval\nSubmitted"
+  },
+  {
+   "fieldname": "workflow_details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Workflow Details"
+  },
+  {
+   "fieldname": "investigator_details_section",
+   "fieldtype": "Section Break",
+   "label": "Investigator Details"
+  },
+  {
+   "fieldname": "investigation_time",
+   "fieldtype": "Datetime",
+   "label": "Investigation Time"
+  },
+  {
+   "fieldname": "investigator_email",
+   "fieldtype": "Link",
+   "label": "Investigator Email",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_pmvp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "investigation_completion_time",
+   "fieldtype": "Datetime",
+   "label": "Investigation Completion Time"
+  },
+  {
+   "fetch_from": "investigator_email.full_name",
+   "fieldname": "investigator_name",
+   "fieldtype": "Data",
+   "label": "Investigator Name"
+  },
+  {
+   "fieldname": "investigator_assessment_agent_section",
+   "fieldtype": "Section Break",
+   "label": "Investigator Assessment Agent"
+  },
+  {
+   "fieldname": "investigator_agent_check_carried_out_time",
+   "fieldtype": "Datetime",
+   "label": "Investigator Agent Check Carried Out Time"
+  },
+  {
+   "fieldname": "investigator_agent_email",
+   "fieldtype": "Link",
+   "label": "Investigator Agent Email",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_gysa",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "investigator_agent_check_completed_time",
+   "fieldtype": "Datetime",
+   "label": "Investigator Agent Check Completed Time"
+  },
+  {
+   "fetch_from": "investigator_agent_email.full_name",
+   "fieldname": "investigator_agent_name",
+   "fieldtype": "Data",
+   "label": "Investigator Agent Name"
+  },
+  {
+   "fieldname": "supervisor_section",
+   "fieldtype": "Section Break",
+   "label": "Supervisor"
+  },
+  {
+   "fieldname": "supervisor_check_carried_out_time",
+   "fieldtype": "Datetime",
+   "label": "Supervisor Check Carried Out Time"
+  },
+  {
+   "fieldname": "supervisor_email",
+   "fieldtype": "Link",
+   "label": "Supervisor Email",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_dlmg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supervisor_check_completed_time",
+   "fieldtype": "Datetime",
+   "label": "Supervisor Check Completed Time"
+  },
+  {
+   "fieldname": "supervisor_name",
+   "fieldtype": "Data",
+   "label": "Supervisor Name"
+  },
+  {
+   "fieldname": "said_chief_section",
+   "fieldtype": "Section Break",
+   "label": "SAID Chief"
+  },
+  {
+   "fieldname": "said_cheif_check_carried_out_time",
+   "fieldtype": "Datetime",
+   "label": "SAID Cheif Check Carried Out Time"
+  },
+  {
+   "fieldname": "said_cheif_email",
+   "fieldtype": "Link",
+   "label": "SAID Cheif Email",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_payb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "said_cheif_check_completed_time",
+   "fieldtype": "Datetime",
+   "label": "SAID Cheif Check Completed Time"
+  },
+  {
+   "fieldname": "said_cheif_name",
+   "fieldtype": "Data",
+   "label": "SAID Cheif Name"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-01 14:22:40.411222",
+ "modified": "2024-11-02 10:54:22.135040",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
@@ -470,6 +622,36 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": [],
+ "states": [
+  {
+   "color": "Blue",
+   "title": "Investigation Inprogress"
+  },
+  {
+   "color": "Purple",
+   "title": "Pending Verification"
+  },
+  {
+   "color": "Cyan",
+   "title": "Pending Supervisor Validation"
+  },
+  {
+   "color": "Red",
+   "title": "Rejected"
+  },
+  {
+   "color": "Orange",
+   "title": "Pending Linking Approval"
+  },
+  {
+   "color": "Pink",
+   "title": "Pending SAID Chief Approval"
+  },
+  {
+   "color": "Green",
+   "title": "Submitted"
+  }
+ ],
+ "track_changes": 1,
  "translated_doctype": 1
 }
