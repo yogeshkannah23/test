@@ -83,10 +83,11 @@ frappe.ui.form.on("Enterprise", {
             },
     after_save: function(frm){
         if (frm.doc.cadastral_parent) {
-            frappe.set_route('Form', 'cadastral-parcel', frm.doc.cadastral_parent);
+            if (frm.doc.creation === frm.doc.modified){
+                frappe.set_route('Form', 'cadastral-parcel', frm.doc.cadastral_parent);
+            }
         }
     },
-
 });
 
 function map(){
@@ -109,6 +110,6 @@ function map(){
 const validate_ncc_tan = async (frm) => {
     const ncc_tan_value = frm.doc.ncc_tan;
     // Regular expression for validation (1 capital letter and 7 digits)
-    const ncc_pattern = /^[A-Z][0-9]{7}$/;
+    const ncc_pattern = /^(?=(?:[^0-9]*[0-9][^0-9]*){7})(?=.*[A-Z]).*$/;
     return ncc_tan_value && ncc_pattern.test(ncc_tan_value);
 }

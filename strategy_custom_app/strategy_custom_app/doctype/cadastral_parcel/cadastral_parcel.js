@@ -62,7 +62,7 @@ frappe.ui.form.on("Cadastral Parcel", {
     },
     add_a_company: function(frm) {
         frappe.new_doc('Enterprise', {
-            cadastral_parent: frm.doc.name
+            cadastral_parent: frm.doc.name,
         })
     }
 

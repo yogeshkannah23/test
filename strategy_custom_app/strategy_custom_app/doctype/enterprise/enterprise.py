@@ -41,10 +41,10 @@ class Enterprise(Document):
     def validate_ncc_tan(self):
         if self.ncc_taxpayer_account_number == 'NCC existant' and self.ncc_tan:
             ncc_tan_value = self.ncc_tan
-            ncc_pattern = r"^[A-Z][0-9]{7}$"
+            ncc_pattern = r'^(?=(?:[^0-9]*[0-9][^0-9]*){7})(?=.*[A-Z]).*$'
 
             if not re.match(ncc_pattern, ncc_tan_value):
-                frappe.throw("Invalid NCC TAN format. It should start with a letter followed by 7 digits.")
+                frappe.throw('{{ __("Invalid NCC TAN format. It should contain 7 digits and 1 Capital.")}}')
 
 
     def sanitize_fields(self, fields):
@@ -53,7 +53,7 @@ class Enterprise(Document):
                 field_value = getattr(self, field)
 
                 if field_value and not re.match(r'^[a-zA-Z0-9]*$', field_value):
-                    frappe.throw(f"Invalid value for {field}. Only alphanumeric characters are allowed.")
+                    frappe.throw('{{ __(f"Invalid value for {field}. Only alphanumeric characters are allowed.")}}')
 
 
     def validate_unique_land_identifier(doc):
@@ -63,7 +63,7 @@ class Enterprise(Document):
             if len(value) > 20:
                 truncated_value = value[:20]
                 doc.unique_land_identifier_of_ivory_coast = truncated_value 
-                frappe.throw("Only 20 characters are allowed. The value has been truncated.")
+                frappe.throw('{{ __("Only 20 characters are allowed. The value has been truncated.")}}')
 
     def get_emails(self, status):
         query = f"""SELECT DISTINCT email FROM `tabCadastral Emails` AS ts
@@ -118,14 +118,13 @@ class Enterprise(Document):
         full_name = user.doc.full_name
         email = user.name
         cur_date_time = frappe.utils.get_datetime()
-        if self.status == 'Investigation Inprogress':
-            self.investigation_time = cur_date_time
-            self.investigator_name = full_name
-            self.investigator_email = email
 
-        elif self.status == 'Pending Verification':
+        if self.status == 'Pending Verification':
+            self.investigation_time = cur_date_time
             self.investigation_completion_time = cur_date_time
             self.investigator_agent_check_carried_out_time = cur_date_time
+            self.investigator_name = full_name
+            self.investigator_email = email
 
         elif self.status == 'Pending Supervisor Validation':
             self.supervisor_check_carried_out_time = cur_date_time
