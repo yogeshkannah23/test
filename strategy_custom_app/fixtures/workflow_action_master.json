@@ -40,5 +40,12 @@
   "modified": "2024-09-30 11:18:06.727985",
   "name": "Approve",
   "workflow_action_name": "Approve"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2024-11-04 06:39:22.074102",
+  "name": "Revert",
+  "workflow_action_name": "Revert"
  }
 ]
