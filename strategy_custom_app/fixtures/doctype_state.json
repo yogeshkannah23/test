@@ -472,18 +472,6 @@
   "custom": 0,
   "docstatus": 0,
   "doctype": "DocType State",
-  "modified": "2024-11-02 10:54:22.135040",
-  "name": "n3sdhd4pla",
-  "parent": "Enterprise",
-  "parentfield": "states",
-  "parenttype": "DocType",
-  "title": "Investigation Inprogress"
- },
- {
-  "color": "Blue",
-  "custom": 0,
-  "docstatus": 0,
-  "doctype": "DocType State",
   "modified": "2024-11-02 13:11:19.266848",
   "name": "m6v6nisltr",
   "parent": "Cadastral Parcel",
@@ -502,18 +490,6 @@
   "parentfield": "states",
   "parenttype": "DocType",
   "title": "En cours"
- },
- {
-  "color": "Purple",
-  "custom": 0,
-  "docstatus": 0,
-  "doctype": "DocType State",
-  "modified": "2024-11-02 10:54:22.135040",
-  "name": "n3sd27mhsn",
-  "parent": "Enterprise",
-  "parentfield": "states",
-  "parenttype": "DocType",
-  "title": "Pending Verification"
  },
  {
   "color": "Red",
@@ -540,18 +516,6 @@
   "title": "À faire"
  },
  {
-  "color": "Cyan",
-  "custom": 0,
-  "docstatus": 0,
-  "doctype": "DocType State",
-  "modified": "2024-11-02 10:54:22.135040",
-  "name": "n3sdb4pt90",
-  "parent": "Enterprise",
-  "parentfield": "states",
-  "parenttype": "DocType",
-  "title": "Pending Supervisor Validation"
- },
- {
   "color": "Green",
   "custom": 0,
   "docstatus": 0,
@@ -574,18 +538,6 @@
   "parentfield": "states",
   "parenttype": "DocType",
   "title": "Problème"
- },
- {
-  "color": "Red",
-  "custom": 0,
-  "docstatus": 0,
-  "doctype": "DocType State",
-  "modified": "2024-11-02 10:54:22.135040",
-  "name": "n3sd8prhh6",
-  "parent": "Enterprise",
-  "parentfield": "states",
-  "parenttype": "DocType",
-  "title": "Rejected"
  },
  {
   "color": "Pink",
@@ -612,39 +564,99 @@
   "title": "Complété"
  },
  {
-  "color": "Orange",
+  "color": "Blue",
   "custom": 0,
   "docstatus": 0,
   "doctype": "DocType State",
-  "modified": "2024-11-02 10:54:22.135040",
-  "name": "n3sdbi6a96",
-  "parent": "Enterprise",
+  "modified": "2024-11-04 06:32:16.994145",
+  "name": "8a399feios",
+  "parent": "Cadastral Parcel",
   "parentfield": "states",
   "parenttype": "DocType",
-  "title": "Pending Linking Approval"
+  "title": "En cours"
+ },
+ {
+  "color": "Blue",
+  "custom": 0,
+  "docstatus": 0,
+  "doctype": "DocType State",
+  "modified": "2024-11-04 06:32:16.994145",
+  "name": "8a39j7o9sq",
+  "parent": "Cadastral Parcel",
+  "parentfield": "states",
+  "parenttype": "DocType",
+  "title": "En cours"
+ },
+ {
+  "color": "Red",
+  "custom": 0,
+  "docstatus": 0,
+  "doctype": "DocType State",
+  "modified": "2024-11-04 06:32:16.994145",
+  "name": "8a39pf49jh",
+  "parent": "Cadastral Parcel",
+  "parentfield": "states",
+  "parenttype": "DocType",
+  "title": "Problème"
  },
  {
   "color": "Pink",
   "custom": 0,
   "docstatus": 0,
   "doctype": "DocType State",
-  "modified": "2024-11-02 10:54:22.135040",
-  "name": "n3sdaj60k4",
-  "parent": "Enterprise",
+  "modified": "2024-11-04 06:32:16.994145",
+  "name": "8a39upjutn",
+  "parent": "Cadastral Parcel",
   "parentfield": "states",
   "parenttype": "DocType",
-  "title": "Pending SAID Chief Approval"
+  "title": "À faire"
  },
  {
   "color": "Green",
   "custom": 0,
   "docstatus": 0,
   "doctype": "DocType State",
-  "modified": "2024-11-02 10:54:22.135040",
-  "name": "n3sd8ul6ko",
-  "parent": "Enterprise",
+  "modified": "2024-11-04 06:32:16.994145",
+  "name": "8a39cscm3q",
+  "parent": "Cadastral Parcel",
   "parentfield": "states",
   "parenttype": "DocType",
-  "title": "Submitted"
+  "title": "Complété"
+ },
+ {
+  "color": "Red",
+  "custom": 0,
+  "docstatus": 0,
+  "doctype": "DocType State",
+  "modified": "2024-11-04 06:32:16.994145",
+  "name": "8a39amr0po",
+  "parent": "Cadastral Parcel",
+  "parentfield": "states",
+  "parenttype": "DocType",
+  "title": "Problème"
+ },
+ {
+  "color": "Pink",
+  "custom": 0,
+  "docstatus": 0,
+  "doctype": "DocType State",
+  "modified": "2024-11-04 06:32:16.994145",
+  "name": "8a39fbn4qq",
+  "parent": "Cadastral Parcel",
+  "parentfield": "states",
+  "parenttype": "DocType",
+  "title": "À faire"
+ },
+ {
+  "color": "Green",
+  "custom": 0,
+  "docstatus": 0,
+  "doctype": "DocType State",
+  "modified": "2024-11-04 06:32:16.994145",
+  "name": "8a39nad122",
+  "parent": "Cadastral Parcel",
+  "parentfield": "states",
+  "parenttype": "DocType",
+  "title": "Complété"
  }
 ]

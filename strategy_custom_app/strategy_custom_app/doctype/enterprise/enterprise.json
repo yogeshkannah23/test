@@ -50,8 +50,6 @@
   "main_activity",
   "details_of_the_main_activity",
   "section_break_1og2",
-  "secondary_activities",
-  "column_break_ceeq",
   "number_of_secondary_activities",
   "section_break_ywim",
   "enterprise_secondary_activities",
@@ -256,23 +254,13 @@
   },
   {
    "fieldname": "section_break_1og2",
-   "fieldtype": "Section Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "secondary_activities",
-   "fieldtype": "Check",
-   "label": "Secondary Activities",
-   "reqd": 1
+   "fieldtype": "Section Break",
+   "label": "Secondary Activities"
   },
   {
    "fieldname": "number_of_establishments",
    "fieldtype": "Int",
    "label": "Number Of Establishments"
-  },
-  {
-   "fieldname": "column_break_ceeq",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "number_of_employees",
@@ -428,8 +416,7 @@
   {
    "fieldname": "number_of_secondary_activities",
    "fieldtype": "Int",
-   "label": "Number of secondary activities",
-   "mandatory_depends_on": "eval: doc.secondary_activities"
+   "label": "Number of secondary activities"
   },
   {
    "fieldname": "section_break_kkqy",
@@ -468,7 +455,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Investigation Inprogress\nPending Verification\nPending Supervisor Validation\nSupervisor Rejected\nSAID Cheif Rejected\nPending Linking Approval\nPending SAID Chief Approval\nSubmitted"
+   "options": "Pending Verification\nPending Supervisor Validation\nSupervisor Rejected\nSAID Cheif Rejected\nPending SAID Chief Approval\nSubmitted"
   },
   {
    "fieldname": "workflow_details_tab",
@@ -600,7 +587,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-02 10:54:22.135040",
+ "modified": "2024-11-04 13:09:35.365458",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
@@ -622,36 +609,7 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": [
-  {
-   "color": "Blue",
-   "title": "Investigation Inprogress"
-  },
-  {
-   "color": "Purple",
-   "title": "Pending Verification"
-  },
-  {
-   "color": "Cyan",
-   "title": "Pending Supervisor Validation"
-  },
-  {
-   "color": "Red",
-   "title": "Rejected"
-  },
-  {
-   "color": "Orange",
-   "title": "Pending Linking Approval"
-  },
-  {
-   "color": "Pink",
-   "title": "Pending SAID Chief Approval"
-  },
-  {
-   "color": "Green",
-   "title": "Submitted"
-  }
- ],
+ "states": [],
  "track_changes": 1,
  "translated_doctype": 1
 }
