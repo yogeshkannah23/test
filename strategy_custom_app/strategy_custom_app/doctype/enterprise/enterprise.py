@@ -44,7 +44,7 @@ class Enterprise(Document):
             ncc_pattern = r'^(?=(?:[^0-9]*[0-9][^0-9]*){7})(?=.*[A-Z]).*$'
 
             if not re.match(ncc_pattern, ncc_tan_value):
-                frappe.throw('{{ __("Invalid NCC TAN format. It should contain 7 digits and 1 Capital.")}}')
+                frappe.throw(_("Invalid NCC TAN format. It should contain 7 digits and 1 Capital."))
 
 
     def sanitize_fields(self, fields):
@@ -53,7 +53,7 @@ class Enterprise(Document):
                 field_value = getattr(self, field)
 
                 if field_value and not re.match(r'^[a-zA-Z0-9]*$', field_value):
-                    frappe.throw('{{ __(f"Invalid value for {field}. Only alphanumeric characters are allowed.")}}')
+                    frappe.throw(_(f"Invalid value for {field}. Only alphanumeric characters are allowed."))
 
 
     def validate_unique_land_identifier(doc):
@@ -63,7 +63,7 @@ class Enterprise(Document):
             if len(value) > 20:
                 truncated_value = value[:20]
                 doc.unique_land_identifier_of_ivory_coast = truncated_value 
-                frappe.throw('{{ __("Only 20 characters are allowed. The value has been truncated.")}}')
+                frappe.throw(_("Only 20 characters are allowed. The value has been truncated."))
 
     def get_emails(self, status):
         query = f"""SELECT DISTINCT email FROM `tabCadastral Emails` AS ts
