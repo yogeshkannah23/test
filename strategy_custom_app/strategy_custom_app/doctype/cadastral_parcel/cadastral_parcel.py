@@ -186,3 +186,16 @@ def bulk_update_multi_select(docs, said_chiefs=[], supervisors=[], investigators
 
     frappe.db.commit()  
     return True
+
+
+@frappe.whitelist()
+def get_user_list_based_on_role(role_name):
+    user_data = frappe.get_all(
+        "Has Role",
+        filters={"role": role_name},
+        fields=["parent"]
+    )
+
+    user_list = [user['parent'] for user in user_data]
+
+    return user_list
