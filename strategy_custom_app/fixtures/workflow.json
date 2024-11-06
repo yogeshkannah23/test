@@ -4,7 +4,7 @@
   "doctype": "Workflow",
   "document_type": "Enterprise",
   "is_active": 1,
-  "modified": "2024-11-04 07:06:11.807549",
+  "modified": "2024-11-06 07:13:50.031011",
   "name": "Enterprise Workflow",
   "override_status": 0,
   "send_email_alert": 0,
@@ -98,6 +98,96 @@
     "update_field": "status",
     "update_value": "SAID Cheif Rejected",
     "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Survey Admin",
+    "avoid_status_override": 0,
+    "doc_status": "0",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "Enterprise Workflow",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "SAID Cheif Rejected",
+    "update_field": "status",
+    "update_value": "SAID Cheif Rejected",
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Survey Admin",
+    "avoid_status_override": 0,
+    "doc_status": "0",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "Enterprise Workflow",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Pending Verification",
+    "update_field": "status",
+    "update_value": "Pending Verification",
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Survey Admin",
+    "avoid_status_override": 0,
+    "doc_status": "0",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "Enterprise Workflow",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Pending Supervisor Validation",
+    "update_field": "status",
+    "update_value": "Pending Supervisor Validation",
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Survey Admin",
+    "avoid_status_override": 0,
+    "doc_status": "0",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "Enterprise Workflow",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Pending SAID Chief Approval",
+    "update_field": "status",
+    "update_value": "Pending SAID Chief Approval",
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Survey Admin",
+    "avoid_status_override": 0,
+    "doc_status": "0",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "Enterprise Workflow",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Supervisor Rejected",
+    "update_field": "status",
+    "update_value": "Supervisor Rejected",
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Survey Admin",
+    "avoid_status_override": 0,
+    "doc_status": "0",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "Enterprise Workflow",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Submitted",
+    "update_field": "status",
+    "update_value": "Submitted",
+    "workflow_builder_id": null
    }
   ],
   "transitions": [
@@ -188,7 +278,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending Supervisor Validation",
     "parent": "Enterprise Workflow",
@@ -200,7 +290,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Supervisor Rejected",
     "parent": "Enterprise Workflow",
@@ -212,7 +302,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Submitted",
     "parent": "Enterprise Workflow",
@@ -224,7 +314,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "SAID Cheif Rejected",
     "parent": "Enterprise Workflow",
@@ -236,7 +326,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending Verification",
     "parent": "Enterprise Workflow",
@@ -248,7 +338,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Supervisor Rejected",
     "parent": "Enterprise Workflow",
@@ -260,7 +350,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "SAID Cheif Rejected",
     "parent": "Enterprise Workflow",
@@ -272,7 +362,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending SAID Chief Approval",
     "parent": "Enterprise Workflow",
@@ -284,7 +374,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Submitted",
     "parent": "Enterprise Workflow",
@@ -296,7 +386,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending Verification",
     "parent": "Enterprise Workflow",
@@ -308,7 +398,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending Verification",
     "parent": "Enterprise Workflow",
@@ -320,7 +410,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending Supervisor Validation",
     "parent": "Enterprise Workflow",
@@ -332,7 +422,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "SAID Cheif Rejected",
     "parent": "Enterprise Workflow",
@@ -344,7 +434,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending SAID Chief Approval",
     "parent": "Enterprise Workflow",
@@ -356,7 +446,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Submitted",
     "parent": "Enterprise Workflow",
@@ -368,7 +458,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending Supervisor Validation",
     "parent": "Enterprise Workflow",
@@ -380,7 +470,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending Verification",
     "parent": "Enterprise Workflow",
@@ -392,7 +482,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending Supervisor Validation",
     "parent": "Enterprise Workflow",
@@ -404,7 +494,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Supervisor Rejected",
     "parent": "Enterprise Workflow",
@@ -416,7 +506,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "SAID Cheif Rejected",
     "parent": "Enterprise Workflow",
@@ -428,7 +518,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Pending SAID Chief Approval",
     "parent": "Enterprise Workflow",
@@ -440,7 +530,7 @@
    {
     "action": "Revert",
     "allow_self_approval": 1,
-    "allowed": "Administrator",
+    "allowed": "Survey Admin",
     "condition": null,
     "next_state": "Submitted",
     "parent": "Enterprise Workflow",

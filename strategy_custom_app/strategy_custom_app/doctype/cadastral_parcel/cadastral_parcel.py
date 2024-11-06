@@ -15,8 +15,9 @@ GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
 
 def get_permission_query_conditions(user):
-    if user == 'Administrator':
+    if user == 'Administrator' or "Survey Admin" in frappe.get_roles(frappe.session.user):
         return ""
+
     else:
         return f"""(`tabCadastral Parcel`.name IN (SELECT DISTINCT parent FROM `tabCadastral Emails`  as ts
         WHERE parentfield in ('said_chiefs', 'plate_investigators', 'supervisors', 'investigators') AND ts.email = '{user}')
