@@ -57,19 +57,19 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-11-04 11:31:46.661183",
-  "name": "Pending SAID Chief Approval",
-  "style": "Info",
-  "workflow_state_name": "Pending SAID Chief Approval"
+  "modified": "2024-11-04 11:30:09.592172",
+  "name": "SAID Cheif Rejected",
+  "style": "Danger",
+  "workflow_state_name": "SAID Cheif Rejected"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-11-04 11:30:09.592172",
-  "name": "SAID Cheif Rejected",
-  "style": "Danger",
-  "workflow_state_name": "SAID Cheif Rejected"
+  "modified": "2024-11-04 11:31:46.661183",
+  "name": "Pending SAID Chief Approval",
+  "style": "Info",
+  "workflow_state_name": "Pending SAID Chief Approval"
  },
  {
   "docstatus": 0,
