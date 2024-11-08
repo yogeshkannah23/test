@@ -17,11 +17,21 @@
   "manager_name",
   "shareholder_or_partner",
   "section_break_uaal",
+  "column_break_zkxj",
   "rccm_trade_and_personal_property_credit_register",
+  "telephone_check",
   "telephone",
+  "telephone_sigici_check",
+  "telephone_sigici",
+  "email_check",
   "email",
+  "email_sigici_check",
+  "email_sigici",
   "column_break_coxs",
+  "postal_address_check",
   "postal_address",
+  "postal_address_sigici_check",
+  "postal_address_sigici",
   "section_break_uwhi",
   "ncc_taxpayer_account_number",
   "ncc_tan",
@@ -36,8 +46,14 @@
   "annual_rental_value",
   "occupation_type",
   "owner_section",
+  "name_check",
   "last_name",
+  "name_sigici_check",
+  "name_sigici",
+  "first_name_check",
   "first_name",
+  "first_name_sigici_check",
+  "first_name_sigici",
   "column_break_f1sa",
   "ncc",
   "telephone_of_the_owner",
@@ -47,7 +63,10 @@
   "start_of_activity",
   "activity_type",
   "column_break_30ne",
+  "main_activity_check",
   "main_activity",
+  "main_activity_sigici_check",
+  "main_activity_sigici",
   "details_of_the_main_activity",
   "section_break_1og2",
   "number_of_secondary_activities",
@@ -58,7 +77,10 @@
   "number_of_employees",
   "column_break_txqf",
   "turnover",
+  "tax_regime_check",
   "tax_regime",
+  "tax_regime_sigici_check",
+  "tax_regime_sigici",
   "additional_details_tab",
   "observations",
   "photos_and_documents",
@@ -91,7 +113,9 @@
   "said_cheif_email",
   "column_break_payb",
   "said_cheif_check_completed_time",
-  "said_cheif_name"
+  "said_cheif_name",
+  "sigici_tab",
+  "selecting_data"
  ],
  "fields": [
   {
@@ -334,7 +358,6 @@
    "read_only": 1
   },
   {
-   "default": "+225-",
    "fieldname": "telephone_of_the_owner",
    "fieldtype": "Phone",
    "label": "Telephone"
@@ -583,11 +606,155 @@
    "fieldname": "said_cheif_name",
    "fieldtype": "Data",
    "label": "SAID Cheif Name"
+  },
+  {
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "telephone_sigici",
+   "fieldtype": "Phone",
+   "label": "Telephone (SIGICI)"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "telephone_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "telephone_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "email_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "email_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "email_sigici",
+   "fieldtype": "Data",
+   "label": "Email (SIGICI)"
+  },
+  {
+   "fieldname": "sigici_tab",
+   "fieldtype": "Tab Break",
+   "label": "SIGICI"
+  },
+  {
+   "fieldname": "selecting_data",
+   "fieldtype": "Table",
+   "label": "Selecting Data",
+   "options": "Enterprise Comparision Table"
+  },
+  {
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "postal_address_sigici",
+   "fieldtype": "Small Text",
+   "label": "Postal Address SIGICI"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "postal_address_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "postal_address_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "name_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "name_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "name_sigici",
+   "fieldtype": "Data",
+   "label": "Name (SIGICI)"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "first_name_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "first_name_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "first_name_sigici",
+   "fieldtype": "Data",
+   "label": "First Name (SIGICI)"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "tax_regime_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "tax_regime_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "tax_regime_sigici",
+   "fieldtype": "Link",
+   "label": "Tax Regime (SIGICI)",
+   "options": "Enterprise Tax Regime"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "main_activity_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "main_activity_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "main_activity_sigici",
+   "fieldtype": "Link",
+   "label": "Main Activity (SIGICI)",
+   "options": "Enterprise Main Activity"
+  },
+  {
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "column_break_zkxj",
+   "fieldtype": "Column Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-06 06:54:06.545896",
+ "modified": "2024-11-08 10:35:21.316743",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
