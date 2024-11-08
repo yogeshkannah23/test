@@ -164,26 +164,6 @@ frappe.ui.form.on("Enterprise", {
         }
     },
     onload: function(frm){
-        // let fields_to_read_only_for_supervisor = ['telephone_sigici', 'telephone', 'email',
-        //     'email_sigici', 'postal_address', 'postal_address_sigici',
-        //     'last_name', 'name_sigici', 'first_name', 'first_name_sigici', 
-        //     'main_activity', 'main_activity_sigici', 'tax_regime',
-        //     'tax_regime_sigici'
-        // ];
-        // if (
-        //     (["Pending Supervisor Validation", "SAID Chief Rejected", "Pending SAID Chief Approval", "Submitted"].includes(frm.doc.status) &&
-        //     frm.doc.ncc_taxpayer_account_number === 'NCC existant' &&
-        //     frappe.user_roles.includes('Supervisor') && !frappe.user_roles.includes('Administrator'))
-        // ) {
-        //     fields_to_read_only_for_supervisor.forEach(function(field) {
-        //         frm.set_df_property(field, 'read_only', 1);
-        //         if (!frm.fields_dict[field].value){
-        //             frm.set_df_property(customized_fields[field], 'hidden', true);
-        //             frm.set_df_property(field, 'hidden', true);
-        //         }
-        //     });
-            
-        // }
 
         if (
             (["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"].includes(frm.doc.status) &&
@@ -205,52 +185,10 @@ frappe.ui.form.on("Enterprise", {
                     frm.set_df_property(field, 'read_only', 0);
                 }
                 });
-        }
-        
-        
-
-    //     check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"]
-    //     if (check_box_status.includes(frm.doc.status)){
-    //         function setupCustomRow(frm, checkField, mainField) {
-    //             if (!frm.fields_dict[checkField].$wrapper.parent().hasClass('custom-row')) {
-    //                 let row = $('<div class="row custom-row"></div>').appendTo(frm.fields_dict[checkField].$wrapper.parent().parent());
-    //                 let checkCol = $('<div class="custom-field" style="width: 20%; display: flex; align-items: center;"></div>').appendTo(row);
-    //                 let mainCol = $('<div class="custom-field" style="width: 78%;"></div>').appendTo(row);
-            
-    //                 frm.fields_dict[checkField].$wrapper.appendTo(checkCol);
-    //                 frm.fields_dict[mainField].$wrapper.appendTo(mainCol);
-                    
-    //                 frm.fields_dict[checkField].$wrapper.css({
-    //                     'padding': '20px',             
-    //                     'margin-left': '32px',
-    //                     'margin-top': '10px',
-    //                     'display': 'flex',
-    //                     'align-items': 'center',
-    //                 });
-    //                 frm.refresh_field(checkField)
-    //                 frm.refresh_field(mainField)
-
-    //             }
-    //         }
-    //         setupCustomRow(frm, 'telephone_check', 'telephone');
-    //         setupCustomRow(frm, 'telephone_sigici_check', 'telephone_sigici');
-    //         setupCustomRow(frm, 'email_check', 'email');
-    //         setupCustomRow(frm, 'email_sigici_check', 'email_sigici');
-    //         setupCustomRow(frm, 'postal_address_check', 'postal_address');
-    //         setupCustomRow(frm, 'postal_address_sigici_check', 'postal_address_sigici');
-    //         setupCustomRow(frm, 'main_activity_check', 'main_activity');
-    //         setupCustomRow(frm, 'main_activity_sigici_check', 'main_activity_sigici');
-    //         setupCustomRow(frm, 'tax_regime_check', 'tax_regime');
-    //         setupCustomRow(frm, 'tax_regime_sigici_check', 'tax_regime_sigici');
-    //         setupCustomRow(frm, 'name_check', 'last_name');
-    //         setupCustomRow(frm, 'name_sigici_check', 'name_sigici');
-    //         setupCustomRow(frm, 'first_name_check', 'first_name');
-    //         setupCustomRow(frm, 'first_name_sigici_check', 'first_name_sigici');
-    //     }
-        
+        }        
     },
     onload_post_render: function(frm) {
-        
+        debugger
         frm.$wrapper.find('.custom-row').remove();
         const check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"];
         const check_box_ncc = ["NCC existant"]
