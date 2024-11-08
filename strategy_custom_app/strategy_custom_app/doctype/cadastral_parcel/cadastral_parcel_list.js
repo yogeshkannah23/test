@@ -65,39 +65,32 @@ frappe.listview_settings['Cadastral Parcel'] = {
                 }
             });
         }
+
+        
         cur_list.page.menu.find('[data-label="Bulk%20Update%20Multi-Select"]').on('click', function() {
             setTimeout(function() {
                 let dialog = frappe.ui.open_dialogs[0];
-                if (dialog && dialog.fields_dict) {
-                    dialog.fields_dict['said_chiefs'].get_query = function() {
-                        return {
-                            filters: {
-                                name: ["IN", userLists["SAID Chief"]],
-                            }
-                        };
-                    };
-                    dialog.fields_dict['supervisors'].get_query = function() {
-                        return {
-                            filters: {
-                                name: ["IN", userLists["Supervisor"]],
-                            }
-                        };
-                    };
-                    dialog.fields_dict['investigators'].get_query = function() {
-                        return {
-                            filters: {
-                                name: ["IN", userLists["Investigator"]],
-                            }
-                        };
-                    };
-                    dialog.fields_dict['plate_investigators'].get_query = function() {
-                        return {
-                            filters: {
-                                name: ["IN", userLists["Investigator Assessment Agent"]],
-                            }
-                        };
-                    };
+
+                const fieldUserListMap = {
+                    'said_chiefs': 'SAID Chief',
+                    'supervisors': 'Supervisor',
+                    'investigators': 'Investigator',
+                    'plate_investigators': 'Investigator Assessment Agent',
                 }
+
+                if (dialog && dialog.fields_dict) {
+                    Object.keys(fieldUserListMap).forEach(field => {
+                        if (dialog.fields_dict[field]) {
+                            dialog.fields_dict[field].get_query = function() {
+                                return {
+                                    filters: {
+                                        name: ["IN", userLists[fieldUserListMap[field]]],
+                                    }
+                                };
+                            }
+                        }
+                    })
+                };
             }, 500);
         });
     }

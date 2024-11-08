@@ -5,6 +5,7 @@ import frappe
 import requests
 import os
 import re
+import pandas as pd
 from frappe import _
 
 from frappe.model.document import Document
@@ -118,7 +119,7 @@ class Enterprise(Document):
         full_name = user.doc.full_name
         email = user.name
         cur_date_time = frappe.utils.get_datetime()
-
+        
         if self.status == 'Pending Verification':
             self.investigation_time = cur_date_time
             self.investigation_completion_time = cur_date_time
@@ -131,6 +132,8 @@ class Enterprise(Document):
             self.investigator_agent_check_completed_time = cur_date_time
             self.investigator_agent_email = email
             self.investigator_agent_name = full_name
+            # Update the fields from SIGIC database
+            self.get_sigic_data()
 
         elif self.status in ('Pending SAID Chief Approval', 'Supervisor Rejected'):
             self.supervisor_check_completed_time = cur_date_time
@@ -144,5 +147,28 @@ class Enterprise(Document):
             self.said_cheif_name = full_name
 
 
+    def get_sigic_data(self):
+        self.get_contribuable_data()
 
+    def get_contribuable_data(self):
+        file_url = "/files/t_contribuable.json"
+        file_doc = frappe.get_doc("File", {"file_url": file_url})
+
+        if file_doc or hasattr(file_doc, 'file_name'):
+            file_path = frappe.get_site_path("public", "files", file_doc.file_name)
+        if not os.path.exists(file_path):
+            return None
+        t_contribuable_df = pd.read_json(file_path)
+        if ['items' in t_contribuable_df.columns]:
+            t_contribuable = pd.json_normalize(t_contribuable_df['items'])
+
+            contribuable_data = t_contribuable[t_contribuable['ncc'] == self.ncc_tan]
+            contribuable_data = contribuable_data.fillna(0)
+            if not contribuable_data.empty:
+                self.email_sigici = contribuable_data.email.values[0] if contribuable_data.email.values else ""
+                self.name_sigici = contribuable_data.nom.values[0] if contribuable_data.nom.values else ""
+                self.first_name_sigici = contribuable_data.prenom.values[0] if  contribuable_data.prenom.values else ""
+                self.main_activity_sigici = contribuable_data.activite_id.values[0] if contribuable_data.activite_id.values else ""
+                self.tax_regime_sigici = contribuable_data.contribuable_regime_id.iloc[0].item() if contribuable_data.contribuable_regime_id.values else ""
+                self.telephone_sigici = '+225-'+contribuable_data.telephone.values[0] if contribuable_data.telephone.values else ""
 
