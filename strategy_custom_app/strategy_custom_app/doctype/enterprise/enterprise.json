@@ -608,37 +608,37 @@
    "label": "SAID Cheif Name"
   },
   {
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "telephone_sigici",
    "fieldtype": "Phone",
    "label": "Telephone (SIGICI)"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "telephone_check",
    "fieldtype": "Check"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "telephone_sigici_check",
    "fieldtype": "Check"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "email_check",
    "fieldtype": "Check"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "email_sigici_check",
    "fieldtype": "Check"
   },
   {
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "email_sigici",
    "fieldtype": "Data",
    "label": "Email (SIGICI)"
@@ -655,73 +655,73 @@
    "options": "Enterprise Comparision Table"
   },
   {
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "postal_address_sigici",
    "fieldtype": "Small Text",
    "label": "Postal Address SIGICI"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "postal_address_sigici_check",
    "fieldtype": "Check"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "postal_address_check",
    "fieldtype": "Check"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "name_check",
    "fieldtype": "Check"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "name_sigici_check",
    "fieldtype": "Check"
   },
   {
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "name_sigici",
    "fieldtype": "Data",
    "label": "Name (SIGICI)"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "first_name_check",
    "fieldtype": "Check"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "first_name_sigici_check",
    "fieldtype": "Check"
   },
   {
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "first_name_sigici",
    "fieldtype": "Data",
    "label": "First Name (SIGICI)"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "tax_regime_check",
    "fieldtype": "Check"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "tax_regime_sigici_check",
    "fieldtype": "Check"
   },
   {
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "tax_regime_sigici",
    "fieldtype": "Link",
    "label": "Tax Regime (SIGICI)",
@@ -729,18 +729,18 @@
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "main_activity_check",
    "fieldtype": "Check"
   },
   {
    "default": "0",
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "main_activity_sigici_check",
    "fieldtype": "Check"
   },
   {
-   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "main_activity_sigici",
    "fieldtype": "Link",
    "label": "Main Activity (SIGICI)",
@@ -754,7 +754,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-08 10:35:21.316743",
+ "modified": "2024-11-08 14:55:04.196260",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
