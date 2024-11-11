@@ -190,35 +190,18 @@ frappe.ui.form.on("Enterprise", {
     refresh: function(frm) {
         const check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"];
         const check_box_ncc = ["NCC existant"]
-        frm.doc.ncc_taxpayer_account_number == ''
-        if (!frm.custom_row_initialized) {    
-            if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number)) {
-            
+        if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number)) {
+            if (!$('.row.custom-row').length) {
                 for (const [field, checkField] of Object.entries(customized_fields)) {
                     if (!frm.fields_dict[field].df.hidden)
                         setupCustomRow(frm, checkField, field);
                 }
-                frm.custom_row_initialized = true;
-                frm.default_render_intialized = false;
-                frm.refresh()
-            }            
+            }
         }
         else {
-            if (!frm.default_render_intialized && !frm.is_new() && !(check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number))) {
-                
-                frappe.call({
-                    method: "strategy_custom_app.strategy_custom_app.doctype.enterprise.enterprise.update_initiator",
-                    freeze: true,
-                    async: true,
-                    args: {'name': frm.doc.name},
-                    callback: function (r) {
-                        $('.row.custom-row').removeAttr('class');
-                        $('.custom-field.check').removeAttr('style');
-                        $('.custom-field').removeAttr('style');
-
-                    }
-                });
-            }
+            $('.row.custom-row').removeAttr('class');
+            $('.custom-field.check').removeAttr('style');
+            $('.custom-field').removeAttr('style');
         }
         
     },
