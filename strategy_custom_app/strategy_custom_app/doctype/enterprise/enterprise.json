@@ -334,7 +334,6 @@
    "read_only": 1
   },
   {
-   "default": "+225-",
    "fieldname": "telephone_of_the_owner",
    "fieldtype": "Phone",
    "label": "Telephone"
@@ -587,7 +586,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-06 06:54:06.545896",
+ "modified": "2024-11-11 05:14:01.691826",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
