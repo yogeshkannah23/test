@@ -176,7 +176,7 @@ frappe.ui.form.on("Enterprise", {
                 if (!editableFields.includes(field)) {
                     frm.set_df_property(field, 'read_only', 1);
                 } else {
-                    debugger
+                    
                     hidding_field = getFieldNameByValue(customized_fields, field)
                     if (!frm.doc[hidding_field]){
                         frm.set_df_property(hidding_field, 'hidden', true);
@@ -187,19 +187,40 @@ frappe.ui.form.on("Enterprise", {
                 });
         }        
     },
-    onload_post_render: function(frm) {
-        debugger
-        frm.$wrapper.find('.custom-row').remove();
+    refresh: function(frm) {
         const check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"];
         const check_box_ncc = ["NCC existant"]
-        if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number)) {
-            debugger
-            for (const [field, checkField] of Object.entries(customized_fields)) {
-                if (!cur_frm.fields_dict[field].df.hidden)
-                    setupCustomRow(frm, checkField, field);
+        frm.doc.ncc_taxpayer_account_number == ''
+        if (!frm.custom_row_initialized) {    
+            if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number)) {
+            
+                for (const [field, checkField] of Object.entries(customized_fields)) {
+                    if (!frm.fields_dict[field].df.hidden)
+                        setupCustomRow(frm, checkField, field);
+                }
+                frm.custom_row_initialized = true;
+                frm.default_render_intialized = false;
+                frm.refresh()
+            }            
+        }
+        else {
+            if (!frm.default_render_intialized && !frm.is_new() && !(check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number))) {
+                
+                frappe.call({
+                    method: "strategy_custom_app.strategy_custom_app.doctype.enterprise.enterprise.update_initiator",
+                    freeze: true,
+                    async: true,
+                    args: {'name': frm.doc.name},
+                    callback: function (r) {
+                        $('.row.custom-row').removeAttr('class');
+                        $('.custom-field.check').removeAttr('style');
+                        $('.custom-field').removeAttr('style');
+
+                    }
+                });
             }
         }
-        frm.refresh()
+        
     },
 
 
@@ -238,7 +259,7 @@ const validate_ncc_tan = async (frm) => {
 function setupCustomRow(frm, checkField, mainField) {
     if (!frm.fields_dict[checkField].$wrapper.parent().hasClass('custom-row')) {
         let row = $('<div class="row custom-row"></div>').appendTo(frm.fields_dict[checkField].$wrapper.parent().parent());
-        let checkCol = $('<div class="custom-field" style="display: flex; align-items: center; margin-top: 10px; padding:23px;"></div>').appendTo(row);
+        let checkCol = $('<div class="custom-field check" style="display: flex; align-items: center; margin-top: 10px; padding:23px;"></div>').appendTo(row);
         let mainCol = $('<div class="custom-field" style="width: 84%;"></div>').appendTo(row);
     
         frm.fields_dict[checkField].$wrapper.appendTo(checkCol);
@@ -246,6 +267,12 @@ function setupCustomRow(frm, checkField, mainField) {
         frm.refresh_field(checkField);
         frm.refresh_field(mainField);
     }
+}
+
+function resetCustomRow(frm, mainField) {
+    $('<div class="row custom-row-init"></div>')
+    .appendTo(frm.fields_dict[mainField].$wrapper.parent().parent());
+    frm.refresh_field(mainField);
 }
 
 function getFieldNameByValue(customized_fields, targetValue) {

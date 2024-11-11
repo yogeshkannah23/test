@@ -84,6 +84,7 @@
   "additional_details_tab",
   "observations",
   "photos_and_documents",
+  "default_render_intialized",
   "column_break_rbcs",
   "cadastral_parent",
   "cadastral_parcel",
@@ -750,11 +751,17 @@
    "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
    "fieldname": "column_break_zkxj",
    "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "default_render_intialized",
+   "fieldtype": "Check",
+   "label": "Default Render Intialized"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-08 14:55:04.196260",
+ "modified": "2024-11-11 10:10:26.955958",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",

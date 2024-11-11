@@ -172,3 +172,10 @@ class Enterprise(Document):
                 self.tax_regime_sigici = contribuable_data.contribuable_regime_id.iloc[0].item() if contribuable_data.contribuable_regime_id.values else ""
                 self.telephone_sigici = '+225-'+contribuable_data.telephone.values[0] if contribuable_data.telephone.values else ""
 
+@frappe.whitelist()
+def update_initiator(name):
+    frappe.db.set_value('Enterprise', name, 'default_render_intialized', True)
+    frappe.db.set_value('Enterprise', name, 'custom_row_initialized', True)
+    
+    return
+
