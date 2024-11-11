@@ -164,7 +164,7 @@ frappe.ui.form.on("Enterprise", {
         }
     },
     onload: function(frm){
-
+        render_fields(frm)
         if (
             (["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"].includes(frm.doc.status) &&
             frm.doc.ncc_taxpayer_account_number === 'NCC existant' &&
@@ -188,22 +188,7 @@ frappe.ui.form.on("Enterprise", {
         }        
     },
     refresh: function(frm) {
-        const check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"];
-        const check_box_ncc = ["NCC existant"]
-        if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number)) {
-            if (!$('.row.custom-row').length) {
-                for (const [field, checkField] of Object.entries(customized_fields)) {
-                    if (!frm.fields_dict[field].df.hidden)
-                        setupCustomRow(frm, checkField, field);
-                }
-            }
-        }
-        else {
-            $('.row.custom-row').removeAttr('class');
-            $('.custom-field.check').removeAttr('style');
-            $('.custom-field').removeAttr('style');
-        }
-        
+        render_fields(frm)
     },
 
 
@@ -252,10 +237,22 @@ function setupCustomRow(frm, checkField, mainField) {
     }
 }
 
-function resetCustomRow(frm, mainField) {
-    $('<div class="row custom-row-init"></div>')
-    .appendTo(frm.fields_dict[mainField].$wrapper.parent().parent());
-    frm.refresh_field(mainField);
+function render_fields(frm){
+        const check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"];
+        const check_box_ncc = ["NCC existant"]
+        if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number)) {
+            if (!$('.row.custom-row').length) {
+                for (const [field, checkField] of Object.entries(customized_fields)) {
+                    if (!frm.fields_dict[field].df.hidden)
+                        setupCustomRow(frm, checkField, field);
+                }
+            }
+        }
+        else {
+            $('.row.custom-row').removeAttr('class');
+            $('.custom-field.check').removeAttr('style');
+            $('.custom-field').removeAttr('style');
+        }
 }
 
 function getFieldNameByValue(customized_fields, targetValue) {
