@@ -1,6 +1,21 @@
 // Copyright (c) 2024, Oumar and contributors
 // For license information, please see license.txt
-
+let customized_fields = {
+    'telephone_sigici': 'telephone_sigici_check',
+    'telephone': 'telephone_check',
+    'email': 'email_check',
+    'email_sigici': 'email_sigici_check',
+    'postal_address': 'postal_address_check',
+    'postal_address_sigici': 'postal_address_sigici_check',
+    'last_name': 'name_check',
+    'name_sigici': 'name_sigici_check',
+    'first_name': 'first_name_check',
+    'first_name_sigici': 'first_name_sigici_check',
+    'main_activity': 'main_activity_check',
+    'main_activity_sigici': 'main_activity_sigici_check',
+    'tax_regime': 'tax_regime_check',
+    'tax_regime_sigici': 'tax_regime_sigici_check'
+}
 frappe.ui.form.on("Enterprise", {
     async validate(frm){
         if (frm.doc.ncc_taxpayer_account_number == 'NCC existant'){
@@ -78,15 +93,144 @@ frappe.ui.form.on("Enterprise", {
         value = frm.doc.ncc.replace(/[^a-zA-Z0-9]/g, '');
         cur_frm.set_value('ncc', value)
     },
-    refresh: function(frm){
-
-            },
-    after_save: function(frm){
-        if (frm.doc.cadastral_parent) {
-            frappe.set_route('Form', 'cadastral-parcel', frm.doc.cadastral_parent);
+    telephone_check: function(frm){
+        if (frm.doc.telephone_check){
+            frm.set_value('telephone_sigici_check', 0)
         }
     },
+    telephone_sigici_check: function(frm){
+        if (frm.doc.telephone_sigici_check){
+            frm.set_value('telephone_check', 0)
+        }
+    },
+    email_check: function(frm){
+        if (frm.doc.email_check){
+            frm.set_value('email_sigici_check', 0)
+        }
+    },
+    email_sigici_check: function(frm){
+        if (frm.doc.email_sigici_check){
+            frm.set_value('email_check', 0)
+        }
+    },
+    postal_address_check: function(frm){
+        if (frm.doc.postal_address_check){
+            frm.set_value('postal_address_sigici_check', 0)
+        }
+    },
+    postal_address_sigici_check: function(frm){
+        if (frm.doc.postal_address_sigici_check){
+            frm.set_value('postal_address_check', 0)
+        }
+    },
+    name_check: function(frm){
+        if (frm.doc.name_check){
+            frm.set_value('name_sigici_check', 0)
+        }
+    },
+    name_sigici_check: function(frm){
+        if (frm.doc.name_sigici_check){
+            frm.set_value('name_check', 0)
+        }
+    },
+    first_name_check: function(frm){
+        if (frm.doc.first_name_check){
+            frm.set_value('first_name_sigici_check', 0)
+        }
+    },
+    first_name_sigici_check: function(frm){
+        if (frm.doc.first_name_sigici_check){
+            frm.set_value('first_name_check', 0)
+        }
+    },
+    main_activity_check: function(frm){
+        if (frm.doc.main_activity_check){
+            frm.set_value('main_activity_sigici_check', 0)
+        }
+    },
+    main_activity_sigici_check: function(frm){
+        if (frm.doc.main_activity_sigici_check){
+            frm.set_value('main_activity_check', 0)
+        }
+    },
+    tax_regime_check: function(frm){
+        if (frm.doc.tax_regime_check){
+            frm.set_value('tax_regime_sigici_check', 0)
+        }
+    },
+    tax_regime_sigici_check: function(frm){
+        if (frm.doc.tax_regime_sigici_check){
+            frm.set_value('tax_regime_check', 0)
+        }
+    },
+    onload: function(frm){
 
+        if (
+            (["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"].includes(frm.doc.status) &&
+            frm.doc.ncc_taxpayer_account_number === 'NCC existant' &&
+            frappe.user_roles.includes('Supervisor') && !frappe.user_roles.includes('Administrator'))
+        ) {
+            const editableFields = Object.values(customized_fields);
+        
+            frm.fields_dict && Object.keys(frm.fields_dict).forEach(field => {
+                if (!editableFields.includes(field)) {
+                    frm.set_df_property(field, 'read_only', 1);
+                } else {
+                    
+                    hidding_field = getFieldNameByValue(customized_fields, field)
+                    if (!frm.doc[hidding_field]){
+                        frm.set_df_property(hidding_field, 'hidden', true);
+                        frm.set_df_property(field, 'hidden', true);
+                    }
+                    frm.set_df_property(field, 'read_only', 0);
+                }
+                });
+        }        
+    },
+    refresh: function(frm) {
+        const check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"];
+        const check_box_ncc = ["NCC existant"]
+        frm.doc.ncc_taxpayer_account_number == ''
+        if (!frm.custom_row_initialized) {    
+            if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number)) {
+            
+                for (const [field, checkField] of Object.entries(customized_fields)) {
+                    if (!frm.fields_dict[field].df.hidden)
+                        setupCustomRow(frm, checkField, field);
+                }
+                frm.custom_row_initialized = true;
+                frm.default_render_intialized = false;
+                frm.refresh()
+            }            
+        }
+        else {
+            if (!frm.default_render_intialized && !frm.is_new() && !(check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number))) {
+                
+                frappe.call({
+                    method: "strategy_custom_app.strategy_custom_app.doctype.enterprise.enterprise.update_initiator",
+                    freeze: true,
+                    async: true,
+                    args: {'name': frm.doc.name},
+                    callback: function (r) {
+                        $('.row.custom-row').removeAttr('class');
+                        $('.custom-field.check').removeAttr('style');
+                        $('.custom-field').removeAttr('style');
+
+                    }
+                });
+            }
+        }
+        
+    },
+
+
+    after_save: function(frm){
+        if (frm.doc.cadastral_parent) {
+            if (frm.doc.creation === frm.doc.modified){
+                frappe.set_route('Form', 'cadastral-parcel', frm.doc.cadastral_parent);
+            }
+        }
+    },
 });
 
 function map(){
@@ -108,7 +252,31 @@ function map(){
 
 const validate_ncc_tan = async (frm) => {
     const ncc_tan_value = frm.doc.ncc_tan;
-    // Regular expression for validation (1 capital letter and 7 digits)
-    const ncc_pattern = /^[A-Z][0-9]{7}$/;
+    const ncc_pattern = /^(?=(?:[^0-9]*[0-9][^0-9]*){7})(?=.*[A-Z]).*$/;
     return ncc_tan_value && ncc_pattern.test(ncc_tan_value);
+}
+
+function setupCustomRow(frm, checkField, mainField) {
+    if (!frm.fields_dict[checkField].$wrapper.parent().hasClass('custom-row')) {
+        let row = $('<div class="row custom-row"></div>').appendTo(frm.fields_dict[checkField].$wrapper.parent().parent());
+        let checkCol = $('<div class="custom-field check" style="display: flex; align-items: center; margin-top: 10px; padding:23px;"></div>').appendTo(row);
+        let mainCol = $('<div class="custom-field" style="width: 84%;"></div>').appendTo(row);
+    
+        frm.fields_dict[checkField].$wrapper.appendTo(checkCol);
+        frm.fields_dict[mainField].$wrapper.appendTo(mainCol);
+        frm.refresh_field(checkField);
+        frm.refresh_field(mainField);
+    }
+}
+
+function resetCustomRow(frm, mainField) {
+    $('<div class="row custom-row-init"></div>')
+    .appendTo(frm.fields_dict[mainField].$wrapper.parent().parent());
+    frm.refresh_field(mainField);
+}
+
+function getFieldNameByValue(customized_fields, targetValue) {
+    return Object.keys(customized_fields).find(
+        key => customized_fields[key] === targetValue
+    ) || null; // Return null if no field name matches the target value
 }

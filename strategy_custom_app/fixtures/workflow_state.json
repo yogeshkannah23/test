@@ -21,24 +21,6 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-11-01 14:21:27.615404",
-  "name": "Submit",
-  "style": "",
-  "workflow_state_name": "Submit"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-11-01 14:24:34.472268",
-  "name": "Submitted",
-  "style": "",
-  "workflow_state_name": "Submitted"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2024-10-30 14:03:37.918442",
   "name": "Investigation Inprogress",
   "style": "",
@@ -65,24 +47,6 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-10-30 13:00:29.795958",
-  "name": "Pending Linking",
-  "style": "",
-  "workflow_state_name": "Pending Linking"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-10-30 13:34:38.596651",
-  "name": "Pending Linking Approval",
-  "style": "",
-  "workflow_state_name": "Pending Linking Approval"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
   "icon": "remove",
   "modified": "2024-09-30 11:18:06.716091",
   "name": "Rejected",
@@ -93,45 +57,54 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-10-30 12:38:50.416861",
-  "name": "Pending Verification",
-  "style": "",
-  "workflow_state_name": "Pending Verification"
+  "modified": "2024-11-04 11:30:09.592172",
+  "name": "SAID Cheif Rejected",
+  "style": "Danger",
+  "workflow_state_name": "SAID Cheif Rejected"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-10-30 13:02:02.214359",
+  "modified": "2024-11-04 11:31:46.661183",
   "name": "Pending SAID Chief Approval",
-  "style": "",
+  "style": "Info",
   "workflow_state_name": "Pending SAID Chief Approval"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-10-30 12:58:05.797628",
-  "name": "Pending Supervisor Validation",
-  "style": "",
-  "workflow_state_name": "Pending Supervisor Validation"
+  "modified": "2024-11-04 11:29:44.138291",
+  "name": "Pending Verification",
+  "style": "Primary",
+  "workflow_state_name": "Pending Verification"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-11-02 10:50:23.813569",
+  "modified": "2024-11-04 11:30:21.023944",
+  "name": "Submitted",
+  "style": "Success",
+  "workflow_state_name": "Submitted"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-11-04 11:30:15.082250",
   "name": "Supervisor Rejected",
-  "style": "",
+  "style": "Danger",
   "workflow_state_name": "Supervisor Rejected"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-11-02 10:54:10.759312",
-  "name": "SAID Cheif Rejected",
-  "style": "",
-  "workflow_state_name": "SAID Cheif Rejected"
+  "modified": "2024-11-04 11:31:59.308618",
+  "name": "Pending Supervisor Validation",
+  "style": "Info",
+  "workflow_state_name": "Pending Supervisor Validation"
  }
 ]

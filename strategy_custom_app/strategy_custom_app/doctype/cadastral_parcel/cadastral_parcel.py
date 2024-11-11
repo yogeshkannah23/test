@@ -6,6 +6,8 @@ import requests
 import os
 from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
+import json
+
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
@@ -13,8 +15,9 @@ GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
 
 def get_permission_query_conditions(user):
-    if user == 'Administrator':
+    if user == 'Administrator' or "Survey Admin" in frappe.get_roles(frappe.session.user):
         return ""
+
     else:
         return f"""(`tabCadastral Parcel`.name IN (SELECT DISTINCT parent FROM `tabCadastral Emails`  as ts
         WHERE parentfield in ('said_chiefs', 'plate_investigators', 'supervisors', 'investigators') AND ts.email = '{user}')
@@ -144,3 +147,56 @@ def fetch_cadastral_layers(lots):
     except requests.exceptions.RequestException as e:
         frappe.logger().error(f"Unable to fetch geoserver layers: {e}")
         return None
+
+@frappe.whitelist()
+def bulk_update_multi_select(docs, said_chiefs=[], supervisors=[], investigators=[], plate_investigators=[]):
+    doc_list = json.loads(docs) 
+    said_chiefs_data = json.loads(said_chiefs) if isinstance(said_chiefs, str) else said_chiefs
+    supervisors_data = json.loads(supervisors) if isinstance(supervisors, str) else supervisors
+    investigators_data = json.loads(investigators) if isinstance(investigators, str) else investigators
+    plate_investigators_data = json.loads(plate_investigators) if isinstance(plate_investigators, str) else plate_investigators
+
+    for docname in doc_list:
+        doc = frappe.get_doc('Cadastral Parcel', docname.get('name'))
+
+        for row in said_chiefs_data:
+            doc.append('said_chiefs', {
+                'email': row.get('email'),  
+                'name': row.get('name')    
+            })
+
+        for row in supervisors_data:
+            doc.append('supervisors', {
+                'email': row.get('email'),
+                'name': row.get('name')
+            })
+
+        for row in investigators_data:
+            doc.append('investigators', {
+                'email': row.get('email'),
+                'name': row.get('name')
+            })
+        
+        for row in plate_investigators_data:
+            doc.append('plate_investigators', {
+                'email': row.get('email'),
+                'name': row.get('name')
+            })
+        
+        doc.save()
+
+    frappe.db.commit()  
+    return True
+
+
+@frappe.whitelist()
+def get_user_list_based_on_role(role_name):
+    user_data = frappe.get_all(
+        "Has Role",
+        filters={"role": role_name},
+        fields=["parent"]
+    )
+
+    user_list = [user['parent'] for user in user_data]
+
+    return user_list

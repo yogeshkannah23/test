@@ -2,6 +2,29 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Cadastral Parcel", {
+    async setup(frm) {
+        const roles = ["SAID Chief", "Supervisor", "Investigator Assessment Agent", "Investigator"];
+        const userLists = {};
+    
+        for (const role of roles) {
+            userLists[role] = await get_user_list(role);
+        }
+    
+        const setQuery = (fieldName, role) => {
+            frm.set_query(fieldName, function (doc) {
+                return {
+                    filters: {
+                        name: ["IN", userLists[role]],
+                    },
+                };
+            });
+        };
+    
+        setQuery("said_chiefs", "SAID Chief");
+        setQuery("plate_investigators", "Investigator Assessment Agent");
+        setQuery("investigators", "Investigator");
+        setQuery("supervisors", "Supervisor");
+    },    
 	refresh(frm) {
         map()
         refresh_field('enterprise')
@@ -62,7 +85,7 @@ frappe.ui.form.on("Cadastral Parcel", {
     },
     add_a_company: function(frm) {
         frappe.new_doc('Enterprise', {
-            cadastral_parent: frm.doc.name
+            cadastral_parent: frm.doc.name,
         })
     }
 
@@ -85,4 +108,23 @@ function map(){
     map.setView([5.300, -3.980], 14);
     cur_frm.get_field('survey').map.invalidateSize();
 
+}
+
+function get_user_list(role) {
+    return new Promise((resolve, reject) => {
+        frappe.call({
+            method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_user_list_based_on_role",
+            args: { role_name: role },
+            callback: function(r) {
+                if (r.message) {
+                    resolve(r.message);
+                } else {
+                    reject("No data found");
+                }
+            },
+            error: function(err) {
+                reject(err);
+            }
+        });
+    });
 }

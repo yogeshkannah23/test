@@ -235,5 +235,6 @@ fixtures = [
     "Role",
     "Workflow",
     "Workflow State",
-    "Workflow Action Master"
+    "Workflow Action Master",
+    "Custom DocPerm",
 ]

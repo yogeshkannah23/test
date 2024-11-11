@@ -17,11 +17,21 @@
   "manager_name",
   "shareholder_or_partner",
   "section_break_uaal",
+  "column_break_zkxj",
   "rccm_trade_and_personal_property_credit_register",
+  "telephone_check",
   "telephone",
+  "telephone_sigici_check",
+  "telephone_sigici",
+  "email_check",
   "email",
+  "email_sigici_check",
+  "email_sigici",
   "column_break_coxs",
+  "postal_address_check",
   "postal_address",
+  "postal_address_sigici_check",
+  "postal_address_sigici",
   "section_break_uwhi",
   "ncc_taxpayer_account_number",
   "ncc_tan",
@@ -36,8 +46,14 @@
   "annual_rental_value",
   "occupation_type",
   "owner_section",
+  "name_check",
   "last_name",
+  "name_sigici_check",
+  "name_sigici",
+  "first_name_check",
   "first_name",
+  "first_name_sigici_check",
+  "first_name_sigici",
   "column_break_f1sa",
   "ncc",
   "telephone_of_the_owner",
@@ -47,11 +63,12 @@
   "start_of_activity",
   "activity_type",
   "column_break_30ne",
+  "main_activity_check",
   "main_activity",
+  "main_activity_sigici_check",
+  "main_activity_sigici",
   "details_of_the_main_activity",
   "section_break_1og2",
-  "secondary_activities",
-  "column_break_ceeq",
   "number_of_secondary_activities",
   "section_break_ywim",
   "enterprise_secondary_activities",
@@ -60,10 +77,14 @@
   "number_of_employees",
   "column_break_txqf",
   "turnover",
+  "tax_regime_check",
   "tax_regime",
+  "tax_regime_sigici_check",
+  "tax_regime_sigici",
   "additional_details_tab",
   "observations",
   "photos_and_documents",
+  "default_render_intialized",
   "column_break_rbcs",
   "cadastral_parent",
   "cadastral_parcel",
@@ -93,7 +114,9 @@
   "said_cheif_email",
   "column_break_payb",
   "said_cheif_check_completed_time",
-  "said_cheif_name"
+  "said_cheif_name",
+  "sigici_tab",
+  "selecting_data"
  ],
  "fields": [
   {
@@ -256,23 +279,13 @@
   },
   {
    "fieldname": "section_break_1og2",
-   "fieldtype": "Section Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "secondary_activities",
-   "fieldtype": "Check",
-   "label": "Secondary Activities",
-   "reqd": 1
+   "fieldtype": "Section Break",
+   "label": "Secondary Activities"
   },
   {
    "fieldname": "number_of_establishments",
    "fieldtype": "Int",
    "label": "Number Of Establishments"
-  },
-  {
-   "fieldname": "column_break_ceeq",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "number_of_employees",
@@ -346,7 +359,6 @@
    "read_only": 1
   },
   {
-   "default": "+225-",
    "fieldname": "telephone_of_the_owner",
    "fieldtype": "Phone",
    "label": "Telephone"
@@ -428,8 +440,7 @@
   {
    "fieldname": "number_of_secondary_activities",
    "fieldtype": "Int",
-   "label": "Number of secondary activities",
-   "mandatory_depends_on": "eval: doc.secondary_activities"
+   "label": "Number of secondary activities"
   },
   {
    "fieldname": "section_break_kkqy",
@@ -468,7 +479,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Investigation Inprogress\nPending Verification\nPending Supervisor Validation\nSupervisor Rejected\nSAID Cheif Rejected\nPending Linking Approval\nPending SAID Chief Approval\nSubmitted"
+   "options": "Pending Verification\nPending Supervisor Validation\nSupervisor Rejected\nSAID Cheif Rejected\nPending SAID Chief Approval\nSubmitted"
   },
   {
    "fieldname": "workflow_details_tab",
@@ -596,11 +607,161 @@
    "fieldname": "said_cheif_name",
    "fieldtype": "Data",
    "label": "SAID Cheif Name"
+  },
+  {
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "telephone_sigici",
+   "fieldtype": "Phone",
+   "label": "Telephone (SIGICI)"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "telephone_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "telephone_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "email_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "email_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "email_sigici",
+   "fieldtype": "Data",
+   "label": "Email (SIGICI)"
+  },
+  {
+   "fieldname": "sigici_tab",
+   "fieldtype": "Tab Break",
+   "label": "SIGICI"
+  },
+  {
+   "fieldname": "selecting_data",
+   "fieldtype": "Table",
+   "label": "Selecting Data",
+   "options": "Enterprise Comparision Table"
+  },
+  {
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "postal_address_sigici",
+   "fieldtype": "Small Text",
+   "label": "Postal Address SIGICI"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "postal_address_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "postal_address_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "name_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "name_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "name_sigici",
+   "fieldtype": "Data",
+   "label": "Name (SIGICI)"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "first_name_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "first_name_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "first_name_sigici",
+   "fieldtype": "Data",
+   "label": "First Name (SIGICI)"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "tax_regime_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "tax_regime_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "tax_regime_sigici",
+   "fieldtype": "Link",
+   "label": "Tax Regime (SIGICI)",
+   "options": "Enterprise Tax Regime"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "main_activity_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "main_activity_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
+   "fieldname": "main_activity_sigici",
+   "fieldtype": "Link",
+   "label": "Main Activity (SIGICI)",
+   "options": "Enterprise Main Activity"
+  },
+  {
+   "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
+   "fieldname": "column_break_zkxj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "default_render_intialized",
+   "fieldtype": "Check",
+   "label": "Default Render Intialized"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-02 10:54:22.135040",
+ "modified": "2024-11-11 10:10:26.955958",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
@@ -618,40 +779,23 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Survey Admin",
+   "share": 1,
+   "write": 1
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": [
-  {
-   "color": "Blue",
-   "title": "Investigation Inprogress"
-  },
-  {
-   "color": "Purple",
-   "title": "Pending Verification"
-  },
-  {
-   "color": "Cyan",
-   "title": "Pending Supervisor Validation"
-  },
-  {
-   "color": "Red",
-   "title": "Rejected"
-  },
-  {
-   "color": "Orange",
-   "title": "Pending Linking Approval"
-  },
-  {
-   "color": "Pink",
-   "title": "Pending SAID Chief Approval"
-  },
-  {
-   "color": "Green",
-   "title": "Submitted"
-  }
- ],
+ "states": [],
  "track_changes": 1,
  "translated_doctype": 1
 }
