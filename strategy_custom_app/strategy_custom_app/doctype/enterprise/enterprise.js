@@ -163,32 +163,50 @@ frappe.ui.form.on("Enterprise", {
             frm.set_value('tax_regime_check', 0)
         }
     },
-    onload: function(frm){
+    onload_post_render: function(frm){
+        console.log('onload post')
         render_fields(frm)
+    },
+    onload: function(frm){
+        console.log('onload')
         if (
-            (["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"].includes(frm.doc.status) &&
-            frm.doc.ncc_taxpayer_account_number === 'NCC existant' &&
-            frappe.user_roles.includes('Supervisor') && !frappe.user_roles.includes('Administrator'))
+            (["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval",  "Supervisor Rejected", "Submitted"].includes(frm.doc.status) &&
+            frm.doc.ncc_taxpayer_account_number === 'NCC existant'
+            && !frappe.user_roles.includes('Administrator') && !frappe.user_roles.includes('Survey Admin'))
         ) {
             const editableFields = Object.values(customized_fields);
-        
-            frm.fields_dict && Object.keys(frm.fields_dict).forEach(field => {
-                if (!editableFields.includes(field)) {
-                    frm.set_df_property(field, 'read_only', 1);
-                } else {
-                    
-                    hidding_field = getFieldNameByValue(customized_fields, field)
-                    if (!frm.doc[hidding_field]){
-                        frm.set_df_property(hidding_field, 'hidden', true);
-                        frm.set_df_property(field, 'hidden', true);
+            if (frappe.user_roles.includes('Supervisor')){
+                frm.fields_dict && Object.keys(frm.fields_dict).forEach(field => {
+                    if (!editableFields.includes(field)) {
+                        frm.set_df_property(field, 'read_only', 1);
+                    } else {
+                        
+                        hidding_field = getFieldNameByValue(customized_fields, field)
+                        if (!frm.doc[hidding_field]){
+                            frm.set_df_property(hidding_field, 'hidden', true);
+                            frm.set_df_property(field, 'hidden', true);
+                        }
+                        frm.set_df_property(field, 'read_only', 0);
                     }
-                    frm.set_df_property(field, 'read_only', 0);
-                }
-                });
-        }        
+                    });
+            }
+            if (frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief')
+            ) {
+                Object.keys(customized_fields).forEach(field => {
+                    if (!frm.doc[field]){
+                        frm.set_df_property(customized_fields[field], 'hidden', true)
+                    }
+                    
+                })
+            }
+
+        }     
+        render_fields(frm)
+         
     },
     refresh: function(frm) {
         render_fields(frm)
+        console.log('refresh')
     },
 
 
@@ -227,7 +245,7 @@ const validate_ncc_tan = async (frm) => {
 function setupCustomRow(frm, checkField, mainField) {
     if (!frm.fields_dict[checkField].$wrapper.parent().hasClass('custom-row')) {
         let row = $('<div class="row custom-row"></div>').appendTo(frm.fields_dict[checkField].$wrapper.parent().parent());
-        let checkCol = $('<div class="custom-field check" style="display: flex; align-items: center; margin-top: 10px; padding:23px;"></div>').appendTo(row);
+        let checkCol = $('<div class="custom-field check" style="display: flex; align-items: center; padding:23px;"></div>').appendTo(row);
         let mainCol = $('<div class="custom-field" style="width: 84%;"></div>').appendTo(row);
     
         frm.fields_dict[checkField].$wrapper.appendTo(checkCol);
@@ -238,13 +256,28 @@ function setupCustomRow(frm, checkField, mainField) {
 }
 
 function render_fields(frm){
-        const check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Submitted"];
+        const check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Supervisor Rejected", "Supervisor Rejected", "Submitted"];
         const check_box_ncc = ["NCC existant"]
-        if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number)) {
+        const can_accesss_sigici_fields = !(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))
+        
+        if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number) && can_accesss_sigici_fields) {
             if (!$('.row.custom-row').length) {
                 for (const [field, checkField] of Object.entries(customized_fields)) {
-                    if (!frm.fields_dict[field].df.hidden)
+                    read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief'))) && !frm.doc[field]
+                    if (!frm.fields_dict[field].df.hidden && !read_only_user)
                         setupCustomRow(frm, checkField, field);
+                }
+            }
+            else {
+                for (const [field, checkField] of Object.entries(customized_fields)) {
+                    read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief'))) && !frm.doc[field]
+                    if (read_only_user){
+                        $('.row.custom-row').has(`[data-fieldname="${field}"]`).removeAttr('class');
+                        $('.custom-field.check').has(`[data-fieldname="${customized_fields[field]}"]`).removeAttr('style');
+                        $('.custom-field').has(`[data-fieldname="${field}"]`).removeAttr('style');
+                        frm.set_df_property(customized_fields[field], 'hidden', true)
+                    }
+                        
                 }
             }
         }
@@ -252,7 +285,7 @@ function render_fields(frm){
             $('.row.custom-row').removeAttr('class');
             $('.custom-field.check').removeAttr('style');
             $('.custom-field').removeAttr('style');
-        }
+        }        
 }
 
 function getFieldNameByValue(customized_fields, targetValue) {
