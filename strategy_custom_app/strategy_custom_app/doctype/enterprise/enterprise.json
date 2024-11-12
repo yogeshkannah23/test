@@ -113,9 +113,7 @@
   "said_cheif_email",
   "column_break_payb",
   "said_cheif_check_completed_time",
-  "said_cheif_name",
-  "sigici_tab",
-  "selecting_data"
+  "said_cheif_name"
  ],
  "fields": [
   {
@@ -644,17 +642,6 @@
    "label": "Email (SIGICI)"
   },
   {
-   "fieldname": "sigici_tab",
-   "fieldtype": "Tab Break",
-   "label": "SIGICI"
-  },
-  {
-   "fieldname": "selecting_data",
-   "fieldtype": "Table",
-   "label": "Selecting Data",
-   "options": "Enterprise Comparision Table"
-  },
-  {
    "depends_on": "eval: ([\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant'))",
    "fieldname": "postal_address_sigici",
    "fieldtype": "Small Text",
@@ -754,7 +741,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-08 14:55:04.196260",
+ "modified": "2024-11-11 16:39:43.310005",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
