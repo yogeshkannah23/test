@@ -201,15 +201,12 @@ frappe.ui.form.on("Enterprise", {
             }
 
         }     
-        render_fields(frm)
          
     },
     refresh: function(frm) {
         render_fields(frm)
         console.log('refresh')
     },
-
-
     after_save: function(frm){
         if (frm.doc.cadastral_parent) {
             if (frm.doc.creation === frm.doc.modified){
