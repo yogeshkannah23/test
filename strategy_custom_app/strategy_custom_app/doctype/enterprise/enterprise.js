@@ -62,13 +62,13 @@ frappe.ui.form.on("Enterprise", {
             cur_frm.set_value('ncc_tan', '11111111A')
         if (frm.doc.ncc_taxpayer_account_number == 'NCC existant')
             cur_frm.set_value('ncc_tan', '')
-        
+        render_fields(frm)
 	},
 
     ncc_tan: function(frm) {
         value = frm.doc.ncc_tan.replace(/[^a-zA-Z0-9]/g, '');
         cur_frm.set_value('ncc_tan', value)
-        
+        render_fields(frm)
     },
     acronym: function(frm) {
         value = frm.doc.acronym.replace(/[^a-zA-Z0-9]/g, '');
@@ -105,7 +105,9 @@ frappe.ui.form.on("Enterprise", {
             frm.set_value('telephone_check', 0)
         }
     },
-
+    status: function(frm){
+        render_fields(frm)
+    },
     email_check: function(frm){
         if (frm.doc.email_check){
             frm.set_value('email_sigici_check', 0)
