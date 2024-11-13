@@ -262,7 +262,7 @@
   },
   {
    "fieldname": "main_activity",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "label": "Main Activity",
    "options": "Enterprise Main Activity",
    "reqd": 1
@@ -741,7 +741,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-13 09:30:13.983969",
+ "modified": "2024-11-13 09:54:15.737607",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",

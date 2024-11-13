@@ -41,9 +41,9 @@ class Enterprise(Document):
         if self.status == 'Submitted':
             frappe.utils.validate_phone_number_with_country_code(phone_number=self.telephone_sigici, fieldname='telephone_sigici')
 
-        if self.main_activity_sigici:
-            if not frappe.db.exists("Enterprise Main Activity", self.main_activity_sigici):
-                frappe.throw(_("Invalid Main Activity: {0}").format(self.main_activity_sigici))
+        # if self.main_activity_sigici:
+        #     if not frappe.db.exists("Enterprise Main Activity", self.main_activity_sigici):
+        #         frappe.throw(_("Invalid Main Activity: {0}").format(self.main_activity_sigici))
 
     def validate_ncc_tan(self):
         if self.ncc_taxpayer_account_number == 'NCC existant' and self.ncc_tan:
