@@ -83,7 +83,7 @@ class Enterprise(Document):
         status = None
         subject = ""
         mail_template = 'templates/mail/enterprise_approval.html'
-        if self._doc_before_save.status != self.status:
+        if self._doc_before_save and self._doc_before_save.status != self.status:
             if self.status == 'Pending Verification':
                 status = "'plate_investigators'"
                 subject = frappe.render_template('{{ __("Request for approval")}}', {"__": _})
