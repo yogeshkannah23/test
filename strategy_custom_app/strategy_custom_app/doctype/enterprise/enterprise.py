@@ -12,7 +12,6 @@ from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
 from strategy_custom_app.strategy_custom_app.constant_var import SENDER_MAIL_ID
 
-
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
@@ -32,12 +31,19 @@ class Enterprise(Document):
         self.sanitize_fields(['ncc_tan', 'acronym', 'rccm_trade_and_personal_property_credit_register',
                             'unique_land_identifier_of_ivory_coast'])
         self.validate_unique_land_identifier()
+        self.validate_phone_number_fields()
         self.update_workflow_details()
 
     def on_update(self):
         self.mail_notification()
         
+    def validate_phone_number_fields(self):
+        if self.status == 'Submitted':
+            frappe.utils.validate_phone_number_with_country_code(phone_number=self.telephone_sigici, fieldname='telephone_sigici')
 
+        if self.main_activity_sigici:
+            if not frappe.db.exists("Enterprise Main Activity", self.main_activity_sigici):
+                frappe.throw(_("Invalid Main Activity: {0}").format(self.main_activity_sigici))
 
     def validate_ncc_tan(self):
         if self.ncc_taxpayer_account_number == 'NCC existant' and self.ncc_tan:
@@ -94,7 +100,7 @@ class Enterprise(Document):
             status = "'plate_investigators', 'investigators', 'supervisors'"
             mail_template = 'templates/mail/enterprise_reject.html'
             subject = frappe.render_template('{{ __("Rejected")}}', {"__": _})
-        elif self.status == 'Completed':
+        elif self.status == 'Submitted':
             status = "'plate_investigators', 'investigators', 'supervisors'"
             mail_template = 'templates/mail/enterprise_completion.html'
             subject = frappe.render_template('{{ __("Survey Validated")}}', {"__": _})
@@ -151,26 +157,29 @@ class Enterprise(Document):
         self.get_contribuable_data()
 
     def get_contribuable_data(self):
-        file_url = "/files/t_contribuable.json"
-        file_doc = frappe.get_doc("File", {"file_url": file_url})
+        try:
+            file_url = "/files/t_contribuable.json"
+            file_doc = frappe.get_doc("File", {"file_url": file_url})
 
-        if file_doc or hasattr(file_doc, 'file_name'):
-            file_path = frappe.get_site_path("public", "files", file_doc.file_name)
-        if not os.path.exists(file_path):
-            return None
-        t_contribuable_df = pd.read_json(file_path)
-        if ['items' in t_contribuable_df.columns]:
-            t_contribuable = pd.json_normalize(t_contribuable_df['items'])
+            if file_doc or hasattr(file_doc, 'file_name'):
+                file_path = frappe.get_site_path("public", "files", file_doc.file_name)
+            if not os.path.exists(file_path):
+                return None
+            t_contribuable_df = pd.read_json(file_path)
+            if ['items' in t_contribuable_df.columns]:
+                t_contribuable = pd.json_normalize(t_contribuable_df['items'])
 
-            contribuable_data = t_contribuable[t_contribuable['ncc'] == self.ncc_tan]
-            contribuable_data = contribuable_data.fillna(0)
-            if not contribuable_data.empty:
-                self.email_sigici = contribuable_data.email.values[0] if contribuable_data.email.values else ""
-                self.name_sigici = contribuable_data.nom.values[0] if contribuable_data.nom.values else ""
-                self.first_name_sigici = contribuable_data.prenom.values[0] if  contribuable_data.prenom.values else ""
-                self.main_activity_sigici = contribuable_data.activite_id.values[0] if contribuable_data.activite_id.values else ""
-                self.tax_regime_sigici = contribuable_data.contribuable_regime_id.iloc[0].item() if contribuable_data.contribuable_regime_id.values else ""
-                self.telephone_sigici = '+225-'+contribuable_data.telephone.values[0] if contribuable_data.telephone.values else ""
+                contribuable_data = t_contribuable[t_contribuable['ncc'] == self.ncc_tan]
+                contribuable_data = contribuable_data.fillna(0)
+                if not contribuable_data.empty:
+                    self.email_sigici = contribuable_data.email.values[0] if contribuable_data.email.values else ""
+                    self.name_sigici = contribuable_data.nom.values[0] if contribuable_data.nom.values else ""
+                    self.first_name_sigici = contribuable_data.prenom.values[0] if  contribuable_data.prenom.values else ""
+                    self.main_activity_sigici = contribuable_data.activite_id.values[0] if contribuable_data.activite_id.values else ""
+                    self.tax_regime_sigici = contribuable_data.contribuable_regime_id.iloc[0].item() if contribuable_data.contribuable_regime_id.values else ""
+                    self.telephone_sigici = '+225-'+contribuable_data.telephone.values[0] if contribuable_data.telephone.values else ""
+        except Exception as e:
+            pass
 
 @frappe.whitelist()
 def update_initiator(name):

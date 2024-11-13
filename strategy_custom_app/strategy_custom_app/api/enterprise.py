@@ -1,9 +1,9 @@
 import frappe
 
 @frappe.whitelist()
-def get_all_doctype_details(doctype_name):
+def get_all_doctype_details(doctype_name, fields, filters):
     try:
-        parent_data_list = frappe.get_all(doctype_name, fields=["name"])
+        parent_data_list = frappe.get_all(doctype_name, fields=fields, filters=filters)
         data = []
 
         for parent in parent_data_list:
