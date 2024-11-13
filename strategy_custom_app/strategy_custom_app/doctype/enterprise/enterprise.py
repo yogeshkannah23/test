@@ -83,34 +83,35 @@ class Enterprise(Document):
         status = None
         subject = ""
         mail_template = 'templates/mail/enterprise_approval.html'
-        if self.status == 'Pending Verification':
-            status = "'plate_investigators'"
-            subject = frappe.render_template('{{ __("Request for approval")}}', {"__": _})
-        elif self.status == 'Pending Supervisor Validation':
-            status = "'supervisors'"
-            subject = frappe.render_template('{{ __("Request for approval")}}', {"__": _})
-        elif self.status == 'Pending SAID Chief Approval':
-            status = "'said_chiefs'"
-            subject = frappe.render_template('{{ __("Request for approval")}}', {"__": _})
-        elif self.status == 'Rejected' and self._doc_before_save.status == 'Pending Supervisor Validation':
-            status = "'plate_investigators', 'investigators'"
-            mail_template = 'templates/mail/enterprise_reject.html'
-            subject = frappe.render_template('{{ __("Rejected")}}', {"__": _})
-        elif self.status == 'Rejected' and self._doc_before_save.status == 'Pending SAID Chief Approval':
-            status = "'plate_investigators', 'investigators', 'supervisors'"
-            mail_template = 'templates/mail/enterprise_reject.html'
-            subject = frappe.render_template('{{ __("Rejected")}}', {"__": _})
-        elif self.status == 'Submitted':
-            status = "'plate_investigators', 'investigators', 'supervisors'"
-            mail_template = 'templates/mail/enterprise_completion.html'
-            subject = frappe.render_template('{{ __("Survey Validated")}}', {"__": _})
+        if self._doc_before_save.status != self.status:
+            if self.status == 'Pending Verification':
+                status = "'plate_investigators'"
+                subject = frappe.render_template('{{ __("Request for approval")}}', {"__": _})
+            elif self.status == 'Pending Supervisor Validation':
+                status = "'supervisors'"
+                subject = frappe.render_template('{{ __("Request for approval")}}', {"__": _})
+            elif self.status == 'Pending SAID Chief Approval':
+                status = "'said_chiefs'"
+                subject = frappe.render_template('{{ __("Request for approval")}}', {"__": _})
+            elif self.status == 'Rejected' and self._doc_before_save.status == 'Pending Supervisor Validation':
+                status = "'plate_investigators', 'investigators'"
+                mail_template = 'templates/mail/enterprise_reject.html'
+                subject = frappe.render_template('{{ __("Rejected")}}', {"__": _})
+            elif self.status == 'Rejected' and self._doc_before_save.status == 'Pending SAID Chief Approval':
+                status = "'plate_investigators', 'investigators', 'supervisors'"
+                mail_template = 'templates/mail/enterprise_reject.html'
+                subject = frappe.render_template('{{ __("Rejected")}}', {"__": _})
+            elif self.status == 'Submitted':
+                status = "'plate_investigators', 'investigators', 'supervisors'"
+                mail_template = 'templates/mail/enterprise_completion.html'
+                subject = frappe.render_template('{{ __("Survey Validated")}}', {"__": _})
 
-        if status:
-            emails = self.get_emails(status)
-            if emails:
-                context = {"__": _, "url": self.get_url()}
-                message = frappe.render_template(mail_template, context)
-                self.send_mail(emails, subject, message)
+            if status:
+                emails = self.get_emails(status)
+                if emails:
+                    context = {"__": frappe._, "url": self.get_url()}
+                    message = frappe.render_template(mail_template, context)
+                    self.send_mail(emails, subject, message)
 
     def send_mail(self, emails, subject, content):
         frappe.sendmail(
@@ -175,16 +176,26 @@ class Enterprise(Document):
                     self.email_sigici = contribuable_data.email.values[0] if contribuable_data.email.values else ""
                     self.name_sigici = contribuable_data.nom.values[0] if contribuable_data.nom.values else ""
                     self.first_name_sigici = contribuable_data.prenom.values[0] if  contribuable_data.prenom.values else ""
-                    self.main_activity_sigici = contribuable_data.activite_id.values[0] if contribuable_data.activite_id.values else ""
-                    self.tax_regime_sigici = contribuable_data.contribuable_regime_id.iloc[0].item() if contribuable_data.contribuable_regime_id.values else ""
+                    self.main_activity_sigici = sigici_link_data(contribuable_data, 'main_activity_sigici', ['libel'])
+                    self.tax_regime_sigici = sigici_link_data(contribuable_data, 'tax_regime_sigici', ['libelle_regime'])
                     self.telephone_sigici = '+225-'+contribuable_data.telephone.values[0] if contribuable_data.telephone.values else ""
         except Exception as e:
             pass
 
 @frappe.whitelist()
-def update_initiator(name):
-    frappe.db.set_value('Enterprise', name, 'default_render_intialized', True)
-    frappe.db.set_value('Enterprise', name, 'custom_row_initialized', True)
+def sigici_link_data(file_obj, obj, fields):
+    if obj == 'main_activity_sigici':
+        data = file_obj.activite_id.values[0] if file_obj.activite_id.values else ""
+        doc_name = "Enterprise Main Activity"
+    else:
+        data = file_obj.contribuable_regime_id.iloc[0].item() if file_obj.contribuable_regime_id.values else ""
+        doc_name = "Enterprise Tax Regime"
+
+
+    if not frappe.db.exists(doc_name, data):
+        return ''
+    else:
+        return data
+
     
-    return
 
