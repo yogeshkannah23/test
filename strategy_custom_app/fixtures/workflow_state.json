@@ -66,10 +66,10 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-11-04 11:31:46.661183",
-  "name": "Pending SAID Chief Approval",
-  "style": "Info",
-  "workflow_state_name": "Pending SAID Chief Approval"
+  "modified": "2024-11-04 11:30:15.082250",
+  "name": "Supervisor Rejected",
+  "style": "Danger",
+  "workflow_state_name": "Supervisor Rejected"
  },
  {
   "docstatus": 0,
@@ -84,19 +84,19 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-11-04 11:30:21.023944",
-  "name": "Submitted",
-  "style": "Success",
-  "workflow_state_name": "Submitted"
+  "modified": "2024-11-04 11:31:46.661183",
+  "name": "Pending SAID Chief Approval",
+  "style": "Info",
+  "workflow_state_name": "Pending SAID Chief Approval"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-11-04 11:30:15.082250",
-  "name": "Supervisor Rejected",
-  "style": "Danger",
-  "workflow_state_name": "Supervisor Rejected"
+  "modified": "2024-11-04 11:30:21.023944",
+  "name": "Submitted",
+  "style": "Success",
+  "workflow_state_name": "Submitted"
  },
  {
   "docstatus": 0,
