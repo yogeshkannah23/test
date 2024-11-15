@@ -9,3 +9,13 @@
 .control-label{
     font-weight: bold;
 }
+.navbar {
+    height:100px !important;
+}
+.navbar-home img {
+    max-height: 68px!important;
+}
+.app-logo{
+    width: 150px;
+}
+
