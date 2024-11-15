@@ -40,14 +40,12 @@
    "fieldname": "section",
    "fieldtype": "Data",
    "label": "Section",
-   "permlevel": 1,
    "translatable": 1
   },
   {
    "fieldname": "ilots",
    "fieldtype": "Data",
    "label": "ILOTS",
-   "permlevel": 1,
    "translatable": 1
   },
   {
@@ -58,14 +56,12 @@
    "fieldname": "lots",
    "fieldtype": "Data",
    "label": "LOTS",
-   "permlevel": 1,
    "translatable": 1
   },
   {
    "fieldname": "cadastral_parcel",
    "fieldtype": "Data",
    "label": "Cadastral Parcel",
-   "permlevel": 1,
    "translatable": 1
   },
   {
@@ -113,7 +109,6 @@
    "fieldname": "cadastral_parcel_address",
    "fieldtype": "Small Text",
    "label": "Cadastral Parcel Address",
-   "permlevel": 1,
    "translatable": 1
   },
   {
@@ -187,7 +182,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-14 09:51:07.337587",
+ "modified": "2024-11-15 06:50:19.571098",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
