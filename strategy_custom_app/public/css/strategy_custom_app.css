@@ -1,0 +1,11 @@
+.btn.btn-primary{
+    background-color: #82bf44 !important;
+}
+
+.form-tabs-list .form-tabs .nav-item .nav-link.active {
+    border-bottom: 1px solid #3c612f !important;
+}
+
+.control-label{
+    font-weight: bold;
+}
