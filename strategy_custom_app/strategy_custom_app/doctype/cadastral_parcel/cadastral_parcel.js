@@ -27,6 +27,7 @@ frappe.ui.form.on("Cadastral Parcel", {
     },    
 	refresh(frm) {
         map()
+        update_read_only(frm)
         refresh_field('enterprise')
         frappe.call({
             method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_enterpresis",
@@ -127,4 +128,16 @@ function get_user_list(role) {
             }
         });
     });
+}
+
+function update_read_only(frm){
+    editableFields = ['status']
+    if (!(['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))){
+        frm.fields_dict && Object.keys(frm.fields_dict).forEach(field => {
+            if (!editableFields.includes(field)) {
+                frm.set_df_property(field, 'read_only', 1);
+            }
+        })
+    }
+    
 }
