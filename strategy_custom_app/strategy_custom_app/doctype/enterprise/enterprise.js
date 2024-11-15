@@ -70,14 +70,14 @@ frappe.ui.form.on("Enterprise", {
         cur_frm.set_value('ncc_tan', value)
         render_fields(frm)
     },
-    acronym: function(frm) {
-        value = frm.doc.acronym.replace(/[^a-zA-Z0-9]/g, '');
-        cur_frm.set_value('acronym', value)
-    },
-    rccm_trade_and_personal_property_credit_register: function(frm) {
-        value = frm.doc.rccm_trade_and_personal_property_credit_register.replace(/[^a-zA-Z0-9]/g, '');
-        cur_frm.set_value('rccm_trade_and_personal_property_credit_register', value)
-    },
+    // acronym: function(frm) {
+    //     value = frm.doc.acronym.replace(/[^a-zA-Z0-9]/g, '');
+    //     cur_frm.set_value('acronym', value)
+    // },
+    // rccm_trade_and_personal_property_credit_register: function(frm) {
+    //     value = frm.doc.rccm_trade_and_personal_property_credit_register.replace(/[^a-zA-Z0-9]/g, '');
+    //     cur_frm.set_value('rccm_trade_and_personal_property_credit_register', value)
+    // },
     unique_land_identifier_of_ivory_coast: function(frm){
         value = cur_frm.doc.unique_land_identifier_of_ivory_coast.replace(/[^a-zA-Z0-9]/g, '');
         if (value.length > 20){
@@ -87,10 +87,10 @@ frappe.ui.form.on("Enterprise", {
             cur_frm.set_value('unique_land_identifier_of_ivory_coast', value)
         }
     },
-    pada: function(frm){
-        value = frm.doc.pada.replace(/[^a-zA-Z0-9]/g, '');
-        cur_frm.set_value('pada', value)
-    },
+    // pada: function(frm){
+    //     value = frm.doc.pada.replace(/[^a-zA-Z0-9]/g, '');
+    //     cur_frm.set_value('pada', value)
+    // },
     ncc: function(frm){
         value = frm.doc.ncc.replace(/[^a-zA-Z0-9]/g, '');
         cur_frm.set_value('ncc', value)

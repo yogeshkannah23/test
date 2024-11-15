@@ -28,8 +28,11 @@ class Enterprise(Document):
     def validate(self):
         self.workflow_state = self.status
         self.validate_ncc_tan()
-        self.sanitize_fields(['ncc_tan', 'acronym', 'rccm_trade_and_personal_property_credit_register',
+        self.validate_alphanumeric_field_format(['ncc_tan', 
                             'unique_land_identifier_of_ivory_coast'])
+        self.validate_hyphenated_alphanumeric_format(['rccm_trade_and_personal_property_credit_register'])
+        self.validate_custom_alphanumeric_format(['acronym', 'pada'])
+        self.validate_currency_format(['annual_rental_value', 'share_capital'])
         self.validate_unique_land_identifier()
         self.validate_phone_number_fields()
         self.update_workflow_details()
@@ -54,13 +57,51 @@ class Enterprise(Document):
                 frappe.throw(_("Invalid NCC TAN format. It should contain 7 digits and 1 Capital."))
 
 
-    def sanitize_fields(self, fields):
+    def validate_currency_format(self, fields):
+        for field in fields:
+            if hasattr(self, field):
+                field_value = getattr(self, field)
+
+                if field_value and field_value > 999999999999:
+                    field_label = frappe.get_meta('Enterprise').get_field(field).label
+                    frappe.throw(_(f"Invalid value for {field_label}. Please enter a value below 1,00,00,00,00,000.00."))
+
+        
+    def validate_hyphenated_alphanumeric_format(self, fields):
+        for field in fields:
+            if hasattr(self, field):
+                field_value = getattr(self, field)
+
+                if field_value and not re.match(r'^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$', field_value):
+                    field_label = frappe.get_meta('Enterprise').get_field(field).label
+                    frappe.throw(_(f"Invalid value for {field_label}. Only hyphenated alphanumeric characters are allowed."))
+
+
+    def validate_custom_alphanumeric_format(self, fields):
+        """
+            Validates the format of fields to ensure they only contain alphanumeric characters, 
+            spaces, hyphens, and underscores. The field value must:
+            - Start and end with an alphanumeric character.
+            - Contain only letters, numbers, spaces, hyphens, or underscores in between.
+        """
+
+        for field in fields:
+            if hasattr(self, field):
+                field_value = getattr(self, field)
+
+                if field_value and not re.match(r'^[a-zA-Z0-9][a-zA-Z0-9 _-]*[a-zA-Z0-9]$', field_value):
+                    field_label = frappe.get_meta('Enterprise').get_field(field).label
+                    frappe.throw(_(f"Invalid value for {field_label}. Only alphanumeric characters, spaces, hyphens, and underscores are allowed."))
+
+
+    def validate_alphanumeric_field_format(self, fields):
         for field in fields:
             if hasattr(self, field):
                 field_value = getattr(self, field)
 
                 if field_value and not re.match(r'^[a-zA-Z0-9]*$', field_value):
-                    frappe.throw(_(f"Invalid value for {field}. Only alphanumeric characters are allowed."))
+                    field_label = frappe.get_meta('Enterprise').get_field(field).label
+                    frappe.throw(_(f"Invalid value for {field_label}. Only alphanumeric characters are allowed."))
 
 
     def validate_unique_land_identifier(doc):

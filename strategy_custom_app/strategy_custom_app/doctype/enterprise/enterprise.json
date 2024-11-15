@@ -40,10 +40,16 @@
   "registered_office_and_property_owner",
   "unique_land_identifier_of_ivory_coast",
   "pada",
+  "no_tf",
+  "acd_no",
   "are_you_the_owner",
   "column_break_vdqb",
   "nature_of_premises",
   "annual_rental_value",
+  "cie_contract_no",
+  "cie_on_invoice",
+  "sodeci_contract_no",
+  "found_on_invoice",
   "occupation_type",
   "owner_section",
   "name_check",
@@ -60,6 +66,8 @@
   "owner_email",
   "activities_tab",
   "share_capital",
+  "bank_name",
+  "account_no_rib",
   "start_of_activity",
   "activity_type",
   "column_break_30ne",
@@ -68,6 +76,10 @@
   "main_activity_sigici_check",
   "main_activity_sigici",
   "details_of_the_main_activity",
+  "section_break_lcms",
+  "main_customers",
+  "section_break_eqpj",
+  "main_suppliers",
   "section_break_1og2",
   "number_of_secondary_activities",
   "section_break_ywim",
@@ -420,17 +432,17 @@
   {
    "fieldname": "first_name",
    "fieldtype": "Data",
-   "label": "First Name"
+   "label": "Owner's First Name"
   },
   {
    "fieldname": "last_name",
    "fieldtype": "Data",
-   "label": "Name"
+   "label": "Owner Name"
   },
   {
    "fieldname": "ncc",
    "fieldtype": "Data",
-   "label": "NCC",
+   "label": "Owner's NCC",
    "options": "Alpha Numeric",
    "translatable": 1
   },
@@ -675,7 +687,7 @@
    "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
    "fieldname": "name_sigici",
    "fieldtype": "Data",
-   "label": "Name (SIGICI)"
+   "label": "Owner Name (SIGICI)"
   },
   {
    "default": "0",
@@ -693,7 +705,7 @@
    "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
    "fieldname": "first_name_sigici",
    "fieldtype": "Data",
-   "label": "First Name (SIGICI)"
+   "label": "Owner's First Name (SIGICI)"
   },
   {
    "default": "0",
@@ -737,11 +749,71 @@
    "depends_on": "eval: [\"Pending Supervisor Validation\", \"SAID Cheif Rejected\", \"Pending SAID Chief Approval\", \"Submitted\"].includes(doc.status)",
    "fieldname": "column_break_zkxj",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "no_tf",
+   "fieldtype": "Int",
+   "label": "No. TF"
+  },
+  {
+   "fieldname": "acd_no",
+   "fieldtype": "Int",
+   "label": "ACD No."
+  },
+  {
+   "fieldname": "cie_contract_no",
+   "fieldtype": "Int",
+   "label": "CIE Contract No."
+  },
+  {
+   "fieldname": "cie_on_invoice",
+   "fieldtype": "Currency",
+   "label": "CIE On Invoice"
+  },
+  {
+   "fieldname": "sodeci_contract_no",
+   "fieldtype": "Int",
+   "label": "SODECI Contract No."
+  },
+  {
+   "fieldname": "found_on_invoice",
+   "fieldtype": "Currency",
+   "label": "Found On Invoice"
+  },
+  {
+   "fieldname": "bank_name",
+   "fieldtype": "Data",
+   "label": "Bank Name"
+  },
+  {
+   "fieldname": "account_no_rib",
+   "fieldtype": "Int",
+   "label": "Account No. (RIB)"
+  },
+  {
+   "fieldname": "section_break_lcms",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "main_customers",
+   "fieldtype": "Table",
+   "label": "Main Customers",
+   "options": "Main Customer"
+  },
+  {
+   "fieldname": "section_break_eqpj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "main_suppliers",
+   "fieldtype": "Table",
+   "label": "Main suppliers",
+   "options": "Main suppliers"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-13 10:30:56.409078",
+ "modified": "2024-11-15 11:38:47.891778",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
