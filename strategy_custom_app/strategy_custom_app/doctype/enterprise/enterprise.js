@@ -183,6 +183,62 @@ frappe.ui.form.on("Enterprise", {
             }
         }
     },
+    are_you_the_owner:function(frm){
+        if(frm.doc.are_you_the_owner === 'Oui'){
+            frm.toggle_reqd('annual_rental_value', false);
+            frm.set_value('annual_rental_value',0);
+        }
+    },
+    taxpayer_type: function(frm) {
+        if (frm.doc.taxpayer_type === "Personne physique") {
+            frm.set_value('legal_form', "10");
+        } else if (frm.doc.taxpayer_type === "Personne morale") {
+            frm.set_value('legal_form', null);
+            frm.set_query('legal_form', function() {
+                return {
+                    filters: {
+                        name: ['!=', '10']
+                    }
+                };
+            });
+        }
+    },
+
+    activity_type: function(frm){
+        frappe.db.get_value('Enterprise Activity Type', frm.doc.activity_type, 'activity_type_id')
+        .then(r => {
+            if (r.message) {
+                let value = r.message.activity_type_id;
+                frm.set_value('main_activity',null);
+                frm.set_query('main_activity', function() {
+                    return {
+                        filters: {
+                            type_id: ['=', value]
+                        }
+                    };
+                });
+            }
+        });
+        
+    },
+    onload: function(frm){
+        if (frm.doc.taxpayer_type === "Personne morale") {
+            frm.set_value('legal_form', null);
+            frm.set_query('legal_form', function() {
+                return {
+                    filters: {
+                        name: ['!=', '10']
+                    }
+                };
+            });
+        }
+
+        if(frm.doc.are_you_the_owner === 'Oui'){
+            frm.toggle_reqd('annual_rental_value', false);
+            frm.set_value('annual_rental_value',0);
+        }
+    }
+    
 });
 
 function map(){
