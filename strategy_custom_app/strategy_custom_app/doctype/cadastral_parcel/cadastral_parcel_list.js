@@ -27,7 +27,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
                         options: "Cadastral Emails"
                     }, {
                         fieldtype: 'Table MultiSelect',
-                        label: 'Plate Investigators',
+                        label: 'Tax Agent Investigators',
                         fieldname: 'plate_investigators',
                         options: "Cadastral Emails"
                     }], function(values) {

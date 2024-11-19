@@ -349,6 +349,7 @@
    "fieldtype": "Data",
    "label": "NCC",
    "options": "Alpha Numeric",
+   "read_only_depends_on": "eval: doc.ncc_taxpayer_account_number != 'NCC existant'",
    "reqd": 1,
    "translatable": 1
   },
@@ -813,7 +814,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-15 11:38:47.891778",
+ "modified": "2024-11-19 07:35:26.945358",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
