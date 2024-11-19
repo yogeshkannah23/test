@@ -33,19 +33,6 @@
   "docstatus": 0,
   "doctype": "Translation",
   "language": "fr",
-  "modified": "2024-11-15 11:09:57.128861",
-  "name": "24edd30e82",
-  "source_text": "Superviseur",
-  "translated_text": "Superviseur"
- },
- {
-  "context": null,
-  "contributed": 0,
-  "contribution_docname": null,
-  "contribution_status": "",
-  "docstatus": 0,
-  "doctype": "Translation",
-  "language": "fr",
   "modified": "2024-11-15 11:09:57.146855",
   "name": "a2668583db",
   "source_text": "Observer",
@@ -176,19 +163,6 @@
   "docstatus": 0,
   "doctype": "Translation",
   "language": "fr",
-  "modified": "2024-11-15 11:09:57.315978",
-  "name": "9256d36b47",
-  "source_text": "SAID Chief",
-  "translated_text": "Chef SAID"
- },
- {
-  "context": null,
-  "contributed": 0,
-  "contribution_docname": null,
-  "contribution_status": "",
-  "docstatus": 0,
-  "doctype": "Translation",
-  "language": "fr",
   "modified": "2024-11-15 11:09:57.332645",
   "name": "95d0905777",
   "source_text": "Supervisor Email",
@@ -219,19 +193,6 @@
   "name": "e96308c944",
   "source_text": "Supervisor Check Carried Out Time",
   "translated_text": "Heure de vérification du superviseur effectuée"
- },
- {
-  "context": null,
-  "contributed": 0,
-  "contribution_docname": null,
-  "contribution_status": "",
-  "docstatus": 0,
-  "doctype": "Translation",
-  "language": "fr",
-  "modified": "2024-11-15 11:09:57.382572",
-  "name": "a0859bee06",
-  "source_text": "Superviseur",
-  "translated_text": "Superviseur"
  },
  {
   "context": null,
@@ -410,10 +371,10 @@
   "docstatus": 0,
   "doctype": "Translation",
   "language": "fr",
-  "modified": "2024-11-15 11:09:57.611637",
+  "modified": "2024-11-19 06:14:15.089943",
   "name": "587b3f60bd",
   "source_text": "Investigators",
-  "translated_text": "Enquêteurs"
+  "translated_text": "Enquêteur"
  },
  {
   "context": null,
@@ -423,10 +384,10 @@
   "docstatus": 0,
   "doctype": "Translation",
   "language": "fr",
-  "modified": "2024-11-15 11:09:57.629077",
+  "modified": "2024-11-19 06:26:18.315584",
   "name": "d8eeb47d4d",
-  "source_text": "Plate Investigators",
-  "translated_text": "Enquêteurs de plaque"
+  "source_text": "Tax Agent Investigators",
+  "translated_text": "Enquêteur Agent d'Assiette"
  },
  {
   "context": null,
@@ -436,10 +397,10 @@
   "docstatus": 0,
   "doctype": "Translation",
   "language": "fr",
-  "modified": "2024-11-15 11:09:57.646525",
+  "modified": "2024-11-19 06:11:17.862542",
   "name": "874888eb23",
   "source_text": "Supervisors",
-  "translated_text": "Superviseurs"
+  "translated_text": "Superviseur"
  },
  {
   "context": null,
@@ -449,10 +410,10 @@
   "docstatus": 0,
   "doctype": "Translation",
   "language": "fr",
-  "modified": "2024-11-15 11:09:57.663790",
+  "modified": "2024-11-19 06:07:32.330304",
   "name": "9486decbb2",
   "source_text": "SAID Chiefs",
-  "translated_text": "Chefs SAID"
+  "translated_text": "Chef SAID"
  },
  {
   "context": null,
@@ -7590,5 +7551,70 @@
   "name": "9470961d9e",
   "source_text": "Name Or Business Name",
   "translated_text": "பெயர் அல்லது வணிகப் பெயர்"
+ },
+ {
+  "context": null,
+  "contributed": 0,
+  "contribution_docname": null,
+  "contribution_status": "",
+  "docstatus": 0,
+  "doctype": "Translation",
+  "language": "fr",
+  "modified": "2024-11-19 06:11:42.289333",
+  "name": "je9e7urfrr",
+  "source_text": "Supervisor",
+  "translated_text": "Superviseur"
+ },
+ {
+  "context": null,
+  "contributed": 0,
+  "contribution_docname": null,
+  "contribution_status": "",
+  "docstatus": 0,
+  "doctype": "Translation",
+  "language": "fr",
+  "modified": "2024-11-19 07:29:10.788389",
+  "name": "ji9muqtd5t",
+  "source_text": "added rows for {0}",
+  "translated_text": "Ajouté des lignes pour {0}"
+ },
+ {
+  "context": null,
+  "contributed": 0,
+  "contribution_docname": null,
+  "contribution_status": "",
+  "docstatus": 0,
+  "doctype": "Translation",
+  "language": "fr",
+  "modified": "2024-11-19 07:22:44.734602",
+  "name": "kntf26ja2g",
+  "source_text": "Enterprise",
+  "translated_text": "Entreprise"
+ },
+ {
+  "context": null,
+  "contributed": 0,
+  "contribution_docname": null,
+  "contribution_status": "",
+  "docstatus": 0,
+  "doctype": "Translation",
+  "language": "fr",
+  "modified": "2024-11-19 07:27:25.688966",
+  "name": "kql8vmpvcq",
+  "source_text": "Owner's NCC",
+  "translated_text": "NCC du propriétaire"
+ },
+ {
+  "context": null,
+  "contributed": 0,
+  "contribution_docname": null,
+  "contribution_status": "",
+  "docstatus": 0,
+  "doctype": "Translation",
+  "language": "fr",
+  "modified": "2024-11-19 07:29:58.041168",
+  "name": "ks4s0ljhp5",
+  "source_text": "removed rows for {0}",
+  "translated_text": "Supprimé des lignes pour {0}"
  }
 ]
