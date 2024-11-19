@@ -175,13 +175,13 @@
   {
    "fieldname": "plate_investigators",
    "fieldtype": "Table MultiSelect",
-   "label": "Plate Investigators",
+   "label": "Tax Agent Investigators",
    "options": "Cadastral Emails"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-15 06:52:10.465107",
+ "modified": "2024-11-19 06:25:42.018173",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
@@ -227,6 +227,286 @@
    "title": "Probl\u00e8me"
   },
   {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Pink",
+   "title": "\u00c0 faire"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Green",
+   "title": "Compl\u00e9t\u00e9"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Red",
+   "title": "Probl\u00e8me"
+  },
+  {
    "color": "Red",
    "title": "Probl\u00e8me"
   },
@@ -263,28 +543,20 @@
    "title": "Compl\u00e9t\u00e9"
   },
   {
-   "color": "Red",
-   "title": "Probl\u00e8me"
+   "color": "Blue",
+   "title": "En cours"
+  },
+  {
+   "color": "Blue",
+   "title": "En cours"
   },
   {
    "color": "Red",
    "title": "Probl\u00e8me"
   },
   {
-   "color": "Pink",
-   "title": "\u00c0 faire"
-  },
-  {
-   "color": "Pink",
-   "title": "\u00c0 faire"
-  },
-  {
-   "color": "Green",
-   "title": "Compl\u00e9t\u00e9"
-  },
-  {
-   "color": "Green",
-   "title": "Compl\u00e9t\u00e9"
+   "color": "Red",
+   "title": "Probl\u00e8me"
   },
   {
    "color": "Pink",
@@ -303,20 +575,8 @@
    "title": "En cours"
   },
   {
-   "color": "Red",
-   "title": "Probl\u00e8me"
-  },
-  {
-   "color": "Red",
-   "title": "Probl\u00e8me"
-  },
-  {
-   "color": "Blue",
-   "title": "En cours"
-  },
-  {
-   "color": "Blue",
-   "title": "En cours"
+   "color": "Pink",
+   "title": "\u00c0 faire"
   },
   {
    "color": "Pink",
@@ -325,18 +585,6 @@
   {
    "color": "Red",
    "title": "Probl\u00e8me"
-  },
-  {
-   "color": "Red",
-   "title": "Probl\u00e8me"
-  },
-  {
-   "color": "Pink",
-   "title": "\u00c0 faire"
-  },
-  {
-   "color": "Green",
-   "title": "Compl\u00e9t\u00e9"
   },
   {
    "color": "Red",
@@ -345,62 +593,6 @@
   {
    "color": "Green",
    "title": "Compl\u00e9t\u00e9"
-  },
-  {
-   "color": "Pink",
-   "title": "\u00c0 faire"
-  },
-  {
-   "color": "Green",
-   "title": "Compl\u00e9t\u00e9"
-  },
-  {
-   "color": "Blue",
-   "title": "En cours"
-  },
-  {
-   "color": "Red",
-   "title": "Probl\u00e8me"
-  },
-  {
-   "color": "Green",
-   "title": "Compl\u00e9t\u00e9"
-  },
-  {
-   "color": "Pink",
-   "title": "\u00c0 faire"
-  },
-  {
-   "color": "Blue",
-   "title": "En cours"
-  },
-  {
-   "color": "Green",
-   "title": "Compl\u00e9t\u00e9"
-  },
-  {
-   "color": "Blue",
-   "title": "En cours"
-  },
-  {
-   "color": "Red",
-   "title": "Probl\u00e8me"
-  },
-  {
-   "color": "Pink",
-   "title": "\u00c0 faire"
-  },
-  {
-   "color": "Blue",
-   "title": "En cours"
-  },
-  {
-   "color": "Pink",
-   "title": "\u00c0 faire"
-  },
-  {
-   "color": "Red",
-   "title": "Probl\u00e8me"
   },
   {
    "color": "Green",

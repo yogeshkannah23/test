@@ -14,9 +14,9 @@ function footerText(){
                 width: '100%'
             })
             .html(`                
-                <img src="/files/logo-1.png" alt="Image 1" width="50" height="50"/>
-                <img src="/files/logo-2.png" alt="Image 2" width="50" height="50"/>
-                <img src="/files/logo-3.png" alt="Image 3" width="80" height="50"/>
+                <img src="/files/logo-1.png" alt="Image 1" width="150" height="150"/>
+                <img src="/files/logo-2.png" alt="Image 2" width="150" height="150"/>
+                <img src="/files/logo-3.png" alt="Image 3" width="287" height="45"/>
             `);
     } else {
         console.warn('Footer tag not found on the page.');
