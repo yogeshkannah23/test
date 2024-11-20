@@ -186,7 +186,9 @@ frappe.ui.form.on("Enterprise", {
     are_you_the_owner:function(frm){
         if(frm.doc.are_you_the_owner === 'Oui'){
             frm.toggle_reqd('annual_rental_value', false);
-            frm.set_value('annual_rental_value',0);
+            frm.set_value('annual_rental_value', 0);
+        }else{
+            frm.toggle_reqd('annual_rental_value', true);
         }
     },
     taxpayer_type: function(frm) {
@@ -237,6 +239,20 @@ frappe.ui.form.on("Enterprise", {
             frm.toggle_reqd('annual_rental_value', false);
             frm.set_value('annual_rental_value',0);
         }
+        frappe.db.get_value('Enterprise Activity Type', frm.doc.activity_type, 'activity_type_id')
+        .then(r => {
+            if (r.message) {
+                let value = r.message.activity_type_id;
+                frm.set_value('main_activity',null);
+                frm.set_query('main_activity', function() {
+                    return {
+                        filters: {
+                            type_id: ['=', value]
+                        }
+                    };
+                });
+            }
+        });
     }
     
 });

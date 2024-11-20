@@ -42,13 +42,14 @@ def geospatial_data(lat, long):
     bbox = f"{min_x},{min_y},{max_x},{max_y}"
 
     result = call_geoserver(bbox)
-    result['address'] = get_address(lat, long)
+    result['address'], result['region'], result['municipality'] = get_address(lat, long)
     return result
 
 def get_address(lat, long):
     geolocator = Nominatim(user_agent="strategy")
     location = geolocator.reverse((lat, long), exactly_one=True)
-    return location.address
+    address_details = location.raw.get('address', {})
+    return location.address, address_details.get('state'), address_details.get('city') or address_details.get('town') or address_details.get('village')
 
 def call_geoserver(bbox):
     workspace = 'donness_app_recensement_updates'
