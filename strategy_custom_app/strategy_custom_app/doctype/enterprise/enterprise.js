@@ -168,10 +168,10 @@ frappe.ui.form.on("Enterprise", {
             frm.set_value('tax_regime_check', 0)
         }
     },
-    onload_post_render: function(frm){
-        console.log('onload post')
-        render_fields(frm)
-    },
+    // onload_post_render: function(frm){
+    //     console.log('onload post')
+    //     render_fields(frm)
+    // },
     refresh: function(frm) {
         render_fields(frm)
         console.log('refresh')
@@ -224,35 +224,51 @@ frappe.ui.form.on("Enterprise", {
         
     },
     onload: function(frm){
-        if (frm.doc.taxpayer_type === "Personne morale") {
-            frm.set_value('legal_form', null);
-            frm.set_query('legal_form', function() {
-                return {
-                    filters: {
-                        name: ['!=', '10']
+        if (frm.is_new()) { 
+            if (!frm.doc.legal_form){
+                if (frm.doc.taxpayer_type === "Personne morale") {
+                
+                    frm.set_value('legal_form', null);
+                    frm.refresh_field('legal_form');
+                    frm.set_query('legal_form', function() {
+                        return {
+                            filters: {
+                                name: ['!=', '10']
+                            }
+                        };
+                    });
+                }
+            }
+            
+            if (!frm.doc.annual_rental_value){
+    
+                if(frm.doc.are_you_the_owner === 'Oui'){
+                    frm.toggle_reqd('annual_rental_value', false);
+                    frm.set_value('annual_rental_value',0);
+                    frm.refresh_field('annual_rental_value');
+                }
+            }
+            if (!frm.doc.main_activity){ 
+                frappe.db.get_value('Enterprise Activity Type', frm.doc.activity_type, 'activity_type_id')
+                .then(r => {
+                    if (r.message) {
+                        let value = r.message.activity_type_id;
+                        frm.set_value('main_activity',null);
+                        frm.refresh_field('main_activity');
+                        frm.set_query('main_activity', function() {
+                            return {
+                                filters: {
+                                    type_id: ['=', value]
+                                }
+                            };
+                        });
                     }
-                };
-            });
-        }
-
-        if(frm.doc.are_you_the_owner === 'Oui'){
-            frm.toggle_reqd('annual_rental_value', false);
-            frm.set_value('annual_rental_value',0);
-        }
-        frappe.db.get_value('Enterprise Activity Type', frm.doc.activity_type, 'activity_type_id')
-        .then(r => {
-            if (r.message) {
-                let value = r.message.activity_type_id;
-                frm.set_value('main_activity',null);
-                frm.set_query('main_activity', function() {
-                    return {
-                        filters: {
-                            type_id: ['=', value]
-                        }
-                    };
                 });
             }
-        });
+        
+        }
+        
+        
     }
     
 });

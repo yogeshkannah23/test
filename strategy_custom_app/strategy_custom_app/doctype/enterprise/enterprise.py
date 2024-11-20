@@ -34,7 +34,7 @@ class Enterprise(Document):
         self.validate_custom_alphanumeric_format(['acronym', 'pada'])
         self.validate_currency_format(['annual_rental_value', 'share_capital'])
         self.validate_unique_land_identifier()
-        self.validate_phone_number_fields()
+        # self.validate_phone_number_fields()
         self.update_workflow_details()
 
     def on_update(self):
