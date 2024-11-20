@@ -1,0 +1,24 @@
+{
+ "cards": [],
+ "charts": [
+  {
+   "width": "Half"
+  },
+  {
+   "chart": "Number of survey",
+   "width": "Half"
+  }
+ ],
+ "creation": "2024-11-19 13:41:52.078960",
+ "dashboard_name": "Survey",
+ "docstatus": 0,
+ "doctype": "Dashboard",
+ "idx": 0,
+ "is_default": 0,
+ "is_standard": 1,
+ "modified": "2024-11-20 06:34:41.955791",
+ "modified_by": "Administrator",
+ "module": "Strategy Custom App",
+ "name": "Survey",
+ "owner": "Administrator"
+}
