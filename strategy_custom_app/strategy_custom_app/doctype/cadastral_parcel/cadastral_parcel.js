@@ -78,6 +78,12 @@ frappe.ui.form.on("Cadastral Parcel", {
                         if ('address' in response.message) {
                             frm.set_value("cadastral_parcel_address", response.message['address']);
                         }
+                        if ('region' in response.message) {
+                            frm.set_value("region", response.message['region']);
+                        }
+                        if ('municipality' in response.message) {
+                            frm.set_value("municipality", response.message['municipality']);
+                        }
                         frm.set_value("longitude", long)
                         frm.set_value("latitude", latitude)
                 } 

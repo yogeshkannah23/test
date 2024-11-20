@@ -186,7 +186,9 @@ frappe.ui.form.on("Enterprise", {
     are_you_the_owner:function(frm){
         if(frm.doc.are_you_the_owner === 'Oui'){
             frm.toggle_reqd('annual_rental_value', false);
-            frm.set_value('annual_rental_value',0);
+            frm.set_value('annual_rental_value', 0);
+        }else{
+            frm.toggle_reqd('annual_rental_value', true);
         }
     },
     taxpayer_type: function(frm) {

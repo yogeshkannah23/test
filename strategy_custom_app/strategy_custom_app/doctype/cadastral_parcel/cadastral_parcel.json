@@ -16,6 +16,10 @@
   "cadastral_parcel",
   "section_break_oxfx",
   "cadastral_parcel_address",
+  "section_break_jakn",
+  "region",
+  "column_break_edww",
+  "municipality",
   "section_break_kgeh",
   "latitude",
   "created_datetime",
@@ -177,11 +181,29 @@
    "fieldtype": "Table MultiSelect",
    "label": "Tax Agent Investigators",
    "options": "Cadastral Emails"
+  },
+  {
+   "fieldname": "section_break_jakn",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "region",
+   "fieldtype": "Data",
+   "label": "Region"
+  },
+  {
+   "fieldname": "column_break_edww",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "municipality",
+   "fieldtype": "Data",
+   "label": "Municipality"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-19 06:25:42.018173",
+ "modified": "2024-11-19 13:27:24.990231",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
