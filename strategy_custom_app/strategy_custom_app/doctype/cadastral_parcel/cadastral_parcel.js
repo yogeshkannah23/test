@@ -100,20 +100,18 @@ frappe.ui.form.on("Cadastral Parcel", {
 
 function map(){
     const map = cur_frm.get_field('survey').map
-    const workspace = 'donness_app_recensement_updates'
-    const layer_name = 'donness_app_recensement_updates:lots'
-    const tileLayer = L.tileLayer.wms(`https://geoserver.groupstrategy7.com/geoserver/${workspace}/wms`, {
-                        maxZoom: 35,
-                        layers: layer_name,
-                        format: 'image/png',
-                        transparent: true,
-                        version: '1.1.0',
-                        attribution: 'GeoServer WMS'
-                    }).addTo(map);
+    const donness_app_recensement_tile_layer = tilelayer('donness_app_recensement_updates', 'donness_app_recensement_updates:lots', map);
+    const dabou_tile_layer = tilelayer('lots_dabou_update', 'lots_dabou_update:Ilot_Dabou', map);
+    const aboisso_tile_layer = tilelayer('lots_abiosso_update', 'lots_abiosso_update:Lot_Aboisso', map);
 
-    tileLayer.addTo(map);
+    donness_app_recensement_tile_layer.addTo(map);
+    dabou_tile_layer.addTo(map);
+    aboisso_tile_layer.addTo(map);
+
     map.setView([5.300, -3.980], 14);
     cur_frm.get_field('survey').map.invalidateSize();
+
+
 
 }
 
@@ -146,4 +144,15 @@ function update_read_only(frm){
         })
     }
     
+}
+
+function tilelayer(workspace, layer_name, map) {
+    return L.tileLayer.wms(`https://geoserver.groupstrategy7.com/geoserver/${workspace}/wms`, {
+        maxZoom: 35,
+        layers: layer_name,
+        format: 'image/png',
+        transparent: true,
+        version: '1.1.0',
+        attribution: 'GeoServer WMS'
+    }).addTo(map);
 }
