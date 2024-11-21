@@ -229,7 +229,6 @@ permission_query_conditions = {
 # }
 
 fixtures = [
-    "Translation",
     "DocType Action",
     "DocType State",
     "Role",
