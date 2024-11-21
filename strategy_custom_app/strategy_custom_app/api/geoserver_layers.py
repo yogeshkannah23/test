@@ -40,9 +40,15 @@ def geospatial_data(lat, long):
     max_y = y + buffer
 
     bbox = f"{min_x},{min_y},{max_x},{max_y}"
-
-    result = call_geoserver(bbox)
+    result = {}
     result['address'], result['region'], result['municipality'] = get_address(lat, long)
+    if result['municipality'] == 'Aboisso':
+        result.update(call_geoserver(bbox, 'lots_abiosso_update', 'lots_abiosso_update:Lot_Aboisso'))
+    if result['municipality'] == 'Marcory':
+        result.update(call_geoserver(bbox, 'donness_app_recensement_updates', 'donness_app_recensement_updates:lots'))
+    if result['municipality'] == 'Dabou':
+        result.update(call_geoserver(bbox, 'lots_dabou_update', 'lots_dabou_update:Ilot_Dabou'))
+    
     return result
 
 def get_address(lat, long):
@@ -51,9 +57,7 @@ def get_address(lat, long):
     address_details = location.raw.get('address', {})
     return location.address, address_details.get('state'), address_details.get('city') or address_details.get('town') or address_details.get('village')
 
-def call_geoserver(bbox):
-    workspace = 'donness_app_recensement_updates'
-    layer_name = 'donness_app_recensement_updates:lots'
+def call_geoserver(bbox, workspace, layer_name):
     url = f"https://geoserver.groupstrategy7.com/geoserver/{workspace}/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&FORMAT=image%2Fpng&TRANSPARENT=true&QUERY_LAYERS={layer_name}&STYLES&LAYERS={layer_name}&exceptions=application%2Fvnd.ogc.se_inimage&INFO_FORMAT=application/json&FEATURE_COUNT=50&X=50&Y=50&SRS=EPSG%3A32630&WIDTH=101&HEIGHT=101&BBOX={bbox}"
 
     payload = {}
@@ -72,14 +76,31 @@ def call_geoserver(bbox):
         if not prop:
             return {}
         prop = prop[0].get('properties')
-        result = {
-            'cadastral_parcel': prop.get('NUM_PARCEL') + " " + prop.get('CODE'),
-            'lots': prop.get('NUM_LOTS'),
-            'ilots': prop.get('NUM_ILOTS'),
-            'section': prop.get('NUMERO_SEC')
-        }
+        result = get_data_base_on_workspace(prop, workspace)
 
     else:
         result = {}
     return result
 
+def get_data_base_on_workspace(prop, workspace):
+    if workspace == 'donness_app_recensement_updates':
+        return {
+            'cadastral_parcel': prop.get('NUM_PARCEL') + " " + prop.get('CODE'),
+            'lots': prop.get('NUM_LOTS'),
+            'ilots': prop.get('NUM_ILOTS'),
+            'section': prop.get('NUMERO_SEC')
+        }
+    elif workspace == 'lots_dabou_update':
+        return {
+                'cadastral_parcel': prop.get('NUM_PARCEL') + " " + prop.get('CENTROIDE'),
+                'lots': prop.get('NUM_LOTS'),
+                'ilots': prop.get('NUM_ILOTS'),
+                'section': prop.get('NOM_SECTIO')
+            }
+    else:
+        return {
+                'cadastral_parcel': prop.get('NUM_PARC') + " " + prop.get('CENTROIDE'),
+                'lots': prop.get('NUM_LOTS'),
+                'ilots': prop.get('NUM_ILOTS'),
+                'section': prop.get('SECTIONS')
+            }
