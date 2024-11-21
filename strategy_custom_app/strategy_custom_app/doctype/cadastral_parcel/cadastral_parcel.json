@@ -65,6 +65,7 @@
   {
    "fieldname": "cadastral_parcel",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Cadastral Parcel",
    "translatable": 1
   },
@@ -189,6 +190,7 @@
   {
    "fieldname": "region",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Region"
   },
   {
@@ -198,12 +200,13 @@
   {
    "fieldname": "municipality",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Municipality"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-19 13:27:24.990231",
+ "modified": "2024-11-21 10:01:12.769237",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",

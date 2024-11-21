@@ -108,7 +108,7 @@ function map(){
     dabou_tile_layer.addTo(map);
     aboisso_tile_layer.addTo(map);
 
-    map.setView([5.300, -3.980], 14);
+    // map.setView([5.300, -3.980], 14);
     cur_frm.get_field('survey').map.invalidateSize();
 
 
