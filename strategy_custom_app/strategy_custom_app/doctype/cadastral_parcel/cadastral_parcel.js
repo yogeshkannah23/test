@@ -24,7 +24,8 @@ frappe.ui.form.on("Cadastral Parcel", {
         setQuery("plate_investigators", "Investigator Assessment Agent");
         setQuery("investigators", "Investigator");
         setQuery("supervisors", "Supervisor");
-    },    
+    },  
+
 	refresh(frm) {
         map()
         update_read_only(frm)
@@ -108,12 +109,13 @@ function map(){
     dabou_tile_layer.addTo(map);
     aboisso_tile_layer.addTo(map);
 
-    // map.setView([5.300, -3.980], 14);
+    if (!cur_frm.doc.survey){
+        map.setView([5.306347667117511, -3.8026428222656254], 10);
+    }
+    
     cur_frm.get_field('survey').map.invalidateSize();
-
-
-
 }
+
 
 function get_user_list(role) {
     return new Promise((resolve, reject) => {
