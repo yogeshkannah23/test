@@ -75,15 +75,6 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-11-04 11:29:44.138291",
-  "name": "Pending Verification",
-  "style": "Primary",
-  "workflow_state_name": "Pending Verification"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2024-11-04 11:31:46.661183",
   "name": "Pending SAID Chief Approval",
   "style": "Info",
@@ -106,5 +97,14 @@
   "name": "Pending Supervisor Validation",
   "style": "Info",
   "workflow_state_name": "Pending Supervisor Validation"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-11-04 11:29:44.138291",
+  "name": "Pending Verification",
+  "style": "Primary",
+  "workflow_state_name": "Pending Verification"
  }
 ]
