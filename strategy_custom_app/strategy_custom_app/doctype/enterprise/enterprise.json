@@ -18,7 +18,10 @@
   "status",
   "section_break_uaal",
   "column_break_zkxj",
+  "rccm_check",
   "rccm_trade_and_personal_property_credit_register",
+  "rccm_sigici_check",
+  "rccm_sigici",
   "telephone_check",
   "telephone",
   "telephone_sigici_check",
@@ -65,10 +68,16 @@
   "telephone_of_the_owner",
   "owner_email",
   "activities_tab",
+  "share_capital_check",
   "share_capital",
+  "share_capital_sigici_check",
+  "share_capital_sigici",
   "bank_name",
   "account_no_rib",
+  "start_of_activity_check",
   "start_of_activity",
+  "start_of_activity_sigici_check",
+  "start_of_activity_sigici",
   "activity_type",
   "column_break_30ne",
   "main_activity_check",
@@ -810,11 +819,65 @@
    "fieldtype": "Table",
    "label": "Main suppliers",
    "options": "Main suppliers"
+  },
+  {
+   "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
+   "fieldname": "rccm_sigici",
+   "fieldtype": "Data",
+   "label": "RCCM (SIGICI)"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
+   "fieldname": "rccm_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
+   "fieldname": "rccm_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
+   "fieldname": "share_capital_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
+   "fieldname": "share_capital_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
+   "fieldname": "share_capital_sigici",
+   "fieldtype": "Currency",
+   "label": "Share Capital (SIGICI)"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
+   "fieldname": "start_of_activity_check",
+   "fieldtype": "Check"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
+   "fieldname": "start_of_activity_sigici_check",
+   "fieldtype": "Check"
+  },
+  {
+   "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
+   "fieldname": "start_of_activity_sigici",
+   "fieldtype": "Date",
+   "label": "Start Of Activity SIGICI"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-25 13:18:48.005739",
+ "modified": "2024-11-27 14:22:40.247788",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",

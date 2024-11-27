@@ -11,6 +11,7 @@ from frappe import _
 from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
 from strategy_custom_app.strategy_custom_app.constant_var import SENDER_MAIL_ID
+from strategy_custom_app.strategy_custom_app.db.sigici_data import get_sigic_data_based_sigic
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
@@ -196,8 +197,18 @@ class Enterprise(Document):
 
 
     def get_sigic_data(self):
-        self.get_contribuable_data()
-
+        sigici_data = get_sigic_data_based_sigic(self.ncc_tan)
+        self.email_sigici = sigici_data['email_sigici']
+        self.name_sigici = sigici_data['name_sigici']
+        self.first_name_sigici = sigici_data['first_name_sigici']
+        self.main_activity_sigici = sigici_data['main_activity_sigici']
+        self.tax_regime_sigici = sigici_data['tax_regime_sigici']
+        self.telephone_sigici = sigici_data['telephone_sigici']
+        self.rccm_sigici = sigici_data['rccm_sigici']
+        self.share_capital_sigici = sigici_data['share_capital_sigici']
+        self.start_of_activity_sigici = sigici_data['start_of_activity_sigici']
+        self.postal_address_sigici = sigici_data['postal_address_sigici']
+        
     def get_contribuable_data(self):
         try:
             file_url = "/files/t_contribuable.json"

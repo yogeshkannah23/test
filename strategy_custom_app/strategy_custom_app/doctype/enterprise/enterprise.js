@@ -1,6 +1,8 @@
 // Copyright (c) 2024, Oumar and contributors
 // For license information, please see license.txt
 let customized_fields = {
+    'rccm_trade_and_personal_property_credit_register': 'rccm_check',
+    'rccm_sigici': 'rccm_sigici_check',
     'telephone_sigici': 'telephone_sigici_check',
     'telephone': 'telephone_check',
     'email': 'email_check',
@@ -14,7 +16,11 @@ let customized_fields = {
     'main_activity': 'main_activity_check',
     'main_activity_sigici': 'main_activity_sigici_check',
     'tax_regime': 'tax_regime_check',
-    'tax_regime_sigici': 'tax_regime_sigici_check'
+    'tax_regime_sigici': 'tax_regime_sigici_check',
+    'share_capital': 'share_capital_check',
+    'share_capital_sigici': 'share_capital_sigici_check',
+    'start_of_activity': 'start_of_activity_check',
+    'start_of_activity_sigici': 'start_of_activity_sigici_check'
 }
 frappe.ui.form.on("Enterprise", {
     async validate(frm){
@@ -25,6 +31,64 @@ frappe.ui.form.on("Enterprise", {
                 frappe.validated = false; 
             }
         }
+    },
+    refresh: function(frm) {
+        render_fields(frm)
+        console.log('refresh')
+    },
+    after_save: function(frm){
+        if (frm.doc.cadastral_parent) {
+            if (frm.doc.creation === frm.doc.modified){
+                frappe.set_route('Form', 'cadastral-parcel', frm.doc.cadastral_parent);
+            }
+        }
+    },
+    onload: function(frm){
+        if (frm.is_new()) { 
+            if (!frm.doc.legal_form){
+                if (frm.doc.taxpayer_type === "Personne morale") {
+                
+                    frm.set_value('legal_form', null);
+                    frm.refresh_field('legal_form');
+                    frm.set_query('legal_form', function() {
+                        return {
+                            filters: {
+                                name: ['!=', '10']
+                            }
+                        };
+                    });
+                }
+            }
+            
+            if (!frm.doc.annual_rental_value){
+    
+                if(frm.doc.are_you_the_owner === 'Oui'){
+                    frm.toggle_reqd('annual_rental_value', false);
+                    frm.set_value('annual_rental_value',0);
+                    frm.refresh_field('annual_rental_value');
+                }
+            }
+            if (!frm.doc.main_activity){ 
+                frappe.db.get_value('Enterprise Activity Type', frm.doc.activity_type, 'activity_type_id')
+                .then(r => {
+                    if (r.message) {
+                        let value = r.message.activity_type_id;
+                        frm.set_value('main_activity',null);
+                        frm.refresh_field('main_activity');
+                        frm.set_query('main_activity', function() {
+                            return {
+                                filters: {
+                                    type_id: ['=', value]
+                                }
+                            };
+                        });
+                    }
+                });
+            }
+        
+        }
+        
+        
     },
     number_of_establishments: function(frm) {
         
@@ -172,17 +236,7 @@ frappe.ui.form.on("Enterprise", {
     //     console.log('onload post')
     //     render_fields(frm)
     // },
-    refresh: function(frm) {
-        render_fields(frm)
-        console.log('refresh')
-    },
-    after_save: function(frm){
-        if (frm.doc.cadastral_parent) {
-            if (frm.doc.creation === frm.doc.modified){
-                frappe.set_route('Form', 'cadastral-parcel', frm.doc.cadastral_parent);
-            }
-        }
-    },
+    
     are_you_the_owner:function(frm){
         if(frm.doc.are_you_the_owner === 'Oui'){
             frm.toggle_reqd('annual_rental_value', false);
@@ -222,54 +276,8 @@ frappe.ui.form.on("Enterprise", {
             }
         });
         
-    },
-    onload: function(frm){
-        if (frm.is_new()) { 
-            if (!frm.doc.legal_form){
-                if (frm.doc.taxpayer_type === "Personne morale") {
-                
-                    frm.set_value('legal_form', null);
-                    frm.refresh_field('legal_form');
-                    frm.set_query('legal_form', function() {
-                        return {
-                            filters: {
-                                name: ['!=', '10']
-                            }
-                        };
-                    });
-                }
-            }
-            
-            if (!frm.doc.annual_rental_value){
-    
-                if(frm.doc.are_you_the_owner === 'Oui'){
-                    frm.toggle_reqd('annual_rental_value', false);
-                    frm.set_value('annual_rental_value',0);
-                    frm.refresh_field('annual_rental_value');
-                }
-            }
-            if (!frm.doc.main_activity){ 
-                frappe.db.get_value('Enterprise Activity Type', frm.doc.activity_type, 'activity_type_id')
-                .then(r => {
-                    if (r.message) {
-                        let value = r.message.activity_type_id;
-                        frm.set_value('main_activity',null);
-                        frm.refresh_field('main_activity');
-                        frm.set_query('main_activity', function() {
-                            return {
-                                filters: {
-                                    type_id: ['=', value]
-                                }
-                            };
-                        });
-                    }
-                });
-            }
-        
-        }
-        
-        
     }
+    
     
 });
 
@@ -318,21 +326,20 @@ function render_fields(frm){
         if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number) && can_accesss_sigici_fields) {
             if (!$('.row.custom-row').length) {
                 for (const [field, checkField] of Object.entries(customized_fields)) {
-                    read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief'))) && !frm.doc[field]
+                    read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief') && !frappe.user_roles.includes('Administrator') )) && !frm.doc[field]
                     if (!frm.fields_dict[field].df.hidden && !read_only_user)
                         setupCustomRow(frm, checkField, field);
                 }
             }
             else {
                 for (const [field, checkField] of Object.entries(customized_fields)) {
-                    read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief'))) && !frm.doc[field]
+                    read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief') && !frappe.user_roles.includes('Administrator') )) && !frm.doc[field]
                     if (read_only_user){
                         $('.row.custom-row').has(`[data-fieldname="${field}"]`).removeAttr('class');
                         $('.custom-field.check').has(`[data-fieldname="${customized_fields[field]}"]`).removeAttr('style');
                         $('.custom-field').has(`[data-fieldname="${field}"]`).removeAttr('style');
                         frm.set_df_property(customized_fields[field], 'hidden', true)
-                    }
-                        
+                    }     
                 }
             }
         }
