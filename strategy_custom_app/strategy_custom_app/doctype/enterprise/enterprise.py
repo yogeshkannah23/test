@@ -198,16 +198,17 @@ class Enterprise(Document):
 
     def get_sigic_data(self):
         sigici_data = get_sigic_data_based_sigic(self.ncc_tan)
-        self.email_sigici = sigici_data['email_sigici']
-        self.name_sigici = sigici_data['name_sigici']
-        self.first_name_sigici = sigici_data['first_name_sigici']
-        self.main_activity_sigici = sigici_data['main_activity_sigici']
-        self.tax_regime_sigici = sigici_data['tax_regime_sigici']
-        self.telephone_sigici = sigici_data['telephone_sigici']
-        self.rccm_sigici = sigici_data['rccm_sigici']
-        self.share_capital_sigici = sigici_data['share_capital_sigici']
-        self.start_of_activity_sigici = sigici_data['start_of_activity_sigici']
-        self.postal_address_sigici = sigici_data['postal_address_sigici']
+
+        self.email_sigici = sigici_data.get('email_sigici')
+        self.name_sigici = sigici_data.get('name_sigici')
+        self.first_name_sigici = sigici_data.get('first_name_sigici')
+        self.main_activity_sigici = sigici_data.get('main_activity_sigici')
+        self.tax_regime_sigici = sigici_data.get('tax_regime_sigici')
+        self.telephone_sigici = sigici_data.get('telephone_sigici')
+        self.rccm_sigici = sigici_data.get('rccm_sigici')
+        self.share_capital_sigici = sigici_data.get('share_capital_sigici')
+        self.start_of_activity_sigici = sigici_data.get('start_of_activity_sigici')
+        self.postal_address_sigici = sigici_data.get('postal_address_sigici')
         
     def get_contribuable_data(self):
         try:
