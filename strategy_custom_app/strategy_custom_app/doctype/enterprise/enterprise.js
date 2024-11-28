@@ -3,8 +3,8 @@
 let customized_fields = {
     'rccm_trade_and_personal_property_credit_register': 'rccm_check',
     'rccm_sigici': 'rccm_sigici_check',
-    'telephone_sigici': 'telephone_sigici_check',
     'telephone': 'telephone_check',
+    'telephone_sigici': 'telephone_sigici_check',
     'email': 'email_check',
     'email_sigici': 'email_sigici_check',
     'postal_address': 'postal_address_check',
