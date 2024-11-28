@@ -33,8 +33,9 @@ frappe.ui.form.on("Enterprise", {
         }
     },
     refresh: function(frm) {
+        // refresh()
         render_fields(frm)
-        console.log('refresh')
+
     },
     after_save: function(frm){
         if (frm.doc.cadastral_parent) {
@@ -158,6 +159,36 @@ frappe.ui.form.on("Enterprise", {
     ncc: function(frm){
         value = frm.doc.ncc.replace(/[^a-zA-Z0-9]/g, '');
         cur_frm.set_value('ncc', value)
+    },
+    rccm_check: function(frm){
+        if(frm.doc.rccm_check){
+            frm.set_value('rccm_sigici_check', 0)
+        }
+    },
+    rccm_sigici_check: function(frm){
+        if(frm.doc.rccm_sigici_check){
+            frm.set_value('rccm_check', 0)
+        }
+    },
+    share_capital_check: function(frm){
+        if(frm.doc.share_capital_check){
+            frm.set_value('share_capital_sigici_check', 0)
+        }
+    },
+    share_capital_sigici_check: function(frm){
+        if(frm.doc.share_capital_sigici_check){
+            frm.set_value('share_capital_check', 0)
+        }
+    },
+    start_of_activity_check: function(frm){
+        if(frm.doc.start_of_activity_check){
+            frm.set_value('start_of_activity_sigici_check', 0)
+        }
+    },
+    start_of_activity_sigici_check: function(frm){
+        if(frm.doc.start_of_activity_sigici_check){
+            frm.set_value('start_of_activity_check', 0)
+        }
     },
     telephone_check: function(frm){
         if (frm.doc.telephone_check){
@@ -318,43 +349,75 @@ function setupCustomRow(frm, checkField, mainField) {
 }
 
 function render_fields(frm){
-        display_fields(frm)
-        const check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Supervisor Rejected", "Supervisor Rejected", "Submitted"];
-        const check_box_ncc = ["NCC existant"]
-        const can_accesss_sigici_fields = !(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))
-        
-        if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number) && can_accesss_sigici_fields) {
-            if (!$('.row.custom-row').length) {
-                for (const [field, checkField] of Object.entries(customized_fields)) {
-                    read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief') && !frappe.user_roles.includes('Administrator') )) && !frm.doc[field]
-                    if (!frm.fields_dict[field].df.hidden && !read_only_user)
-                        setupCustomRow(frm, checkField, field);
+
+    // make_field_read_only(frm)
+    display_fields(frm)
+    // make_field_read_only()
+    const check_box_status = ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval", "Supervisor Rejected", "Supervisor Rejected", "Submitted"];
+    const check_box_ncc = ["NCC existant"]
+    const can_accesss_sigici_fields = !(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))
+    
+    if (check_box_status.includes(frm.doc.status) && check_box_ncc.includes(frm.doc.ncc_taxpayer_account_number) && can_accesss_sigici_fields) {
+        if (!$('.row.custom-row').length) {
+            for (const [field, checkField] of Object.entries(customized_fields)) {
+                read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief') && !frappe.user_roles.includes('Administrator') )) && !frm.doc[field]
+                if (!frm.fields_dict[field].df.hidden) {
+                    setupCustomRow(frm, checkField, field);
                 }
-            }
-            else {
-                for (const [field, checkField] of Object.entries(customized_fields)) {
-                    read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief') && !frappe.user_roles.includes('Administrator') )) && !frm.doc[field]
-                    if (read_only_user){
-                        $('.row.custom-row').has(`[data-fieldname="${field}"]`).removeAttr('class');
-                        $('.custom-field.check').has(`[data-fieldname="${customized_fields[field]}"]`).removeAttr('style');
-                        $('.custom-field').has(`[data-fieldname="${field}"]`).removeAttr('style');
-                        frm.set_df_property(customized_fields[field], 'hidden', true)
-                    }     
-                }
+                
             }
         }
         else {
-            $('.row.custom-row').removeAttr('class');
-            $('.custom-field.check').removeAttr('style');
-            $('.custom-field').removeAttr('style');
-        }        
+            for (const [field, checkField] of Object.entries(customized_fields)) {
+                $('.row.custom-row').has(`[data-fieldname="${field}"]`).removeAttr('class');
+                $('.custom-field.check').has(`[data-fieldname="${customized_fields[field]}"]`).removeAttr('style');
+                $('.custom-field').has(`[data-fieldname="${field}"]`).removeAttr('style');
+                // frm.set_df_property(customized_fields[field], 'hidden', true)
+                // read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief') && !frappe.user_roles.includes('Administrator') )) && !frm.doc[field]
+                // if (read_only_user){
+                    
+                // }     
+            }
+        }
+    }
+    else {
+        $('.row.custom-row').removeAttr('class');
+        $('.custom-field.check').removeAttr('style');
+        $('.custom-field').removeAttr('style');
+    }  
+
+              
 }
 
 function getFieldNameByValue(customized_fields, targetValue) {
-    return Object.keys(customized_fields).find(
+    let fieldNames = Object.keys(customized_fields).filter(
         key => customized_fields[key] === targetValue
-    ) || null; // Return null if no field name matches the target value
+    );
+    if (cur_frm.read_only){
+        return fieldNames || null;
+    }
+    let readOnlyFields = fieldNames.filter(fieldName => cur_frm.fields_dict[fieldName].df.read_only);
+    return readOnlyFields || null;
 }
+
+
+function make_read_only_jquery(read_only_sigici_field){
+    $(document).ready(function () {
+        let sigiciDiv = $(`[data-fieldname="${read_only_sigici_field}"]`);
+        if (sigiciDiv.length) {
+            console.log(sigiciDiv)
+            if (!sigiciDiv.find('label.control-label').html().trim()){
+                let lable = sigiciDiv.find('label.control-label')
+                lable.html(cur_frm.fields_dict[read_only_sigici_field].df.label)
+            }
+            sigiciDiv.removeClass('hide-control');
+            sigiciDiv.find('.control-input').css('display', 'none');
+            sigiciDiv.find('.control-input').css('display', 'none');
+            sigiciDiv.find('.control-value').removeAttr('style');
+        }
+    });
+}
+
 
 function display_fields(frm) {
     if (
@@ -368,25 +431,29 @@ function display_fields(frm) {
                 if (!editableFields.includes(field)) {
                     frm.set_df_property(field, 'read_only', 1);
                 } else {
-                    
-                    hidding_field = getFieldNameByValue(customized_fields, field)
-                    if (!frm.doc[hidding_field]){
-                        frm.set_df_property(hidding_field, 'hidden', true);
-                        frm.set_df_property(field, 'hidden', true);
-                    }
+                   
                     frm.set_df_property(field, 'read_only', 0);
                 }
                 });
         }
-        if (frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief')
-        ) {
-            Object.keys(customized_fields).forEach(field => {
-                if (!frm.doc[field]){
-                    frm.set_df_property(customized_fields[field], 'hidden', true)
+        if (frappe.user_roles.includes('SAID Chief') || frappe.user_roles.includes('Supervisor')){
+            frm.fields_dict && Object.keys(frm.fields_dict).forEach(field => {
+                if (editableFields.includes(field)) {
+                    read_only_sigici_field = getFieldNameByValue(customized_fields, field)
+                    make_read_only_jquery(read_only_sigici_field)
+                    frm.set_df_property(field, 'read_only', 0);
                 }
-                
-            })
+            });
         }
+        // if (frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief')
+        // ) {
+        //     Object.keys(customized_fields).forEach(field => {
+        //         if (!frm.doc[field]){
+        //             frm.set_df_property(customized_fields[field], 'hidden', true)
+        //         }
+                
+        //     })
+        // }
 
     } 
 }
