@@ -41,7 +41,9 @@ frappe.ui.form.on("Enterprise", {
             callback: function(r) {
                 r.message.forEach(field => {
                     if (frm.read_only) {
-                        make_read_only_jquery(field.fieldname)
+                        if (!frm.fields_dict[field.fieldname]?.df?.hidden_due_to_dependency){
+                            make_read_only_jquery(field.fieldname)
+                        }
                     }
                     else if (check_is_supervisor_workflow(frm)){
                         if (field.fieldtype != 'Check'){

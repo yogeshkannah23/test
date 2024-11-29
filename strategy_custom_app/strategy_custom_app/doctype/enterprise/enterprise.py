@@ -266,6 +266,6 @@ def get_fields_to_make_read_only(doc):
         fields = data.get('fields')
         if fields:
             
-            find_readonly_fields = [ f for f in fields if f.get('fieldtype') not in ['Column Break', 'Section Break'] and not f.get('reqd') and not f.get('hidden')  ]
+            find_readonly_fields = [ f for f in fields if f.get('fieldtype') not in ['Column Break', 'Section Break', 'Tab Break'] and not f.get('reqd') and not f.get('hidden')  ]
             return [field for field in find_readonly_fields if not detail.get(field.get('fieldname'))]
 
