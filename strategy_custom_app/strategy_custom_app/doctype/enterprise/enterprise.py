@@ -7,6 +7,7 @@ import os
 import re
 import pandas as pd
 from frappe import _
+import json
 
 from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
@@ -251,4 +252,20 @@ def sigici_link_data(file_obj, obj, fields):
         return data
 
     
+@frappe.whitelist()
+def get_fields_to_make_read_only(doc):
+    # enterprise_file_path = 'apps/strategy_custom_app/strategy_custom_app/strategy_custom_app/doctype/enterprise/enterprise.json'
+    enterprise_file_path = os.path.join(
+        frappe.get_app_path('strategy_custom_app'),
+        'strategy_custom_app', 'doctype', 'enterprise', 'enterprise.json'
+    )
+    detail = json.loads(doc)
+
+    with open(enterprise_file_path, 'r', encoding='ISO-8859-1') as file:
+        data = json.loads(file.read())
+        fields = data.get('fields')
+        if fields:
+            
+            find_readonly_fields = [ f for f in fields if f.get('fieldtype') not in ['Column Break', 'Section Break'] and not f.get('reqd') and not f.get('hidden')  ]
+            return [field for field in find_readonly_fields if not detail.get(field.get('fieldname'))]
 
