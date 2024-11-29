@@ -33,8 +33,26 @@ frappe.ui.form.on("Enterprise", {
         }
     },
     refresh: function(frm) {
-        // refresh()
         render_fields(frm)
+
+        frappe.call({
+            method: "strategy_custom_app.strategy_custom_app.doctype.enterprise.enterprise.get_fields_to_make_read_only",
+            args: {'doc': frm.doc},
+            callback: function(r) {
+                r.message.forEach(field => {
+                    if (frm.read_only) {
+                        make_read_only_jquery(field.fieldname)
+                    }
+                    else if (check_is_supervisor_workflow(frm)){
+                        if (field.fieldtype != 'Check'){
+                            make_read_only_jquery(field.fieldname)
+                        }
+                    }
+                    
+                })
+               
+            }
+        });
 
     },
     after_save: function(frm){
@@ -368,16 +386,16 @@ function render_fields(frm){
             }
         }
         else {
-            for (const [field, checkField] of Object.entries(customized_fields)) {
-                $('.row.custom-row').has(`[data-fieldname="${field}"]`).removeAttr('class');
-                $('.custom-field.check').has(`[data-fieldname="${customized_fields[field]}"]`).removeAttr('style');
-                $('.custom-field').has(`[data-fieldname="${field}"]`).removeAttr('style');
-                // frm.set_df_property(customized_fields[field], 'hidden', true)
-                // read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief') && !frappe.user_roles.includes('Administrator') )) && !frm.doc[field]
-                // if (read_only_user){
+            // for (const [field, checkField] of Object.entries(customized_fields)) {
+            //     $('.row.custom-row').has(`[data-fieldname="${field}"]`).removeAttr('class');
+            //     $('.custom-field.check').has(`[data-fieldname="${customized_fields[field]}"]`).removeAttr('style');
+            //     $('.custom-field').has(`[data-fieldname="${field}"]`).removeAttr('style');
+            //     // frm.set_df_property(customized_fields[field], 'hidden', true)
+            //     // read_only_user = ((frm.doc.status  ==  'Submitted' && frappe.user_roles.includes('SAID Chief') && !frappe.user_roles.includes('Administrator') )) && !frm.doc[field]
+            //     // if (read_only_user){
                     
-                // }     
-            }
+            //     // }     
+            // }
         }
     }
     else {
@@ -439,8 +457,8 @@ function display_fields(frm) {
         if (frappe.user_roles.includes('SAID Chief') || frappe.user_roles.includes('Supervisor')){
             frm.fields_dict && Object.keys(frm.fields_dict).forEach(field => {
                 if (editableFields.includes(field)) {
-                    read_only_sigici_field = getFieldNameByValue(customized_fields, field)
-                    make_read_only_jquery(read_only_sigici_field)
+                    // read_only_sigici_field = getFieldNameByValue(customized_fields, field)
+                    // make_read_only_jquery(read_only_sigici_field)
                     frm.set_df_property(field, 'read_only', 0);
                 }
             });
@@ -456,4 +474,13 @@ function display_fields(frm) {
         // }
 
     } 
+}
+
+function check_is_supervisor_workflow(frm){
+    is_admin_user = (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))
+    is_supervisor_user = frappe.user_roles.includes('Supervisor') && !is_admin_user
+
+    is_supervisor_on_the_workflow = ["Pending Supervisor Validation", "SAID Cheif Rejected"].includes(frm.doc.status)
+    return is_supervisor_user && is_supervisor_on_the_workflow
+
 }
