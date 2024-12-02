@@ -50,7 +50,8 @@
 }
 .input-xs, 
 .control-value.like-disabled-input, 
-.ql-editor.ql-blank
+.ql-editor.ql-blank,
+.input-with-feedback.form-control
  {
     background-color: #FFFFFF !important;
     outline: 1px !important;
@@ -58,7 +59,6 @@
     border-radius: 6px;
     align-items: center;
     border: 1px solid #ADD5C5 !important;
-    padding: 10px !important;
 }
 
 /* Input fields */
@@ -66,7 +66,7 @@
 .control-value.like-disabled-input:has(span.text-nowrap),  
 .form-control.table-multiselect,
 .table-multiselect.form-control input,
-.input-with-feedback.form-control,
+
 .input-with-feedback.form-control.ellipsis[data-fieldtype="Select"],
 .data-pill.btn.tb-selected-value,
 .input-with-feedback[data-fieldtype="Table MultiSelect"],
@@ -78,7 +78,6 @@
     padding: 3px !important;
     height: auto !important;
     border-radius: 6px;
-    align-items: center;
     border: 1px solid #ADD5C5 !important;
     padding: 10px 5px !important;
 }
