@@ -64,7 +64,8 @@
 /* Input fields */
 
 .control-value.like-disabled-input:has(span.text-nowrap),  
-.control-input.form-control.table-multiselect,
+.form-control.table-multiselect,
+.table-multiselect.form-control input,
 .input-with-feedback.form-control,
 .input-with-feedback.form-control.ellipsis[data-fieldtype="Select"],
 .data-pill.btn.tb-selected-value,
@@ -81,7 +82,7 @@
     border: 1px solid #ADD5C5 !important;
     padding: 10px 5px !important;
 }
-.control-input.form-control.table-multiselect{
+.form-control.table-multiselect{
     background-color: #E1E6E4 !important;
 }
 input[type=text]:focus{
@@ -147,6 +148,11 @@ input.input-with-feedback[type=text]:focus {
 
 .widget.dashboard-widget-box{
     border: 1px solid #ADD5C5 !important;
+}
+
+/* Forms */
+[data-fieldname="section_break_bvzn"]{
+    border-top: none !important;
 }
 @media only screen and (max-width: 1280px) {
     .custom-field {
