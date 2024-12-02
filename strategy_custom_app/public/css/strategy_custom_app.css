@@ -1,7 +1,12 @@
 .btn.btn-primary{
-    background-color: #82bf44 !important;
+    background-color: #FF3C00 !important;
+    height: 45px !important;
+    border-radius: 6px;
 }
-
+.btn.btn-primary:active  {
+    background-color: #FF3C00 !important;
+    outline: 1px solid #FFFFFF;
+}
 .form-tabs-list .form-tabs .nav-item .nav-link.active {
     border-bottom: 1px solid #3c612f !important;
 }
@@ -18,4 +23,135 @@
 .app-logo{
     width: 150px;
 }
+.page-head{
+    background-color: #FF3C00 !important;
+}
+.search-bar .awesomplete input  {
+    background-color: #BFBFBF !important;
+    height: 45px !important;
+    border-radius: 6px !important;
+}
+.search-bar {
+    margin: 15px 126px 15px 126px !important;
+}
+.btn.btn-default{
+    background-color: #FFFFFF !important;
+    outline: 1px !important;
+    height: 45px !important;
+    border-radius: 6px;
+    align-items: center;
+    border: 1px solid #ADD5C5 !important;
+}
+.btn.btn-default:active{
+    outline: 1px solid #ADD5C5 !important;
+}
+.btn.btn-default.launch {
+    outline: 1px solid #ADD5C5 !important;
+}
+.input-xs, 
+.control-value.like-disabled-input, 
+.ql-editor.ql-blank
+ {
+    background-color: #FFFFFF !important;
+    outline: 1px !important;
+    height: 45px !important;
+    border-radius: 6px;
+    align-items: center;
+    border: 1px solid #ADD5C5 !important;
+    padding: 10px !important;
+}
+
+/* Input fields */
+
+.control-value.like-disabled-input:has(span.text-nowrap),  
+.control-input.form-control.table-multiselect,
+.input-with-feedback.form-control,
+.input-with-feedback.form-control.ellipsis[data-fieldtype="Select"],
+.data-pill.btn.tb-selected-value,
+.input-with-feedback[data-fieldtype="Table MultiSelect"],
+.map-wrapper.border
+ {
+    
+    background-color: #FFFFFF !important;
+    outline: 1px !important;
+    padding: 3px !important;
+    height: auto !important;
+    border-radius: 6px;
+    align-items: center;
+    border: 1px solid #ADD5C5 !important;
+    padding: 10px 5px !important;
+}
+.control-input.form-control.table-multiselect{
+    background-color: #E1E6E4 !important;
+}
+input[type=text]:focus{
+    outline: 1px solid #ADD5C5 !important;
+  }
+
+/* list page */
+
+.layout-main-section.frappe-card {
+    border: 1px solid #ADD5C5 !important;
+}
+.list-row-container .list-row-border {
+    border-bottom: 1px solid #ADD5C5 !important;
+}
+.list-row-head {
+    background-color: #E1E6E4 !important;
+}
+input.list-row-checkbox,
+input.input-with-feedback,
+.disabled-deselected{
+    border: 1px solid #ADD5C5 !important;
+}
+input.list-row-checkbox[type=text]:focus,
+input.input-with-feedback[type=text]:focus {
+    border: 1px solid #ADD5C5 !important;
+}
+.list-row:hover:not(.list-row-head), .list-row-head:hover:not(.list-row-head) {
+    background-color: #0ae28c !important;
+}
+
+/* pagination */
+.btn-paging.btn-info{
+    background-color: #FF3C00 !important;
+}
+.std-form-layout > .form-layout > .form-page {
+    border: 1px solid #ADD5C5 !important;
+}
+.form-section.card-section,
+.form-tabs-list{
+    border-bottom: 1px solid #ADD5C5;
+}
+.btn.btn-xs.btn-default,
+.btn-secondary{
+    background-color: #FF3C00 !important;
+    height: 45px !important;
+    border-radius: 6px;
+    color: #FFFFFF !important;
+    align-items: center !important;
+}
+/* dashboards */
+
+.widget-control .btn-secondary,
+.widget.dashboard-widget-box .filter-chart  {
+    background-color: #FFFFFF !important;
+    outline: 1px !important;
+    height: 45px !important;
+    border-radius: 6px;
+    align-items: center;
+    border: 1px solid #ADD5C5 !important;
+    padding: 10px !important;
+    color:black !important;
+}
+
+.widget.dashboard-widget-box{
+    border: 1px solid #ADD5C5 !important;
+}
+@media only screen and (max-width: 1280px) {
+    .custom-field {
+        padding: 12px !important;
+    }
+}
+
 
