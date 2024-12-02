@@ -872,12 +872,12 @@
    "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
    "fieldname": "start_of_activity_sigici",
    "fieldtype": "Date",
-   "label": "Start Of Activity SIGICI"
+   "label": "Start Of Activity (SIGICI)"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-28 08:33:39.286238",
+ "modified": "2024-12-02 09:01:50.283965",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
