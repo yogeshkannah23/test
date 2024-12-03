@@ -23,8 +23,9 @@
 .app-logo{
     width: 150px;
 }
-.page-head{
+.page-head > .container{
     background-color: #FF3C00 !important;
+    border-radius: 6px;
 }
 .search-bar .awesomplete input  {
     background-color: #BFBFBF !important;
@@ -48,9 +49,8 @@
 .btn.btn-default.launch {
     outline: 1px solid #ADD5C5 !important;
 }
-.input-xs, 
 .control-value.like-disabled-input, 
-.ql-editor.ql-blank,
+.ql-editor:not(.read-mode),
 .input-with-feedback.form-control
  {
     background-color: #FFFFFF !important;
@@ -88,6 +88,9 @@ input[type=text]:focus{
     outline: 1px solid #ADD5C5 !important;
   }
 
+  [data-fieldtype="Check"]{
+    height:none !important;
+  }
 /* list page */
 
 .layout-main-section.frappe-card {
@@ -160,3 +163,8 @@ input.input-with-feedback[type=text]:focus {
 }
 
 
+@media (min-width: 992px) {
+    .d-lg-block {
+        display: none !important;
+    }
+}
