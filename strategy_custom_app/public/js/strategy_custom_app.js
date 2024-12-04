@@ -14,7 +14,7 @@ $(document).ready(function (){
                     element.classList.add('hide');
                 }
             }
-        }, 6);
+        }, 25);
     }
     
 }
