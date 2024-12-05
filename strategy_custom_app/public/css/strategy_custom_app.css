@@ -67,7 +67,7 @@
 .control-value.like-disabled-input:has(span.text-nowrap),  
 .form-control.table-multiselect,
 .table-multiselect.form-control input,
-
+.form-control.input-xs,
 .input-with-feedback.form-control.ellipsis[data-fieldtype="Select"],
 .data-pill.btn.tb-selected-value,
 .input-with-feedback[data-fieldtype="Table MultiSelect"],
