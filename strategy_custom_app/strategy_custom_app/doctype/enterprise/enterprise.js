@@ -41,7 +41,7 @@ frappe.ui.form.on("Enterprise", {
             callback: function(r) {
                 r.message.forEach(field => {
                     if (frm.read_only) {
-                        if (!frm.fields_dict[field.fieldname]?.df?.hidden_due_to_dependency){
+                        if (!frm.fields_dict[field.fieldname]?.df?.hidden_due_to_dependency ){
                             make_read_only_jquery(field.fieldname)
                         }
                     }
@@ -481,8 +481,9 @@ function display_fields(frm) {
 function check_is_supervisor_workflow(frm){
     is_admin_user = (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))
     is_supervisor_user = frappe.user_roles.includes('Supervisor') && !is_admin_user
+    is_ncc_existant = (frm.doc.ncc_taxpayer_account_number == 'NCC existant')
 
     is_supervisor_on_the_workflow = ["Pending Supervisor Validation", "SAID Cheif Rejected"].includes(frm.doc.status)
-    return is_supervisor_user && is_supervisor_on_the_workflow
+    return is_supervisor_user && is_supervisor_on_the_workflow & is_ncc_existant
 
 }

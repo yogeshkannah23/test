@@ -183,7 +183,8 @@ class Enterprise(Document):
             self.investigator_agent_email = email
             self.investigator_agent_name = full_name
             # Update the fields from SIGIC database
-            self.get_sigic_data()
+            if self.ncc_taxpayer_account_number == 'NCC existant':
+                self.get_sigic_data()
 
         elif self.status in ('Pending SAID Chief Approval', 'Supervisor Rejected'):
             self.supervisor_check_completed_time = cur_date_time

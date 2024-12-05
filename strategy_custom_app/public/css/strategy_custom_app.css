@@ -59,6 +59,7 @@
     height: 45px !important;
     border-radius: 6px;
     align-items: center;
+    display: flex;
     border: 1px solid #ADD5C5 !important;
 }
 
