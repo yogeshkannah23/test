@@ -53,7 +53,7 @@ class Enterprise(Document):
     def validate_ncc_tan(self):
         if self.ncc_taxpayer_account_number == 'NCC existant' and self.ncc_tan:
             ncc_tan_value = self.ncc_tan
-            ncc_pattern = r'^(?=(?:[^0-9]*[0-9][^0-9]*){7})(?=.*[A-Z]).*$'
+            ncc_pattern = r'^(?=.*[A-Z])(?=(.*\d){7})[A-Z0-9]{8}$'
 
             if not re.match(ncc_pattern, ncc_tan_value):
                 frappe.throw(_("Invalid NCC TAN format. It should contain 7 digits and 1 Capital."))
