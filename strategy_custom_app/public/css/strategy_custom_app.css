@@ -37,6 +37,7 @@
 }
 .btn.btn-default{
     background-color: #FFFFFF !important;
+    color: black;
     outline: 1px !important;
     height: 45px !important;
     border-radius: 6px;
