@@ -104,7 +104,6 @@
   "tax_regime_sigici",
   "additional_details_tab",
   "observations",
-  "photos_and_documents",
   "column_break_rbcs",
   "cadastral_parent",
   "cadastral_parcel",
@@ -328,11 +327,6 @@
    "fieldtype": "Data",
    "label": "Additional Information",
    "translatable": 1
-  },
-  {
-   "fieldname": "photos_and_documents",
-   "fieldtype": "Attach",
-   "label": "Photos and Documents"
   },
   {
    "fieldname": "column_break_rbcs",
@@ -877,7 +871,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-02 09:01:50.283965",
+ "modified": "2024-12-06 10:28:59.668472",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",

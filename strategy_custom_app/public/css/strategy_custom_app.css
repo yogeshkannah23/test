@@ -56,13 +56,17 @@
  {
     background-color: #FFFFFF !important;
     outline: 1px !important;
-    height: 45px !important;
+    height: 45px;
     border-radius: 6px;
     align-items: center;
     display: flex;
     border: 1px solid #ADD5C5 !important;
 }
 
+.control-value.like-disabled-input{
+    height: none;
+    padding: 10px;
+}
 /* Input fields */
 
 .control-value.like-disabled-input:has(span.text-nowrap),  
