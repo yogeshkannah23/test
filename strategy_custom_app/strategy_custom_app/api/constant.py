@@ -1,0 +1,71 @@
+
+import frappe
+import base64
+from frappe.utils.file_manager import save_file
+from frappe.utils import get_files_path
+
+
+def upload_multiple_files(doc_type=None, doc_name=None, files=None):
+
+    if not doc_type or not doc_name or not files:
+        frappe.throw("Document Type, Document Name, and Files are required") 
+
+    for file in files:
+        file_name = file.get('file_name')
+        file_data = file.get('file_data')
+
+        if not file_name or not file_data:
+            frappe.throw("File name and data are required")
+
+        decoded_data = base64.b64decode(file_data)
+        file_doc = save_file(file_name, decoded_data, doc_type, doc_name)
+        frappe.db.commit()
+
+    return {"message": "Files uploaded successfully", "doc_name": doc_name, "doc_type": doc_type}
+
+
+def save_file(file_name, file_data, doc_type, doc_name):
+
+    file_doc = frappe.get_doc({
+        "doctype": "File",
+        "file_name": file_name,
+        "is_private": 0, 
+        "attached_to_doctype": doc_type,
+        "attached_to_name": doc_name,
+    })
+    file_doc.content = file_data
+    file_doc.save()
+    return file_doc
+
+def get_file(doc_name):
+    files = frappe.get_list('File', fields=["*"], filters=[["attached_to_name", "=", doc_name]])
+    seen_files = set()
+    unique_files = [
+        item for item in files
+        if not (item.file_url in seen_files or seen_files.add(item.file_url))
+    ]
+    return unique_files
+
+
+def create_doc(doctype, detail):
+
+    if not doctype and not detail:
+        frappe.throw("No doctype and details given")
+
+    if isinstance(detail, str):
+        detail = frappe.parse_json(detail)
+
+    doc = frappe.get_doc({"doctype": doctype, **detail})
+    doc.insert()
+    frappe.db.commit()
+    return doc
+
+
+def update_doc(doctype, name, detail):
+    if isinstance(files, str):
+        files = frappe.parse_json(files)
+    doc = frappe.get_doc(doctype, name)
+    doc.update(detail)
+    doc.save()
+    frappe.db.commit()
+    return doc
