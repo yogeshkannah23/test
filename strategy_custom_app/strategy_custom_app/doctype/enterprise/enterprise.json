@@ -104,6 +104,7 @@
   "tax_regime_sigici",
   "additional_details_tab",
   "observations",
+  "photos_and_documents",
   "column_break_rbcs",
   "cadastral_parent",
   "cadastral_parcel",
@@ -867,11 +868,16 @@
    "fieldname": "start_of_activity_sigici",
    "fieldtype": "Date",
    "label": "Start Of Activity (SIGICI)"
+  },
+  {
+   "fieldname": "photos_and_documents",
+   "fieldtype": "Attach",
+   "label": "Photos and Documents"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-06 10:28:59.668472",
+ "modified": "2024-12-06 15:15:14.485824",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
