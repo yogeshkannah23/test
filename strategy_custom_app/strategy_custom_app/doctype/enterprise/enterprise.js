@@ -42,17 +42,15 @@ frappe.ui.form.on("Enterprise", {
                 r.message.forEach(field => {
                     if (frm.read_only) {
                         if (!frm.fields_dict[field.fieldname]?.df?.hidden_due_to_dependency ){
-                            make_read_only_jquery(field.fieldname)
+                            make_read_only_jquery(field)
                         }
                     }
                     else if (check_is_supervisor_workflow(frm)){
                         if (field.fieldtype != 'Check'){
-                            make_read_only_jquery(field.fieldname)
+                            make_read_only_jquery(field)
                         }
                     }
-                    
                 })
-               
             }
         });
 
@@ -65,6 +63,7 @@ frappe.ui.form.on("Enterprise", {
         }
     },
     onload: function(frm){
+        custom_hidden_field(frm, 'photos_and_documents')
         if (frm.is_new()) { 
             if (!frm.doc.legal_form){
                 if (frm.doc.taxpayer_type === "Personne morale") {
@@ -421,14 +420,20 @@ function getFieldNameByValue(customized_fields, targetValue) {
 }
 
 
-function make_read_only_jquery(read_only_sigici_field){
+function make_read_only_jquery(field){
+    
     $(document).ready(function () {
+        read_only_sigici_field = field.fieldname
+        label_text = field.label
+
+        if (field.hasOwnProperty('translate')){
+            label_text = field.translate
+        }
         let sigiciDiv = $(`[data-fieldname="${read_only_sigici_field}"]`);
         if (sigiciDiv.length) {
-            console.log(sigiciDiv)
             if (!sigiciDiv.find('label.control-label').html().trim()){
                 let lable = sigiciDiv.find('label.control-label')
-                lable.html(cur_frm.fields_dict[read_only_sigici_field].df.label)
+                lable.html(label_text)
             }
             sigiciDiv.removeClass('hide-control');
             sigiciDiv.find('.control-input').css('display', 'none');
@@ -486,4 +491,8 @@ function check_is_supervisor_workflow(frm){
     is_supervisor_on_the_workflow = ["Pending Supervisor Validation", "SAID Cheif Rejected"].includes(frm.doc.status)
     return is_supervisor_user && is_supervisor_on_the_workflow & is_ncc_existant
 
+}
+
+function custom_hidden_field(frm, field){
+    frm.set_df_property(field, 'hidden', 1)
 }
