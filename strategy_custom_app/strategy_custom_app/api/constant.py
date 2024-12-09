@@ -62,8 +62,8 @@ def create_doc(doctype, detail):
 
 
 def update_doc(doctype, name, detail):
-    if isinstance(files, str):
-        files = frappe.parse_json(files)
+    if isinstance(detail, str):
+        detail = frappe.parse_json(detail)
     doc = frappe.get_doc(doctype, name)
     doc.update(detail)
     doc.save()
