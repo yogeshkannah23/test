@@ -18,7 +18,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-09 13:46:50.370206",
+ "modified": "2024-12-09 14:19:33.381175",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Municipality",
@@ -33,7 +33,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "System Manager",
+   "role": "Survey Admin",
    "share": 1,
    "write": 1
   }
