@@ -163,7 +163,8 @@ input.input-with-feedback[type=text]:focus {
 .widget.dashboard-widget-box{
     border: 1px solid #ADD5C5 !important;
 }
-[data-label="Edit"]{
+[data-label="Edit"],
+[data-label="modifier"]{
     color: black;
 }
 
