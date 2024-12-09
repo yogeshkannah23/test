@@ -35,7 +35,8 @@ $(document).ready(function (){
 }
 )
 frappe.router.on('change', function () {
-    if (frappe.get_route().join('/') === 'home') {
+    home_page_url = ['home', 'Workspaces/Home']
+    if (home_page_url.includes(frappe.get_route().join('/'))) {
         setTimeout(() => {
             var currentUser = frappe.boot.user.name;
             if (currentUser !== 'Administrator') {

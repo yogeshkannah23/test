@@ -108,7 +108,6 @@
   "column_break_rbcs",
   "cadastral_parent",
   "cadastral_parcel",
-  "municipality",
   "section_break_segc",
   "establishments",
   "workflow_details_tab",
@@ -874,17 +873,11 @@
    "fieldname": "photos_and_documents",
    "fieldtype": "Attach",
    "label": "Photos and Documents"
-  },
-  {
-   "fetch_from": "cadastral_parent.municipality",
-   "fieldname": "municipality",
-   "fieldtype": "Data",
-   "label": "Municipality"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-09 09:54:26.928884",
+ "modified": "2024-12-09 13:51:23.937443",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
