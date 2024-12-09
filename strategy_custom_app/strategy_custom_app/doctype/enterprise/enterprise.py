@@ -268,5 +268,19 @@ def get_fields_to_make_read_only(doc):
         if fields:
             
             find_readonly_fields = [ f for f in fields if f.get('fieldtype') not in ['Column Break', 'Section Break', 'Tab Break'] and not f.get('reqd') and not f.get('hidden')  ]
-            return [field for field in find_readonly_fields if not detail.get(field.get('fieldname'))]
+            result_fields = [field for field in find_readonly_fields if not detail.get(field.get('fieldname'))]
+            user = frappe.session.user
+            language = frappe.db.get_value('User', user, 'language')
+            if language == 'fr':
+                output_fields = get_translated_text(result_fields)
+                return output_fields
+            return result_fields
 
+def get_translated_text(fields):
+    field_labels = [f.get('label') for f in fields]
+    translated_text = frappe.get_all('Translation', fields=['source_text', 'translated_text'], 
+                   filters=[['source_text', 'in', field_labels]])
+    translated_label_dict = {t.get('source_text'): t.get('translated_text') for t in translated_text}
+    [f.update({'translate': translated_label_dict.get(f.get('label'))}) for f in fields]
+    
+    return fields

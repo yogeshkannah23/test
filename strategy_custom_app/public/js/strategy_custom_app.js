@@ -35,7 +35,6 @@ $(document).ready(function (){
 }
 )
 frappe.router.on('change', function () {
-    console.log("Route changed to:", frappe.get_route());
     if (frappe.get_route().join('/') === 'home') {
         setTimeout(() => {
             var currentUser = frappe.boot.user.name;
@@ -71,4 +70,26 @@ frappe.router.on('change', function () {
         
         observer.observe(document.body, { childList: true, subtree: true });
     }
+    $(document).on('click', '.actions-btn-group .btn', function() {
+        $('.dropdown-divider.user-action').css({
+            'display': 'none'
+        })
+        $('.grey-link.dropdown-item .menu-item-label[data-label="Help"]').closest('a').css({
+            'display': 'none'
+        })
+    })
+    if (frappe.get_route().join('/') === 'dashboard-view/Survey') {
+        const observer = new MutationObserver((mutationsList, observer) => {
+            const menuBtnGroup = document.querySelector('.menu-btn-group');
+            if (menuBtnGroup) {
+                $('.menu-btn-group').css({
+                    display: 'none'
+                })
+                observer.disconnect();
+            }
+        });
+        
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+    
 });

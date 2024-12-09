@@ -33,7 +33,8 @@ def create_document(doctype, detail, files):
     try:
         doc = create_doc(doctype, detail)
         data = doc.as_dict()
-        upload_multiple_files(doctype, doc.name, files)
+        if files:
+            upload_multiple_files(doctype, doc.name, files)
         data['files']=get_file(data.get('name'))
         return data
 

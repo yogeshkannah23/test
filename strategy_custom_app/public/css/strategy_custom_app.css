@@ -87,6 +87,12 @@
     border: 1px solid #ADD5C5 !important;
     padding: 10px 5px !important;
 }
+.row-index.col.search > .form-control.input-xs,
+.col.grid-static-col.col-xs-2.search > .form-control.input-xs,
+.col.grid-static-col.col-xs-1.search > .form-control.input-xs,
+.col.grid-static-col.col-xs-3.search > .form-control.input-xs{
+    padding: 0px 0px !important;
+}
 .form-control.table-multiselect{
     background-color: #E1E6E4 !important;
 }
@@ -157,7 +163,17 @@ input.input-with-feedback[type=text]:focus {
 .widget.dashboard-widget-box{
     border: 1px solid #ADD5C5 !important;
 }
+[data-label="Edit"]{
+    color: black;
+}
 
+/* From workflow */
+.actions-btn-group>.dropdown-divider.user-action {
+    display: none;
+}
+.actions-btn-group>.grey-link.dropdown-item{
+    display: none;
+}
 /* Forms */
 [data-fieldname="section_break_bvzn"]{
     border-top: none !important;
