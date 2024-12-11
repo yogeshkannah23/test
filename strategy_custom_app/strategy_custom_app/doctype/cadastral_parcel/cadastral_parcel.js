@@ -98,7 +98,7 @@ frappe.ui.form.on("Cadastral Parcel", {
     }
 
 });
-
+    
 function map(){
     const map = cur_frm.get_field('survey').map
     const donness_app_recensement_tile_layer = tilelayer('donness_app_recensement_updates', 'donness_app_recensement_updates:lots', map);
