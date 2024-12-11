@@ -1,5 +1,6 @@
 frappe.listview_settings['Cadastral Parcel'] = {
     async onload(listview) {
+        add_custom_button_for_create_cadastrals(listview)
         const roles = ["SAID Chief", "Supervisor", "Investigator Assessment Agent", "Investigator"];
         const userLists = {};
 
@@ -116,3 +117,42 @@ function get_user_list(role) {
         });
     });
 }
+
+function add_custom_button_for_create_cadastrals(listview){
+    listview.page.add_button('Create Cadastral from Municipality', () => {
+        const dialog = new frappe.ui.Dialog({
+            title: 'Create Cadastral from Municipality',
+            fields: [
+                {
+                    "fieldname": "municipality",
+                    "fieldtype": "Link",
+                    "in_list_view": 1,
+                    "label": "Municipality",
+                    "options": "Municipality"
+                }
+            ],
+            primary_action_label: 'Create',
+            primary_action: function (data) {
+
+                if (data.municipality) {
+                    frappe.call({
+                        method: "strategy_custom_app.strategy_custom_app.api.geoserver.create_cadastrals",
+                        args: {'municipality': data.municipality}
+                    })
+
+                    dialog.hide();
+                }
+            }
+        });
+        dialog.show();
+    });
+}
+
+frappe.realtime.on('cadastral_create_progress', function(data) {
+    const progressPercent = (data.count / data.total) * 100;
+    frappe.show_progress('Loading..', progressPercent, 100, `${data.count} of ${data.total}`);
+});
+
+frappe.realtime.on('cadastral_close_progress', function(data){
+    frappe.hide_progress()
+})
