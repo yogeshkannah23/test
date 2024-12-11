@@ -13,9 +13,6 @@ from strategy_custom_app.strategy_custom_app.api.url import get_geodata_formated
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
-GEO_SERVER_URL = 'https://geoserver.groupstrategy7.com'
-GEO_SERVER_USERNAME='admin'
-GEO_SERVER_PASSWORD='strategy@123'
 
 def get_geodata_cadastrals(municipality):
     layer_name = get_layer_name(municipality)
