@@ -7,12 +7,11 @@ import os
 from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
 import json
-
+from strategy_custom_app.strategy_custom_app.api.geoserver_layers import get_address
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
-
 
 def get_permission_query_conditions(user):
     if user == 'Administrator' or "Survey Admin" in frappe.get_roles(frappe.session.user):
@@ -23,8 +22,28 @@ def get_permission_query_conditions(user):
         WHERE parentfield in ('said_chiefs', 'plate_investigators', 'supervisors', 'investigators') AND ts.email = '{user}')
         )"""
 
+
 class CadastralParcel(Document):
-	pass
+	def after_insert(self):
+            frappe.enqueue('strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.short_set_details', 
+                           args={'self': self},
+                           queue='short',
+                           timeout=20
+                           )
+		
+
+def short_set_details(args):
+    self = args['self']
+    result = dict()
+    if self.longitude and self.latitude:
+        result['address'], result['region'], result['municipality'] = get_address(self.latitude,self.longitude)
+        doc = frappe.get_doc('Cadastral Parcel', self.name)
+        print(self.name)
+        doc.cadastral_parcel_address = result['address']
+        doc.region = result['region']
+        doc.municipality = result['municipality']
+        doc.save()
+        frappe.db.commit()
 
 @frappe.whitelist()
 def get_enterpresis(parent):
