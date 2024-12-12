@@ -7,8 +7,9 @@ import json
 
 from requests.auth import HTTPBasicAuth
 from io import StringIO
-
+from datetime import datetime
 from strategy_custom_app.strategy_custom_app.api.url import get_geodata_formated
+from strategy_custom_app.strategy_custom_app.api.geoserver_layers import get_address
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
@@ -63,6 +64,7 @@ def get_data_from_api(url):
 def get_request(data):
     coordinates = get_avreage_latitude(data)
     if coordinates:
+        longitude,latitude = coordinates[0],coordinates[1]
         return {
             "doctype": "Cadastral Parcel",
             "section": get_section(data),
@@ -70,12 +72,10 @@ def get_request(data):
             "lots": get_lots(data),
             "cadastral_parcel": get_cadastral_parcel(data),
             "survey": get_coordinate_json(coordinates),
-            "cadastral_parcel_address": "Centre de tests PCR COVID-19, Rue Abli Mathieu, Cité Hibiscus, Échangeur Félix Houphouët Boigny (FHB), Marcory, Abidjan, Côte d’Ivoire",
-            "user": "keerthana.murugesan@softsuave.com",
-            "longitude": -3.989341,
-            "latitude": 5.297222,
-            "created_datetime": "2024-10-29 11:31:36",
-            "status": "À faire"
+            "longitude": longitude,
+            "latitude": latitude,
+            "status": "À faire",
+            "created_datetime":datetime.now()
         }
     
 def get_section(data):

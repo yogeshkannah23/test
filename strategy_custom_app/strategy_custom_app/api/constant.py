@@ -1,8 +1,10 @@
 
 import frappe
 import base64
+from frappe import _
 from frappe.utils.file_manager import save_file
 from frappe.utils import get_files_path
+from frappe.exceptions import InvalidPhoneNumberError
 
 
 def upload_multiple_files(doc_type=None, doc_name=None, files=None):
@@ -48,17 +50,19 @@ def get_file(doc_name):
 
 
 def create_doc(doctype, detail):
+    try:
+        if not doctype and not detail:
+            frappe.throw("No doctype and details given")
 
-    if not doctype and not detail:
-        frappe.throw("No doctype and details given")
+        if isinstance(detail, str):
+            detail = frappe.parse_json(detail)
 
-    if isinstance(detail, str):
-        detail = frappe.parse_json(detail)
-
-    doc = frappe.get_doc({"doctype": doctype, **detail})
-    doc.insert()
-    frappe.db.commit()
-    return doc
+        doc = frappe.get_doc({"doctype": doctype, **detail})
+        doc.insert()
+        frappe.db.commit()
+        return doc
+    except InvalidPhoneNumberError as e:
+        raise Exception(_(str(e)))
 
 
 def update_doc(doctype, name, detail):
