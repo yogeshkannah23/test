@@ -127,7 +127,7 @@ function get_user_list(role) {
 function add_custom_button_for_create_cadastrals(listview){
     listview.page.add_button(__('Create Cadastral from Municipality'), () => {
         const dialog = new frappe.ui.Dialog({
-            title: 'Create Cadastral from Municipality',
+            title: __('Create Cadastral from Municipality'),
             fields: [
                 {
                     "fieldname": "municipality",
