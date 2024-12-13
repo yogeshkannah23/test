@@ -8,7 +8,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
             userLists[role] = await get_user_list(role);
         }
         if (frappe.user_roles && frappe.user_roles.includes('Survey Admin')){
-            listview.page.add_menu_item(__('Bulk Update Multi-Select'), function() {
+            listview.page.add_menu_item(__('Mass assignment of investigations to a team'), function() {
                 let selected_docs = listview.get_checked_items();
                 if (selected_docs.length > 0) {
                     frappe.prompt([{
@@ -55,7 +55,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
                             args: args,
                             callback: function(r) {
                                 if (r.message) {
-                                    frappe.msgprint(__('Bulk update successful!'));
+                                    frappe.msgprint(__('Mass update successful!'));
                                     listview.refresh();
                                 }
                             }
@@ -68,36 +68,42 @@ frappe.listview_settings['Cadastral Parcel'] = {
         }
 
         
-        cur_list.page.menu.find('[data-label="Bulk%20Update%20Multi-Select"]').on('click', function() {
-            setTimeout(function() {
-                let dialog = frappe.ui.open_dialogs[0];
-
-                const fieldUserListMap = {
-                    'said_chiefs': 'SAID Chief',
-                    'supervisors': 'Supervisor',
-                    'investigators': 'Investigator',
-                    'plate_investigators': 'Investigator Assessment Agent',
-                }
-
-                if (dialog && dialog.fields_dict) {
-                    Object.keys(fieldUserListMap).forEach(field => {
-                        if (dialog.fields_dict[field]) {
-                            dialog.fields_dict[field].get_query = function() {
-                                return {
-                                    filters: {
-                                        name: ["IN", userLists[fieldUserListMap[field]]],
-                                    }
-                                };
-                            }
-                        }
-                    })
-                };
-            }, 500);
+        cur_list.page.menu.find('[data-label="Mass%20assignment%20of%20investigations%20to%20a%20team"]').on('click', function() {
+            get_the_user_list_for_multiselect_field()
+        });
+        data_label = '[data-label="Affectation%20en%20masse%20d\'enqu%C3%AAtes%20%C3%A0%20une%20%C3%A9quipe"]'
+        cur_list.page.menu.find(data_label).on('click', function() {
+            get_the_user_list_for_multiselect_field()
         });
     }
 };
 
+function get_the_user_list_for_multiselect_field(){
+    setTimeout(function() {
+        let dialog = frappe.ui.open_dialogs[0];
 
+        const fieldUserListMap = {
+            'said_chiefs': 'SAID Chief',
+            'supervisors': 'Supervisor',
+            'investigators': 'Investigator',
+            'plate_investigators': 'Investigator Assessment Agent',
+        }
+
+        if (dialog && dialog.fields_dict) {
+            Object.keys(fieldUserListMap).forEach(field => {
+                if (dialog.fields_dict[field]) {
+                    dialog.fields_dict[field].get_query = function() {
+                        return {
+                            filters: {
+                                name: ["IN", userLists[fieldUserListMap[field]]],
+                            }
+                        };
+                    }
+                }
+            })
+        };
+    }, 500);
+}
 
 function get_user_list(role) {
     return new Promise((resolve, reject) => {
@@ -119,7 +125,7 @@ function get_user_list(role) {
 }
 
 function add_custom_button_for_create_cadastrals(listview){
-    listview.page.add_button('Create Cadastral from Municipality', () => {
+    listview.page.add_button(__('Create Cadastral from Municipality'), () => {
         const dialog = new frappe.ui.Dialog({
             title: 'Create Cadastral from Municipality',
             fields: [
