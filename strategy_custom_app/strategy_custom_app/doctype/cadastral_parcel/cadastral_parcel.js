@@ -100,20 +100,32 @@ frappe.ui.form.on("Cadastral Parcel", {
 });
     
 function map(){
-    const map = cur_frm.get_field('survey').map
-    const donness_app_recensement_tile_layer = tilelayer('donness_app_recensement_updates', 'donness_app_recensement_updates:lots', map);
-    const dabou_tile_layer = tilelayer('lots_dabou_update', 'lots_dabou_update:Ilot_Dabou', map);
-    const aboisso_tile_layer = tilelayer('lots_abiosso_update', 'lots_abiosso_update:Lot_Aboisso', map);
+    frappe.call({
+        method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_cadastral_parcel_layer_map_name_and_url",
+        callback: function(r){
+            
+            if (r.message){
+                let geoserver_url = r.message['url']
+                let layers = r.message['layers']
+                const map = cur_frm.get_field('survey').map
 
-    donness_app_recensement_tile_layer.addTo(map);
-    dabou_tile_layer.addTo(map);
-    aboisso_tile_layer.addTo(map);
+                layers.forEach((layer) => {
+                    const layerParts = layer.split(':');
+                    const namespace = layerParts[0];
+                    const layerName = layerParts[1];
+                    const tile_layer = tilelayer(geoserver_url, namespace, layer, map);
+                    tile_layer.addTo(map);
+                })
 
-    if (!cur_frm.doc.survey){
-        map.setView([5.306347667117511, -3.8026428222656254], 10);
-    }
+                if (!cur_frm.doc.survey){
+                    map.setView([5.306347667117511, -3.8026428222656254], 10);
+                }
+                
+                cur_frm.get_field('survey').map.invalidateSize();
+            }
+        }
+    })
     
-    cur_frm.get_field('survey').map.invalidateSize();
 }
 
 
@@ -148,8 +160,9 @@ function update_read_only(frm){
     
 }
 
-function tilelayer(workspace, layer_name, map) {
-    return L.tileLayer.wms(`https://geoserver.groupstrategy7.com/geoserver/${workspace}/wms`, {
+function tilelayer(geoserver_url, workspace, layer_name, map) {
+
+    return L.tileLayer.wms(`${geoserver_url}/geoserver/${workspace}/wms`, {
         maxZoom: 35,
         layers: layer_name,
         format: 'image/png',
