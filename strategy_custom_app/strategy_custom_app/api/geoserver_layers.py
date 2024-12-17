@@ -7,11 +7,21 @@ from requests.auth import HTTPBasicAuth
 from strategy_custom_app.strategy_custom_app.api import url as URL
 from pyproj import Proj, Transformer
 from geopy.geocoders import Nominatim
+from frappe import _
 
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
+
+
+@frappe.whitelist()
+def get_cadastral_parcel_layer_map_name_and_url():
+    geoserver_layer_name_dict = frappe.db.get_list('Municipality',
+        fields=['geoserver_layer_name']
+    )
+    return {"url": GEO_SERVER_URL, "layers": [g.geoserver_layer_name for g in geoserver_layer_name_dict]}
+
 
 @frappe.whitelist()
 def get_layers():
@@ -42,23 +52,21 @@ def geospatial_data(lat, long):
     bbox = f"{min_x},{min_y},{max_x},{max_y}"
     result = {}
     result['address'], result['region'], result['municipality'] = get_address(lat, long)
-    if result['municipality'] == 'Aboisso':
-        result.update(call_geoserver(bbox, 'lots_abiosso_update', 'lots_abiosso_update:Lot_Aboisso'))
-    if result['municipality'] == 'Marcory':
-        result.update(call_geoserver(bbox, 'donness_app_recensement_updates', 'donness_app_recensement_updates:lots'))
-    if result['municipality'] == 'Dabou':
-        result.update(call_geoserver(bbox, 'lots_dabou_update', 'lots_dabou_update:Ilot_Dabou'))
+    if result['municipality']:
+        layer = frappe.db.get_value('Municipality', result['municipality'], 'geoserver_layer_name')
+        layer_part1, layer_part2 = layer.split(":")
+        result.update(call_geoserver(bbox, layer_part1, layer))
     
     return result
 
 def get_address(lat, long):
-    geolocator = Nominatim(user_agent="strategy")
+    geolocator = Nominatim(user_agent="strategy", timeout=15)
     location = geolocator.reverse((lat, long), exactly_one=True)
     address_details = location.raw.get('address', {})
     return location.address, address_details.get('state'), address_details.get('city') or address_details.get('town') or address_details.get('village')
 
 def call_geoserver(bbox, workspace, layer_name):
-    url = f"https://geoserver.groupstrategy7.com/geoserver/{workspace}/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&FORMAT=image%2Fpng&TRANSPARENT=true&QUERY_LAYERS={layer_name}&STYLES&LAYERS={layer_name}&exceptions=application%2Fvnd.ogc.se_inimage&INFO_FORMAT=application/json&FEATURE_COUNT=50&X=50&Y=50&SRS=EPSG%3A32630&WIDTH=101&HEIGHT=101&BBOX={bbox}"
+    url = f"{GEO_SERVER_URL}/geoserver/{workspace}/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&FORMAT=image%2Fpng&TRANSPARENT=true&QUERY_LAYERS={layer_name}&STYLES&LAYERS={layer_name}&exceptions=application%2Fvnd.ogc.se_inimage&INFO_FORMAT=application/json&FEATURE_COUNT=50&X=50&Y=50&SRS=EPSG%3A32630&WIDTH=101&HEIGHT=101&BBOX={bbox}"
 
     payload = {}
     headers = {
@@ -66,7 +74,7 @@ def call_geoserver(bbox, workspace, layer_name):
     'Accept-Language': 'en-GB,en-US;q=0.9,en;q=0.8,fr;q=0.7',
     'Connection': 'keep-alive',
     'Cookie': 'GS_FLOW_CONTROL=GS_CFLOW_6a9434e0:19271e07ab2:-55c3; remember-me=YWRtaW4lNDBkZWZhdWx0OjE3Mjk3NTA2NzE1MTQ6OWU5NDM2ZTkzOWYzNjZkOTQ4YjJmZmI3YjQyYjkyMzU; JSESSIONID=3AE9E14688758C687876E19F6D256D61; GS_FLOW_CONTROL=GS_CFLOW_6a9434e0:19271e07ab2:-55c3',
-    'Referer': f'https://geoserver.groupstrategy7.com/geoserver/{workspace}/wms?service=WMS&version=1.1.0&request=GetMap&layers={layer_name}&bbox=389318.1550159744%2C582574.051204608%2C394296.992421971%2C588053.7373378754&width=697&height=768&srs=EPSG%3A32630&styles=&format=application/openlayers', 
+    'Referer': f'{GEO_SERVER_URL}/geoserver/{workspace}/wms?service=WMS&version=1.1.0&request=GetMap&layers={layer_name}&bbox=389318.1550159744%2C582574.051204608%2C394296.992421971%2C588053.7373378754&width=697&height=768&srs=EPSG%3A32630&styles=&format=application/openlayers', 
     }
 
     response = requests.request("GET", url, auth=HTTPBasicAuth(GEO_SERVER_USERNAME, GEO_SERVER_PASSWORD), headers=headers, data=payload)
@@ -76,31 +84,27 @@ def call_geoserver(bbox, workspace, layer_name):
         if not prop:
             return {}
         prop = prop[0].get('properties')
-        result = get_data_base_on_workspace(prop, workspace)
+        result = get_data_base_on_workspace(prop)
 
     else:
         result = {}
     return result
 
-def get_data_base_on_workspace(prop, workspace):
-    if workspace == 'donness_app_recensement_updates':
-        return {
-            'cadastral_parcel': prop.get('NUM_PARCEL') + " " + prop.get('CODE'),
-            'lots': prop.get('NUM_LOTS'),
-            'ilots': prop.get('NUM_ILOTS'),
-            'section': prop.get('NUMERO_SEC')
-        }
-    elif workspace == 'lots_dabou_update':
-        return {
-                'cadastral_parcel': prop.get('NUM_PARCEL') + " " + prop.get('CENTROIDE'),
-                'lots': prop.get('NUM_LOTS'),
-                'ilots': prop.get('NUM_ILOTS'),
-                'section': prop.get('NOM_SECTIO')
-            }
-    else:
-        return {
-                'cadastral_parcel': prop.get('NUM_PARC') + " " + prop.get('CENTROIDE'),
-                'lots': prop.get('NUM_LOTS'),
-                'ilots': prop.get('NUM_ILOTS'),
-                'section': prop.get('SECTIONS')
-            }
+def get_data_base_on_workspace(prop):
+    return {
+        'cadastral_parcel': get_cadastral(prop),
+        'lots': prop.get('NUM_LOTS'),
+        'ilots': prop.get('NUM_ILOTS'),
+        'section': get_section(prop)
+    }
+
+def get_section(prop):
+    return prop.get('NUMERO_SEC') or prop.get('NOM_SECTIO') or prop.get('SECTIONS')
+
+def get_cadastral(prop):
+    if prop.get('CODE') and  prop.get('NUM_PARCEL'):
+        return prop.get('NUM_PARCEL') + " " + prop.get('CODE')
+    elif prop.get('NUM_PARCEL') and  prop.get('CENTROIDE'):
+        return prop.get('NUM_PARCEL') + " " + prop.get('CENTROIDE')
+    elif  prop.get('NUM_PARC') and prop.get('CENTROIDE'):
+        return prop.get('NUM_PARC') + " " + prop.get('CENTROIDE')
