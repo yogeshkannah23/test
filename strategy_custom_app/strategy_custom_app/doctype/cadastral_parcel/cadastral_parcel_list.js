@@ -1,6 +1,7 @@
 frappe.listview_settings['Cadastral Parcel'] = {
     async onload(listview) {
         add_custom_button_for_create_cadastrals(listview)
+        hide_menu()
         const roles = ["SAID Chief", "Supervisor", "Investigator Assessment Agent", "Investigator"];
         const userLists = {};
 
@@ -125,33 +126,36 @@ function get_user_list(role) {
 }
 
 function add_custom_button_for_create_cadastrals(listview){
-    listview.page.add_button(__('Create Cadastral from Municipality'), () => {
-        const dialog = new frappe.ui.Dialog({
-            title: __('Create Cadastral from Municipality'),
-            fields: [
-                {
-                    "fieldname": "municipality",
-                    "fieldtype": "Link",
-                    "in_list_view": 1,
-                    "label": "Municipality",
-                    "options": "Municipality"
+    if (frappe.user_roles.includes('Survey Admin') || frappe.session.user == 'Administrator'){
+        listview.page.add_button(__('Create Cadastral from Municipality'), () => {
+        
+            const dialog = new frappe.ui.Dialog({
+                title: __('Create Cadastral from Municipality'),
+                fields: [
+                    {
+                        "fieldname": "municipality",
+                        "fieldtype": "Link",
+                        "in_list_view": 1,
+                        "label": "Municipality",
+                        "options": "Municipality"
+                    }
+                ],
+                primary_action_label: 'Create',
+                primary_action: function (data) {
+    
+                    if (data.municipality) {
+                        frappe.call({
+                            method: "strategy_custom_app.strategy_custom_app.api.geoserver.create_cadastrals",
+                            args: {'municipality': data.municipality}
+                        })
+    
+                        dialog.hide();
+                    }
                 }
-            ],
-            primary_action_label: 'Create',
-            primary_action: function (data) {
-
-                if (data.municipality) {
-                    frappe.call({
-                        method: "strategy_custom_app.strategy_custom_app.api.geoserver.create_cadastrals",
-                        args: {'municipality': data.municipality}
-                    })
-
-                    dialog.hide();
-                }
-            }
+            });
+            dialog.show();
         });
-        dialog.show();
-    });
+    }
 }
 
 frappe.realtime.on('cadastral_create_progress', function(data) {
@@ -162,3 +166,15 @@ frappe.realtime.on('cadastral_create_progress', function(data) {
 frappe.realtime.on('cadastral_close_progress', function(data){
     frappe.hide_progress()
 })
+
+hide_menu = () =>{
+    if (!check_admin_user()){
+        $('.menu-btn-group').css({
+            'display': 'none'
+        })
+    }
+}
+
+check_admin_user = () => {
+    return frappe.user_roles.includes('Survey Admin') || frappe.session.user == 'Administrator'
+}
