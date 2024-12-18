@@ -7,7 +7,8 @@
  "engine": "InnoDB",
  "field_order": [
   "municipality",
-  "geoserver_layer_name"
+  "geoserver_layer_name",
+  "initial_geoserver_layer_name"
  ],
  "fields": [
   {
@@ -20,11 +21,16 @@
    "fieldname": "geoserver_layer_name",
    "fieldtype": "Data",
    "label": "Geoserver Layer Name"
+  },
+  {
+   "fieldname": "initial_geoserver_layer_name",
+   "fieldtype": "Data",
+   "label": "Initial Geoserver Layer Name"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-10 14:50:55.386567",
+ "modified": "2024-12-18 07:35:18.944111",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Municipality",
