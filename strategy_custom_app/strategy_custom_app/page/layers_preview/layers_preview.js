@@ -27,7 +27,7 @@ frappe.pages['layers-preview'].on_page_load = function(wrapper) {
                                     </tr>`;
                 });
             
-                layers_html += '</tbody></table>'; // Close the table
+                layers_html += '</tbody></table>';
             
                 $('#layers').html(layers_html);
             } else {

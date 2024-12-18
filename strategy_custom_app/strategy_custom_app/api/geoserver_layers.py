@@ -16,6 +16,10 @@ GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
 
 @frappe.whitelist()
+def get_env():
+    return {"url": GEO_SERVER_URL}
+
+@frappe.whitelist()
 def get_cadastral_parcel_layer_map_name_and_url():
     geoserver_layer_name_dict = frappe.db.get_list('Municipality',
         fields=['geoserver_layer_name']
