@@ -56,7 +56,7 @@
  {
     background-color: #FFFFFF !important;
     outline: 1px !important;
-    /* height: 45px; */
+    height: 45px;
     border-radius: 6px;
     align-items: center;
     display: flex;
@@ -64,7 +64,7 @@
 }
 
 .control-value.like-disabled-input{
-    height: none;
+    height: unset !important;
     padding: 10px;
 }
 /* Input fields */
