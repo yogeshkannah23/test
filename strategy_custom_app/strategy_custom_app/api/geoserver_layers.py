@@ -5,7 +5,7 @@ import urllib.parse
 
 from requests.auth import HTTPBasicAuth
 from strategy_custom_app.strategy_custom_app.api import url as URL
-from pyproj import Proj, Transformer
+from pyproj import Transformer
 from geopy.geocoders import Nominatim
 from frappe import _
 
@@ -65,7 +65,7 @@ def geospatial_data(lat, long):
     return result
 
 def get_address(lat, long):
-    geolocator = Nominatim(user_agent="strategy", timeout=15)
+    geolocator = Nominatim(user_agent="strategy", timeout=60)
     location = geolocator.reverse((lat, long), exactly_one=True)
     address_details = location.raw.get('address', {})
     return location.address, address_details.get('state'), address_details.get('city') or address_details.get('town') or address_details.get('village')
