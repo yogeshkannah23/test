@@ -189,9 +189,10 @@
   },
   {
    "fieldname": "region",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Region"
+   "label": "Region",
+   "options": "Region"
   },
   {
    "fieldname": "column_break_edww",
@@ -207,7 +208,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-18 10:40:13.861574",
+ "modified": "2024-12-18 13:10:30.656238",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",

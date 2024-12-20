@@ -8,7 +8,17 @@
  "field_order": [
   "municipality",
   "geoserver_layer_name",
-  "initial_geoserver_layer_name"
+  "column_break_vtuq",
+  "initial_geoserver_layer_name",
+  "region",
+  "section_break_aiqn",
+  "section",
+  "lots",
+  "geom",
+  "column_break_jpye",
+  "ilots",
+  "num_parcel",
+  "code"
  ],
  "fields": [
   {
@@ -26,11 +36,59 @@
    "fieldname": "initial_geoserver_layer_name",
    "fieldtype": "Data",
    "label": "Initial Geoserver Layer Name"
+  },
+  {
+   "fieldname": "column_break_vtuq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "region",
+   "fieldtype": "Link",
+   "label": "Region",
+   "options": "Region"
+  },
+  {
+   "fieldname": "section_break_aiqn",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section",
+   "fieldtype": "Data",
+   "label": "Section"
+  },
+  {
+   "fieldname": "lots",
+   "fieldtype": "Data",
+   "label": "Lots"
+  },
+  {
+   "fieldname": "column_break_jpye",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ilots",
+   "fieldtype": "Data",
+   "label": "Ilots"
+  },
+  {
+   "fieldname": "num_parcel",
+   "fieldtype": "Data",
+   "label": "NUM PARCEL"
+  },
+  {
+   "fieldname": "geom",
+   "fieldtype": "Data",
+   "label": "GEOM"
+  },
+  {
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "label": "CODE"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-18 07:35:18.944111",
+ "modified": "2024-12-20 06:52:49.513786",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Municipality",

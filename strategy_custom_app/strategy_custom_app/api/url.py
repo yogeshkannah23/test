@@ -1,4 +1,7 @@
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 

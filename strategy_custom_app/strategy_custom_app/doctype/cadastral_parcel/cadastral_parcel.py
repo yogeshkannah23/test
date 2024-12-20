@@ -7,7 +7,14 @@ import os
 from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
 import json
+
+
 from strategy_custom_app.strategy_custom_app.api.geoserver_layers import get_address
+from strategy_custom_app.strategy_custom_app.api.geoserver import (
+    get_the_geospatial_data_section_wise, 
+    get_the_geospatial_data_lots_wise,
+    get_the_geospatial_data_ilots_wise
+    )
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
@@ -219,3 +226,21 @@ def get_user_list_based_on_role(role_name):
     user_list = [user['parent'] for user in user_data]
 
     return user_list
+
+
+@frappe.whitelist()
+def get_municipality_based_on_region(region):
+    municipality = frappe.db.get_list("Municipality", filters=[["region", "=", region]])
+    return [m.name for m in municipality]
+
+@frappe.whitelist()
+def get_section_based_on_municipality(municipality):
+    return get_the_geospatial_data_section_wise(municipality)
+
+@frappe.whitelist()
+def get_lots_based_on_section(municipality, section):
+    return get_the_geospatial_data_lots_wise(municipality, section)
+
+@frappe.whitelist()
+def get_ilots_based_on_section(municipality, section):
+    return get_the_geospatial_data_ilots_wise(municipality, section)
