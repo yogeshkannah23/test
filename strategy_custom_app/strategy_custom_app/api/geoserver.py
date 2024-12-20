@@ -54,6 +54,7 @@ def create_cadastral_docs(municipality, geo_data, section, lots=None, ilots=None
                     event='cadastral_create_progress',
                     message={'count': 0, 'total': total}
                 )
+        i = 0
         for index, data in geo_data.iterrows():
             req = get_request(data, municipality)
             if req:
@@ -61,9 +62,10 @@ def create_cadastral_docs(municipality, geo_data, section, lots=None, ilots=None
                 doc.insert()
                 is_created = True
                 print("Inserted", index, total)
+            i = i+1    
             frappe.publish_realtime(
                 event='cadastral_create_progress',
-                message={'count': index, 'total': total}
+                message={'count': i, 'total': total}
             )
         frappe.publish_realtime(
                     event='cadastral_close_progress',
@@ -200,13 +202,22 @@ def process_and_get_specific_geo_data(geo_data, muncipality, attr, section_value
     elif attr == 'lots':
         section_name, lots_name = frappe.db.get_value('Municipality', muncipality, ['section', 'lots'])
         if section_name and lots_name:
-            return geo_data[geo_data[section_name] == section_value][[lots_name]].dropna().squeeze().unique()
+            try:
+                return geo_data[geo_data[section_name] == section_value][[lots_name]].dropna().squeeze().unique()
+            except AttributeError as e:
+                geodata = geo_data[geo_data[section_name] == section_value][[lots_name]].dropna().squeeze()
+                if type(geodata) == str:
+                    return [geodata]
 
     elif attr == 'ilots':
         section_name, lots_name, ilots_name = frappe.db.get_value('Municipality', muncipality, ['section', 'lots', 'ilots'])
         if section_name and lots_name and ilots_name:
-            return geo_data[(geo_data[section_name] == section_value)][[ilots_name]].dropna().squeeze().unique()
-
+            try:
+                return geo_data[(geo_data[section_name] == section_value)][[ilots_name]].dropna().squeeze().unique()
+            except AttributeError as e:
+                geodata =  geo_data[(geo_data[section_name] == section_value)][[ilots_name]].dropna().squeeze()
+                if type(geodata) == str:
+                    return [geodata]
 
 
 
