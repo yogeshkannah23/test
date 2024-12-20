@@ -1,6 +1,10 @@
+import os
+
+GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
+
 GET_WORKSPACES = '/geoserver/rest/workspaces'
 GET_THE_LAYERS_LIST = '/geoserver/rest/layers'
-GET_WFS_LAYERS = f'https://geoserver.groupstrategy7.com/geoserver/'
+GET_WFS_LAYERS = f'{GEO_SERVER_URL}/geoserver/'
 
 def get_geodata_formated(typeName, outputFormat, workspace):
     url = GET_WFS_LAYERS
