@@ -2,3 +2,4 @@ pyproj>=3.7.0
 geopy>=2.4.1
 pandas>=2.2.3
 sqlalchemy>=2.0.36
+shapely>=2.0.6

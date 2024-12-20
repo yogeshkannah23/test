@@ -58,8 +58,9 @@ def geospatial_data(lat, long):
     result['address'], result['region'], result['municipality'] = get_address(lat, long)
     if result['municipality']:
         layer = frappe.db.get_value('Municipality', result['municipality'], 'geoserver_layer_name')
-        layer_part1, layer_part2 = layer.split(":")
-        result.update(call_geoserver(bbox, layer_part1, layer))
+        if layer:
+            layer_part1, layer_part2 = layer.split(":")
+            result.update(call_geoserver(bbox, layer_part1, layer, result['municipality']))
     
     return result
 
@@ -69,7 +70,7 @@ def get_address(lat, long):
     address_details = location.raw.get('address', {})
     return location.address, address_details.get('state'), address_details.get('city') or address_details.get('town') or address_details.get('village')
 
-def call_geoserver(bbox, workspace, layer_name):
+def call_geoserver(bbox, workspace, layer_name, municipality):
     url = f"{GEO_SERVER_URL}/geoserver/{workspace}/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&FORMAT=image%2Fpng&TRANSPARENT=true&QUERY_LAYERS={layer_name}&STYLES&LAYERS={layer_name}&exceptions=application%2Fvnd.ogc.se_inimage&INFO_FORMAT=application/json&FEATURE_COUNT=50&X=50&Y=50&SRS=EPSG%3A32630&WIDTH=101&HEIGHT=101&BBOX={bbox}"
 
     payload = {}
@@ -88,27 +89,26 @@ def call_geoserver(bbox, workspace, layer_name):
         if not prop:
             return {}
         prop = prop[0].get('properties')
-        result = get_data_base_on_workspace(prop)
+        result = get_data_base_on_workspace(prop, municipality)
 
     else:
         result = {}
     return result
 
-def get_data_base_on_workspace(prop):
+def get_data_base_on_workspace(prop, municipality):
+    geom_name, section_name, lots_name, ilots_name, num_parcel, code = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code'])
+
     return {
-        'cadastral_parcel': get_cadastral(prop),
-        'lots': prop.get('NUM_LOTS'),
-        'ilots': prop.get('NUM_ILOTS'),
-        'section': get_section(prop)
+        'cadastral_parcel': get_cadastral(prop, code, num_parcel),
+        'lots': prop.get(lots_name) or '',
+        'ilots': prop.get(ilots_name) or '',
+        'section': prop.get(section_name) or ''
     }
 
 def get_section(prop):
     return prop.get('NUMERO_SEC') or prop.get('NOM_SECTIO') or prop.get('SECTIONS')
 
-def get_cadastral(prop):
-    if prop.get('CODE') and  prop.get('NUM_PARCEL'):
-        return prop.get('NUM_PARCEL') + " " + prop.get('CODE')
-    elif prop.get('NUM_PARCEL') and  prop.get('CENTROIDE'):
-        return prop.get('NUM_PARCEL') + " " + prop.get('CENTROIDE')
-    elif  prop.get('NUM_PARC') and prop.get('CENTROIDE'):
-        return prop.get('NUM_PARC') + " " + prop.get('CENTROIDE')
+def get_cadastral(prop, code, num_parcel):
+
+    if prop.get(code) and  prop.get(num_parcel):
+        return prop.get(num_parcel) + " " + prop.get(code)
