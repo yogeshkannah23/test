@@ -61,11 +61,10 @@ def create_cadastral_docs(municipality, geo_data, section, lots=None, ilots=None
                 doc.insert()
                 is_created = True
                 print("Inserted", index, total)
-            if index%50 == 0:
-                frappe.publish_realtime(
-                    event='cadastral_create_progress',
-                    message={'count': index, 'total': total}
-                )
+            frappe.publish_realtime(
+                event='cadastral_create_progress',
+                message={'count': index, 'total': total}
+            )
         frappe.publish_realtime(
                     event='cadastral_close_progress',
                     message={'count': 0, 'total': total}
