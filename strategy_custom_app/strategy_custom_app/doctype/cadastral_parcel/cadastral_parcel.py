@@ -34,7 +34,7 @@ class CadastralParcel(Document):
 	def after_insert(self):
             frappe.enqueue('strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.short_set_details', 
                            args={'self': self},
-                           queue='short',
+                           queue='default',
                            timeout=20
                            )
 		
