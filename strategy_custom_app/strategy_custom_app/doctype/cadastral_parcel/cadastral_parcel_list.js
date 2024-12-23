@@ -70,16 +70,16 @@ frappe.listview_settings['Cadastral Parcel'] = {
 
         
         cur_list.page.menu.find('[data-label="Mass%20assignment%20of%20investigations%20to%20a%20team"]').on('click', function() {
-            get_the_user_list_for_multiselect_field()
+            get_the_user_list_for_multiselect_field(userLists)
         });
         data_label = '[data-label="Affectation%20en%20masse%20d\'enqu%C3%AAtes%20%C3%A0%20une%20%C3%A9quipe"]'
         cur_list.page.menu.find(data_label).on('click', function() {
-            get_the_user_list_for_multiselect_field()
+            get_the_user_list_for_multiselect_field(userLists)
         });
     }
 };
 
-function get_the_user_list_for_multiselect_field(){
+function get_the_user_list_for_multiselect_field(userLists){
     setTimeout(function() {
         let dialog = frappe.ui.open_dialogs[0];
 
