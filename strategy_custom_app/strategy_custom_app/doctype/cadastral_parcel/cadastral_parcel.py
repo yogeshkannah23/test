@@ -9,7 +9,7 @@ from requests.auth import HTTPBasicAuth
 import json
 
 
-from strategy_custom_app.strategy_custom_app.api.geoserver_layers import get_address
+from strategy_custom_app.strategy_custom_app.api.constant import get_address
 from strategy_custom_app.strategy_custom_app.api.geoserver import (
     get_the_geospatial_data_section_wise, 
     get_the_geospatial_data_lots_wise,

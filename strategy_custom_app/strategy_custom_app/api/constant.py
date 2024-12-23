@@ -5,7 +5,7 @@ from frappe import _
 from frappe.utils.file_manager import save_file
 from frappe.utils import get_files_path
 from frappe.exceptions import InvalidPhoneNumberError
-
+from geopy.geocoders import Nominatim
 
 def upload_multiple_files(doc_type=None, doc_name=None, files=None):
 
@@ -73,3 +73,10 @@ def update_doc(doctype, name, detail):
     doc.save()
     frappe.db.commit()
     return doc
+
+
+def get_address(lat, long):
+    geolocator = Nominatim(user_agent="strategy", timeout=60)
+    location = geolocator.reverse((lat, long), exactly_one=True)
+    address_details = location.raw.get('address', {})
+    return location.address, address_details.get('state'), address_details.get('city') or address_details.get('town') or address_details.get('village')
