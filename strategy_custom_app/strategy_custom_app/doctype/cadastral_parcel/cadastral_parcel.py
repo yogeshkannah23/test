@@ -13,7 +13,8 @@ from strategy_custom_app.strategy_custom_app.api.constant import get_address
 from strategy_custom_app.strategy_custom_app.api.geoserver import (
     get_the_geospatial_data_section_wise, 
     get_the_geospatial_data_lots_wise,
-    get_the_geospatial_data_ilots_wise
+    get_the_geospatial_data_ilots_wise,
+    get_count_cads
     )
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
@@ -244,3 +245,7 @@ def get_lots_based_on_section(municipality, section):
 @frappe.whitelist()
 def get_ilots_based_on_section(municipality, section):
     return get_the_geospatial_data_ilots_wise(municipality, section)
+
+@frappe.whitelist()
+def get_count(municipality, section=None, lots=None, ilots=None):
+    return get_count_cads(municipality, section, lots, ilots)
