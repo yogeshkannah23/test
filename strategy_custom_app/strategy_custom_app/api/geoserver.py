@@ -51,12 +51,13 @@ def create_cadastral_docs(municipality, geo_data, section, lots=None, ilots=None
         else:
             geo_data = geo_data[(geo_data[section_name] == section) & (geo_data[lots_name].isin(get_lots_from_dict(lots))) | (geo_data[ilots_name].isin(get_ilots_from_dict(ilots)))]
         
-        frappe.publish_realtime(
-                    event='cadastral_create_progress',
-                    message={'count': 0, 'total': count},
-                    user=frappe.session.user
-                )
-        i = 0
+        if count:
+            frappe.publish_realtime(
+                        event='cadastral_create_progress',
+                        message={'count': 0, 'total': count},
+                        user=frappe.session.user
+                    )
+            i = 0
         for index, data in geo_data.iterrows():
             req = get_request(data, municipality)
             if req:
