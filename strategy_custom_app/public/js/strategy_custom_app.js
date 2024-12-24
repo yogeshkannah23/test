@@ -2,6 +2,7 @@ $(document).ready(function (){
     hide_action_button_help_me()
     hide_create_workspace_and_edit()
     hide_dashboard_menu()
+    hide_dashboard_chart_menu_dropdown()
 });
 
 
@@ -10,6 +11,7 @@ frappe.router.on('change', function () {
     hide_action_button_help_me()
     hide_create_workspace_and_edit()
     hide_dashboard_menu()
+    hide_dashboard_chart_menu_dropdown()
 });
 
 function hide_action_button_help_me(){
@@ -36,8 +38,7 @@ function hide_create_workspace_and_edit(){
     if (frappe.get_route()){
         if (home_page_url.includes(frappe.get_route().join('/'))) {
             setTimeout(() => {
-                var currentUser = frappe.boot.user.name;
-                if (currentUser !== 'Administrator') {
+                if (check_user_is_not_admin()) {
                     document.querySelector('.custom-actions').classList.add('hide');
                     const element = document.querySelector('[data-label="modifier"]');
                     if (element) {
@@ -52,8 +53,7 @@ function hide_create_workspace_and_edit(){
                         const element = document.querySelector('[data-label="modifier"]');
     
                         if (button || element) {
-                            var currentUser = frappe.boot.user.name;
-                            if (currentUser !== 'Administrator') {
+                            if (check_user_is_not_admin()) {
                                 document.querySelector('.custom-actions').classList.add('hide');
                                 const element = document.querySelector('[data-label="modifier"]');
                                 if (element) {
@@ -78,19 +78,45 @@ function hide_dashboard_menu(){
             const observer = new MutationObserver((mutationsList, observer) => {
                 const menuBtnGroup = document.querySelector('.menu-btn-group');
                 if (menuBtnGroup) {
-                    var currentUser = frappe.boot.user.name;
-                if (currentUser !== 'Administrator') {
-                    $('.menu-btn-group').css({
-                        display: 'none'
-                    })
-                    observer.disconnect();
-                }
-                    
-                }
+                    if (check_user_is_not_admin()) {
+                        $('.menu-btn-group').css({
+                            display: 'none'
+                        })  
+                        observer.disconnect();
+                    }
+                   
+                }                
             });
             
             observer.observe(document.body, { childList: true, subtree: true });
         }
     }
-    
+}
+
+function hide_dashboard_chart_menu_dropdown(){
+    if (frappe.get_route()){
+        if (frappe.get_route().join('/') === 'dashboard-view/Survey'){
+            const observer = new MutationObserver((mutationList, observer) => {
+                const menu_dashboard_chart = document.querySelector('.chart-actions.dropdown.pull-right');
+                if (menu_dashboard_chart){
+                    if (check_user_is_not_admin()) {
+                        $('[data-action="action-edit"]').css({
+                            display: 'none'
+                        })
+                        $('[data-action="action-list"]').css({
+                            display: 'none'
+                        })
+                        observer.disconnect();
+                    }
+                }
+            });
+            observer.observe(document.body, {childList: true, subtree: true});
+        }
+    }
+}
+
+function check_user_is_not_admin(){
+    var currentUser = frappe.boot.user.name;
+    var is_survey_admin_user = frappe.user_roles.includes('Survey Admin')
+    return !(currentUser == 'Administrator') | !is_survey_admin_user
 }

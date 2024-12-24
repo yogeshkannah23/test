@@ -41,14 +41,18 @@
  ],
  "fields": [
   {
+   "columns": 1,
    "fieldname": "section",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Section",
    "translatable": 1
   },
   {
+   "columns": 1,
    "fieldname": "ilots",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "ILOTS",
    "translatable": 1
   },
@@ -57,12 +61,15 @@
    "fieldtype": "Column Break"
   },
   {
+   "columns": 1,
    "fieldname": "lots",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "LOTS",
    "translatable": 1
   },
   {
+   "columns": 1,
    "fieldname": "cadastral_parcel",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -188,6 +195,7 @@
    "fieldtype": "Section Break"
   },
   {
+   "columns": 1,
    "fieldname": "region",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -199,6 +207,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "columns": 1,
    "fieldname": "municipality",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -208,7 +217,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-18 13:10:30.656238",
+ "modified": "2024-12-24 11:18:14.623774",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",

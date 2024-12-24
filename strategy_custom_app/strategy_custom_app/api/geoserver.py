@@ -12,20 +12,21 @@ from datetime import datetime
 from strategy_custom_app.strategy_custom_app.api.url import get_geodata_formated
 from strategy_custom_app.strategy_custom_app.api.geoserver_layers import get_address
 from pyproj import Transformer
+from frappe import _
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
-def get_geodata_cadastrals(municipality, section, lots=None, ilots=None):
+def get_geodata_cadastrals(municipality, section, lots=None, ilots=None, count=None):
     url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        is_created = create_cadastral_docs(municipality, response, section, lots, ilots)
-        if is_created:
-            frappe.msgprint("Successfully created the cadastrals")
+        create_cadastral_docs(municipality, response, section, lots, ilots, count)
+        if count:
+            frappe.msgprint(_("Successfully created the cadastrals"))
         else:
-            frappe.msgprint("Nothing to create")
+            frappe.msgprint(_("No matching cadastral records to create as they already exist."))
 
 def get_layer_name(municipality):
     return frappe.get_value('Municipality', municipality, 'geoserver_layer_name')
@@ -42,17 +43,18 @@ def get_ilots_from_dict(ilots):
         return [l.get('option') for l in ilots_dict]
     return []
 
-def create_cadastral_docs(municipality, geo_data, section, lots=None, ilots=None):
-    is_created = False
-   
+def create_cadastral_docs(municipality, geo_data, section, lots=None, ilots=None, count=None):
     section_name, lots_name, ilots_name = frappe.db.get_value('Municipality', municipality, ['section', 'lots', 'ilots'])
     if section_name:
-
-        geo_data = geo_data[(geo_data[section_name] == section) & (geo_data[lots_name].isin(get_lots_from_dict(lots))) | (geo_data[ilots_name].isin(get_ilots_from_dict(ilots)))]
-        total = len(geo_data)
+        if not (lots or ilots):
+            geo_data = geo_data[(geo_data[section_name] == section)]
+        else:
+            geo_data = geo_data[(geo_data[section_name] == section) & (geo_data[lots_name].isin(get_lots_from_dict(lots))) | (geo_data[ilots_name].isin(get_ilots_from_dict(ilots)))]
+        
         frappe.publish_realtime(
                     event='cadastral_create_progress',
-                    message={'count': 0, 'total': total}
+                    message={'count': 0, 'total': count},
+                    user=frappe.session.user
                 )
         i = 0
         for index, data in geo_data.iterrows():
@@ -60,18 +62,12 @@ def create_cadastral_docs(municipality, geo_data, section, lots=None, ilots=None
             if req:
                 doc = frappe.get_doc(req)
                 doc.insert()
-                is_created = True
-                print("Inserted", index, total)
-            i = i+1    
-            frappe.publish_realtime(
-                event='cadastral_create_progress',
-                message={'count': i, 'total': total}
-            )
-        frappe.publish_realtime(
-                    event='cadastral_close_progress',
-                    message={'count': 0, 'total': total}
-                )    
-    return is_created
+                i = i+1    
+                frappe.publish_realtime(
+                    event='cadastral_create_progress',
+                    message={'count': i, 'total': count},
+                    user=frappe.session.user
+                )  
 
         
 def get_data_from_api(url):
@@ -173,26 +169,41 @@ def get_api_data_from_municipality(muncipality):
         return url
 
 
-def get_the_geospatial_data_section_wise(muncipality):
-    url = get_api_data_from_municipality(muncipality)
+def get_the_geospatial_data_section_wise(municipality):
+    url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        return process_and_get_specific_geo_data(response, muncipality, 'section')
+        return process_and_get_specific_geo_data(response, municipality, 'section')
 
 
-def get_the_geospatial_data_lots_wise(muncipality, section_value):
-    url = get_api_data_from_municipality(muncipality)
+def get_the_geospatial_data_lots_wise(municipality, section_value):
+    url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        return process_and_get_specific_geo_data(response, muncipality, 'lots', section_value)
+        return process_and_get_specific_geo_data(response, municipality, 'lots', section_value)
 
 
-def get_the_geospatial_data_ilots_wise(muncipality, section_value):
-    url = get_api_data_from_municipality(muncipality)
+def get_the_geospatial_data_ilots_wise(municipality, section_value):
+    url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        return process_and_get_specific_geo_data(response, muncipality, 'ilots', section_value)
+        return process_and_get_specific_geo_data(response, municipality, 'ilots', section_value)
 
+
+def get_count_cads(municipality, section=None, lots=None, ilots=None):
+    url = get_api_data_from_municipality(municipality)
+    if url:
+        geo_data = get_data_from_api(url)
+        section_name, lots_name, ilots_name, geom_name, num_parcel, code = frappe.db.get_value('Municipality', municipality, ['section', 'lots', 'ilots', 'geom', 'num_parcel', 'code'])
+        if section_name:
+            if not (json.loads(lots) or json.loads(ilots)):
+                geo_data = geo_data[(geo_data[section_name] == section)]
+            else:
+                geo_data = geo_data[(geo_data[section_name] == section) & (geo_data[lots_name].isin(get_lots_from_dict(lots))) | (geo_data[ilots_name].isin(get_ilots_from_dict(ilots)))]
+            total_valid_cads_count = sum(
+                    1 for _, data in geo_data.iterrows() if get_avreage_latitude(data, geom_name, num_parcel, code)
+                )
+            return total_valid_cads_count
 
 def process_and_get_specific_geo_data(geo_data, muncipality, attr, section_value = None):
     if attr == 'section':
@@ -223,5 +234,5 @@ def process_and_get_specific_geo_data(geo_data, muncipality, attr, section_value
 
 
 @frappe.whitelist()
-def create_cadastrals(municipality, section, lots=None, ilots=None):
-    get_geodata_cadastrals(municipality, section, lots, ilots)
+def create_cadastrals(municipality, section, lots=None, ilots=None, count=None):
+    get_geodata_cadastrals(municipality, section, lots, ilots, count)
