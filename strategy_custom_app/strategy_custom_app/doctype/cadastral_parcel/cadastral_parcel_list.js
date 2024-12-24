@@ -301,7 +301,7 @@ function add_custom_button_for_create_cadastrals(listview){
                         label: __("Count")
                     }
                 ],
-                primary_action_label: 'Create',
+                primary_action_label: __('Create'),
                 primary_action: function (data) {
     
                     if (data.municipality) {
@@ -327,7 +327,7 @@ function add_custom_button_for_create_cadastrals(listview){
 frappe.realtime.on('cadastral_create_progress', function(data) {
     if (check_admin_user){
         const progressPercent = (data.count / data.total) * 100;
-        frappe.show_progress('Creating Cadastral Records..', progressPercent, 100, `${data.count} of ${data.total}`);
+        frappe.show_progress(__('Creating Cadastral Records..'), progressPercent, 100, `${data.count} of ${data.total}`);
 
         if (progressPercent === 100) {
             frappe.hide_progress();
