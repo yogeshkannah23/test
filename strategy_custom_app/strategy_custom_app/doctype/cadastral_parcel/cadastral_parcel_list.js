@@ -136,7 +136,7 @@ function add_custom_button_for_create_cadastrals(listview){
                         fieldname: "region",
                         fieldtype: "Link",
                         in_list_view: 1,
-                        label: "Region",
+                        label: __("Region"),
                         options: "Region",
                         change: function () {
                             const region = dialog.get_value("region");
@@ -164,7 +164,7 @@ function add_custom_button_for_create_cadastrals(listview){
                         fieldname: "municipality",
                         fieldtype: "Select",
                         in_list_view: 1,
-                        label: "Municipality",
+                        label: __("Municipality"),
                         options: "",
                         change: function () {
                             const municipality = dialog.get_value("municipality");
@@ -193,7 +193,7 @@ function add_custom_button_for_create_cadastrals(listview){
                         fieldname: "section",
                         fieldtype: "Select",
                         in_list_view: 1,
-                        label: "Section",
+                        label: __("Section"),
                         options: "",
                         change: function () {
                             const municipality = dialog.get_value("municipality");
@@ -236,7 +236,7 @@ function add_custom_button_for_create_cadastrals(listview){
                         fieldname: "lots",
                         fieldtype: 'Table',
                         in_list_view: 1,
-                        label: "Lots",
+                        label: __("Lots"),
                         fields: [
                             {
                                 fieldname: 'option',
@@ -252,7 +252,7 @@ function add_custom_button_for_create_cadastrals(listview){
                         fieldname: "ilots",
                         fieldtype: "Table",
                         in_list_view: 1,
-                        label: "Ilots",
+                        label: __("Ilots"),
                         fields: [
                             {
                                 fieldname: 'option',
@@ -262,6 +262,43 @@ function add_custom_button_for_create_cadastrals(listview){
                                 in_list_view: 1,
                             }
                         ]
+                    },
+                    {
+                        fieldname: "see_count",
+                        fieldtype: "Button",
+                        in_list_view: 1,
+                        label: __("See Count"),
+                        click: function () {
+                            const municipality = dialog.get_value("municipality");
+                            const section = dialog.get_value("section");
+                            const lots = dialog.get_value("lots");
+                            const ilots = dialog.get_value("ilots")
+                            if (section) {
+
+                                frappe.call({
+                                    method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_count",
+                                    args: { 
+                                        municipality: municipality,
+                                        section: section,
+                                        lots: lots,
+                                        ilots: ilots
+                                    },
+                                    freeze: true,
+                                    async: true,
+                                    callback: function (r) {
+                                        if (r.message) {
+                                            dialog.set_value('count', r.message)
+                                        }
+                                    },
+                                });
+                            }
+                        }
+                    },
+                    {
+                        fieldname: "count",
+                        fieldtype: "Data",
+                        in_list_view: 1,
+                        label: __("Count")
                     }
                 ],
                 primary_action_label: 'Create',
@@ -273,7 +310,8 @@ function add_custom_button_for_create_cadastrals(listview){
                             args: {'municipality': data.municipality,
                                 'section': data.section,
                                 'lots': data.lots,
-                                'ilots': data.ilots
+                                'ilots': data.ilots,
+                                'count': data.count
                             }
                         })
     
@@ -287,13 +325,18 @@ function add_custom_button_for_create_cadastrals(listview){
 }
 
 frappe.realtime.on('cadastral_create_progress', function(data) {
-    const progressPercent = (data.count / data.total) * 100;
-    frappe.show_progress('Loading..', progressPercent, 100, `${data.count} of ${data.total}`);
+    if (check_admin_user){
+        const progressPercent = (data.count / data.total) * 100;
+        frappe.show_progress('Creating Cadastral Records..', progressPercent, 100, `${data.count} of ${data.total}`);
+
+        if (progressPercent === 100) {
+            frappe.hide_progress();
+        }
+    }
+    
 });
 
-frappe.realtime.on('cadastral_close_progress', function(data){
-    frappe.hide_progress()
-})
+
 
 hide_menu = () =>{
     if (!check_admin_user()){
