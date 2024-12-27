@@ -273,25 +273,21 @@ function add_custom_button_for_create_cadastrals(listview){
                             const section = dialog.get_value("section");
                             const lots = dialog.get_value("lots");
                             const ilots = dialog.get_value("ilots")
-                            if (section) {
 
-                                frappe.call({
-                                    method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_count",
-                                    args: { 
-                                        municipality: municipality,
-                                        section: section,
-                                        lots: lots,
-                                        ilots: ilots
-                                    },
-                                    freeze: true,
-                                    async: true,
-                                    callback: function (r) {
-                                        if (r.message) {
-                                            dialog.set_value('count', r.message)
-                                        }
-                                    },
-                                });
-                            }
+                            frappe.call({
+                                method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_count",
+                                args: { 
+                                    municipality: municipality,
+                                    section: section,
+                                    lots: lots,
+                                    ilots: ilots
+                                },
+                                freeze: true,
+                                async: true,
+                                callback: function (r) {
+                                    dialog.set_value('count', r.message)
+                                },
+                            });
                         }
                     },
                     {
@@ -306,8 +302,10 @@ function add_custom_button_for_create_cadastrals(listview){
     
                     if (data.municipality) {
                         frappe.call({
-                            method: "strategy_custom_app.strategy_custom_app.api.geoserver.create_cadastrals",
-                            args: {'municipality': data.municipality,
+                            method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.create_cadastrals",
+                            args: {
+                                'region': data.region,
+                                'municipality': data.municipality,
                                 'section': data.section,
                                 'lots': data.lots,
                                 'ilots': data.ilots,

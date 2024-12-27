@@ -41,6 +41,12 @@ class Enterprise(Document):
 
     def on_update(self):
         self.mail_notification()
+        self.popup_on_reject()
+
+    def popup_on_reject(self):
+        if 'Rejected' in self.status:
+            frappe.msgprint(_("Please add the Rejection reason in the below comment section"))
+
         
     def validate_phone_number_fields(self):
         if self.status == 'Submitted':
