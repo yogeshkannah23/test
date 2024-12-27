@@ -14,7 +14,8 @@ from strategy_custom_app.strategy_custom_app.api.geoserver import (
     get_the_geospatial_data_section_wise, 
     get_the_geospatial_data_lots_wise,
     get_the_geospatial_data_ilots_wise,
-    get_count_cads
+    get_count_cads,
+    get_geodata_cadastrals
     )
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
@@ -32,12 +33,13 @@ def get_permission_query_conditions(user):
 
 
 class CadastralParcel(Document):
-	def after_insert(self):
-            frappe.enqueue('strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.short_set_details', 
-                           args={'self': self},
-                           queue='long',
-                           timeout=20
-                           )
+    pass
+	# def after_insert(self):
+    #         frappe.enqueue('strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.short_set_details', 
+    #                        args={'self': self},
+    #                        queue='long',
+    #                        timeout=20
+    #                        )
 		
 
 def short_set_details(args):
@@ -249,3 +251,8 @@ def get_ilots_based_on_section(municipality, section):
 @frappe.whitelist()
 def get_count(municipality, section=None, lots=None, ilots=None):
     return get_count_cads(municipality, section, lots, ilots)
+
+
+@frappe.whitelist()
+def create_cadastrals(region, municipality, section=None, lots=None, ilots=None, count=None):
+    get_geodata_cadastrals(region, municipality, section, lots, ilots, count)
