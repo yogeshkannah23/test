@@ -18,7 +18,8 @@
   "column_break_jpye",
   "ilots",
   "num_parcel",
-  "code"
+  "code",
+  "srs"
  ],
  "fields": [
   {
@@ -84,11 +85,16 @@
    "fieldname": "code",
    "fieldtype": "Data",
    "label": "CODE"
+  },
+  {
+   "fieldname": "srs",
+   "fieldtype": "Data",
+   "label": "SRS"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-20 06:52:49.513786",
+ "modified": "2024-12-26 14:21:09.780209",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Municipality",

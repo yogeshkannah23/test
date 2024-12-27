@@ -18,15 +18,12 @@ GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
-def get_geodata_cadastrals(municipality, section, lots=None, ilots=None, count=None):
+def get_geodata_cadastrals(region, municipality, section, lots=None, ilots=None, count=None):
     url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        create_cadastral_docs(municipality, response, section, lots, ilots, count)
-        if count:
-            frappe.msgprint(_("Successfully created the cadastrals"))
-        else:
-            frappe.msgprint(_("No matching cadastral records to create as they already exist."))
+        create_cadastral_docs(region, municipality, response, section, lots, ilots, count)
+        
 
 def get_layer_name(municipality):
     return frappe.get_value('Municipality', municipality, 'geoserver_layer_name')
@@ -43,32 +40,36 @@ def get_ilots_from_dict(ilots):
         return [l.get('option') for l in ilots_dict]
     return []
 
-def create_cadastral_docs(municipality, geo_data, section, lots=None, ilots=None, count=None):
-    section_name, lots_name, ilots_name = frappe.db.get_value('Municipality', municipality, ['section', 'lots', 'ilots'])
+def create_cadastral_docs(region, municipality, geo_data, section, lots=None, ilots=None, count=None):
+    section_name, lots_name, ilots_name, geom = frappe.db.get_value('Municipality', municipality, ['section', 'lots', 'ilots', 'geom'])
     if section_name:
-        if not (lots or ilots):
-            geo_data = geo_data[(geo_data[section_name] == section)]
-        else:
-            geo_data = geo_data[(geo_data[section_name] == section) & (geo_data[lots_name].isin(get_lots_from_dict(lots))) | (geo_data[ilots_name].isin(get_ilots_from_dict(ilots)))]
-        
-        if count:
-            frappe.publish_realtime(
+        geo_data, count = get_count_cads_t(municipality, section, lots, ilots)
+
+        frappe.publish_realtime(
+                    event='cadastral_create_progress',
+                    message={'count': 0, 'total': count},
+                    user=frappe.session.user
+                )
+        i = 0
+
+        for index, data in geo_data.iterrows():
+            try:
+                req = get_request(region, data, municipality)
+                if req:
+                    doc = frappe.get_doc(req)
+                    doc.insert()
+                    i = i+1
+                    frappe.publish_realtime(
                         event='cadastral_create_progress',
-                        message={'count': 0, 'total': count},
+                        message={'count': i, 'total': count},
                         user=frappe.session.user
                     )
-            i = 0
-        for index, data in geo_data.iterrows():
-            req = get_request(data, municipality)
-            if req:
-                doc = frappe.get_doc(req)
-                doc.insert()
-                i = i+1    
-                frappe.publish_realtime(
-                    event='cadastral_create_progress',
-                    message={'count': i, 'total': count},
-                    user=frappe.session.user
-                )  
+            except Exception as e:
+                frappe.log("Exception occured while creating a cadastral")
+        if count:
+            frappe.msgprint(_("Successfully created the cadastrals"))
+        else:
+            frappe.msgprint(_("No matching cadastral records to create as they already exist."))
 
         
 def get_data_from_api(url):
@@ -82,9 +83,9 @@ def get_data_from_api(url):
         frappe.throw("Geoserver connection issue", e)
         
 
-def get_request(data, municipality):
-    geom_name, section_name, lots_name, ilots_name, num_parcel, code = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code'])
-    coordinates = get_avreage_latitude(data, geom_name ,num_parcel, code)
+def get_request(region, data, municipality):
+    geom_name, section_name, lots_name, ilots_name, num_parcel, code, srs = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code', 'srs'])
+    coordinates = get_avreage_latitude(data, geom_name ,num_parcel, code, srs)
     if coordinates:
         longitude,latitude = coordinates[0],coordinates[1]
         return {
@@ -97,7 +98,9 @@ def get_request(data, municipality):
             "longitude": longitude,
             "latitude": latitude,
             "status": "À faire",
-            "created_datetime":datetime.now()
+            "created_datetime":datetime.now(),
+            "region": region,
+            "municipality": municipality
         }
 
 
@@ -124,7 +127,7 @@ def get_coordinate_json(coordinates):
         ]
     }).replace('"', '\"')
 
-def get_avreage_latitude(data, geom_name, num_parcel, code):
+def get_avreage_latitude(data, geom_name, num_parcel, code, srs):
     coordinates_str = data.get(geom_name)
     try:
         if coordinates_str:
@@ -135,7 +138,7 @@ def get_avreage_latitude(data, geom_name, num_parcel, code):
             polygon = Polygon(coordinates)
             centroid_x, centroid_y = polygon.centroid.x, polygon.centroid.y
 
-            transformer = Transformer.from_crs('EPSG:32630', "EPSG:4326", always_xy=True)
+            transformer = Transformer.from_crs(srs, 'EPSG:4326', always_xy=True)
             centroid_lon, centroid_lat = transformer.transform(centroid_x, centroid_y)
 
             centroid = [centroid_lon, centroid_lat]
@@ -195,16 +198,57 @@ def get_count_cads(municipality, section=None, lots=None, ilots=None):
     url = get_api_data_from_municipality(municipality)
     if url:
         geo_data = get_data_from_api(url)
-        section_name, lots_name, ilots_name, geom_name, num_parcel, code = frappe.db.get_value('Municipality', municipality, ['section', 'lots', 'ilots', 'geom', 'num_parcel', 'code'])
+        section_name, lots_name, ilots_name, geom_name, num_parcel, code, srs = frappe.db.get_value('Municipality', municipality, ['section', 'lots', 'ilots', 'geom', 'num_parcel', 'code', 'srs'])
         if section_name:
-            if not (json.loads(lots) or json.loads(ilots)):
+            if not (json.loads(lots) or json.loads(ilots)) and section:
                 geo_data = geo_data[(geo_data[section_name] == section)]
-            else:
+            elif (json.loads(lots) or json.loads(ilots)) and section:
                 geo_data = geo_data[(geo_data[section_name] == section) & (geo_data[lots_name].isin(get_lots_from_dict(lots))) | (geo_data[ilots_name].isin(get_ilots_from_dict(ilots)))]
-            total_valid_cads_count = sum(
-                    1 for _, data in geo_data.iterrows() if get_avreage_latitude(data, geom_name, num_parcel, code)
-                )
+
+            valid_rows = []
+            for _, data in geo_data.drop_duplicates(subset=[geom_name]).iterrows():
+                centroid = get_avreage_latitude(data, geom_name, num_parcel, code, srs)
+                if centroid:
+                    data_with_centroid = data.copy()
+                    data_with_centroid["centroid"] = centroid
+                    valid_rows.append(data_with_centroid)
+            
+            geo_data = pd.DataFrame(valid_rows)
+            geo_data = geo_data.drop_duplicates(subset=['centroid'])
+            geo_data = geo_data.drop_duplicates(subset=[code])
+            total_valid_cads_count = len(geo_data) or 0
             return total_valid_cads_count
+        
+            # total_valid_cads_count = sum(
+            #         1 for _, data in geo_data.drop_duplicates(subset=[geom_name]).iterrows() if get_avreage_latitude(data, geom_name, num_parcel, code, srs)
+            #     ) or 0
+            # return total_valid_cads_count
+    return 0
+
+def get_count_cads_t(municipality, section=None, lots=None, ilots=None):
+    url = get_api_data_from_municipality(municipality)
+    if url:
+        geo_data = get_data_from_api(url)
+        section_name, lots_name, ilots_name, geom_name, num_parcel, code, srs = frappe.db.get_value('Municipality', municipality, ['section', 'lots', 'ilots', 'geom', 'num_parcel', 'code', 'srs'])
+        if section_name:
+            if not (lots or ilots) and section:
+                geo_data = geo_data[(geo_data[section_name] == section)]
+            elif (lots or ilots) and section:
+                geo_data = geo_data[(geo_data[section_name] == section) & (geo_data[lots_name].isin(get_lots_from_dict(lots))) | (geo_data[ilots_name].isin(get_ilots_from_dict(ilots)))]
+            valid_rows = []
+            for _, data in geo_data.drop_duplicates(subset=[geom_name]).iterrows():
+                centroid = get_avreage_latitude(data, geom_name, num_parcel, code, srs)
+                if centroid:
+                    data_with_centroid = data.copy()
+                    data_with_centroid["centroid"] = centroid
+                    valid_rows.append(data_with_centroid)
+            
+            geo_data = pd.DataFrame(valid_rows)
+            geo_data = geo_data.drop_duplicates(subset=['centroid'])
+            geo_data = geo_data.drop_duplicates(subset=[code])
+            total_valid_cads_count = len(geo_data)
+            return geo_data, total_valid_cads_count
+    return pd.DataFrame([]), 0
 
 def process_and_get_specific_geo_data(geo_data, muncipality, attr, section_value = None):
     if attr == 'section':
@@ -234,6 +278,3 @@ def process_and_get_specific_geo_data(geo_data, muncipality, attr, section_value
 
 
 
-@frappe.whitelist()
-def create_cadastrals(municipality, section, lots=None, ilots=None, count=None):
-    get_geodata_cadastrals(municipality, section, lots, ilots, count)
