@@ -176,7 +176,6 @@ function add_custom_button_for_create_cadastrals(listview){
                                     freeze: true,
                                     callback: function (r) {
                                         if (r.message) {
-                                            debugger
                                             dialog.fields_dict["section"].df.options = r.message;
                                             dialog.set_df_property(
                                                 "section",

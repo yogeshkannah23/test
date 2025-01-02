@@ -200,7 +200,7 @@ def get_count_cads(municipality, section=None, lots=None, ilots=None):
         geo_data = get_data_from_api(url)
         section_name, lots_name, ilots_name, geom_name, num_parcel, code, srs = frappe.db.get_value('Municipality', municipality, ['section', 'lots', 'ilots', 'geom', 'num_parcel', 'code', 'srs'])
         if section_name:
-            if not (json.loads(lots) or json.loads(ilots)) and section:
+            if not (get_lots_from_dict(lots) or get_lots_from_dict(ilots)) and section:
                 geo_data = geo_data[(geo_data[section_name] == section)]
             elif (json.loads(lots) or json.loads(ilots)) and section:
                 geo_data = geo_data[(geo_data[section_name] == section) & (geo_data[lots_name].isin(get_lots_from_dict(lots))) | (geo_data[ilots_name].isin(get_ilots_from_dict(ilots)))]
