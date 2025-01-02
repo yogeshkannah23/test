@@ -446,11 +446,28 @@ function make_read_only_jquery(field){
 
 function display_fields(frm) {
     if (
+        ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval",  "Supervisor Rejected", "Submitted"].includes(frm.doc.status) && 
+        frm.doc.ncc_taxpayer_account_number === 'NCC existant'
+    ){
+        const editableFields = Object.values(customized_fields);
+        sigici_field_name = Object.keys(customized_fields)
+        sigici_field_name.forEach(field => {
+            let label = frm.fields_dict[field].df.label
+            frm.fields_dict[field].df.label = '<span style="color: #FF3C00 !important;">' + label + '</span>'
+        })
+    }
+    if (
         (["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval",  "Supervisor Rejected", "Submitted"].includes(frm.doc.status) &&
         frm.doc.ncc_taxpayer_account_number === 'NCC existant'
         && !frappe.user_roles.includes('Administrator') && !frappe.user_roles.includes('Survey Admin'))
     ) {
         const editableFields = Object.values(customized_fields);
+        sigici_field_name = Object.keys(customized_fields)
+        sigici_field_name.forEach(field => {
+            let label = cur_frm.fields_dict[field].df.label
+            cur_frm.fields_dict[field].df.label = '<span style="color: #FF3C00 !important;">' + label + '</span>'
+        })
+        
         if (frappe.user_roles.includes('Supervisor')){
             frm.fields_dict && Object.keys(frm.fields_dict).forEach(field => {
                 if (!editableFields.includes(field)) {
