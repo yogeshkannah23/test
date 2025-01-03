@@ -445,17 +445,18 @@ function make_read_only_jquery(field){
 
 
 function display_fields(frm) {
-    if (
-        ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval",  "Supervisor Rejected", "Submitted"].includes(frm.doc.status) && 
-        frm.doc.ncc_taxpayer_account_number === 'NCC existant'
-    ){
-        const editableFields = Object.values(customized_fields);
-        sigici_field_name = Object.keys(customized_fields)
-        sigici_field_name.forEach(field => {
-            let label = frm.fields_dict[field].df.label
-            frm.fields_dict[field].df.label = '<span style="color: #FF3C00 !important;">' + label + '</span>'
-        })
-    }
+    // To show orange color on all sigici fields base on user login and workflows.
+    // if (
+    //     ["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval",  "Supervisor Rejected", "Submitted"].includes(frm.doc.status) && 
+    //     frm.doc.ncc_taxpayer_account_number === 'NCC existant'
+    // ){
+    //     const editableFields = Object.values(customized_fields);
+    //     sigici_field_name = Object.keys(customized_fields)
+    //     sigici_field_name.forEach(field => {
+    //         let label = frm.fields_dict[field].df.label
+    //         frm.fields_dict[field].df.label = '<span style="color: #FF3C00 !important;">' + label + '</span>'
+    //     })
+    // }
     if (
         (["Pending Supervisor Validation", "SAID Cheif Rejected", "Pending SAID Chief Approval",  "Supervisor Rejected", "Submitted"].includes(frm.doc.status) &&
         frm.doc.ncc_taxpayer_account_number === 'NCC existant'
