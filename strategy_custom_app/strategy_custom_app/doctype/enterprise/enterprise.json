@@ -849,7 +849,7 @@
    "depends_on": "eval: (['Pending Supervisor Validation', 'SAID Cheif Rejected', 'Supervisor Rejected', 'Pending SAID Chief Approval', 'Submitted'].includes(doc.status) && (doc.ncc_taxpayer_account_number === 'NCC existant') && (!(['Investigator', 'Investigator Assessment Agent'].some(role => frappe.user_roles.includes(role))) || (['Administrator', 'Survey Admin'].some(role => frappe.user_roles.includes(role)))))",
    "fieldname": "share_capital_sigici",
    "fieldtype": "Currency",
-   "label": "Share Capital (SIGICI)"
+   "label": "<span style=\"color: #FF3C00 !important;\">Share Capital (SIGICI)</span>"
   },
   {
    "default": "0",
@@ -877,7 +877,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-01-03 10:42:18.803166",
+ "modified": "2025-01-08 06:25:05.295003",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
