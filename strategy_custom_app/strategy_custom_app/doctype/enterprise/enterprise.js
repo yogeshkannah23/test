@@ -466,7 +466,7 @@ function display_fields(frm) {
         sigici_field_name = Object.keys(customized_fields)
         sigici_field_name.forEach(field => {
             let label = cur_frm.fields_dict[field].df.label
-            cur_frm.fields_dict[field].df.label = '<span style="color: #FF3C00 !important;">' + label + '</span>'
+            cur_frm.fields_dict[field].df.label = label
         })
         
         if (frappe.user_roles.includes('Supervisor')){

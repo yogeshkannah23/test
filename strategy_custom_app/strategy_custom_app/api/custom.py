@@ -1,6 +1,8 @@
 import frappe
 from .constant import upload_multiple_files, save_file, create_doc, get_file, update_doc
 
+from datetime import datetime, timezone
+import pytz
 
 @frappe.whitelist()
 def doctype(doctype, name=None, detail=None, files=None, fields=None, filters=None):
@@ -72,3 +74,14 @@ def update_document(doctype,  name, detail, files):
     result['files'] = get_file(name)
     
     return result
+
+
+@frappe.whitelist(allow_guest=True)
+def oauth_interspection_endpoint(token):
+    exp_time = frappe.db.get_value("OAuth Bearer Token", filters=['name', '=', token], fieldname=['expiration_time'])
+    if exp_time:
+        abidjan_tz = pytz.timezone("Africa/Abidjan")
+        aware_datetime = abidjan_tz.localize(exp_time)
+        utc_datetime = aware_datetime.astimezone(pytz.utc)
+        current_utc_time = datetime.now(timezone.utc)
+    return {"active": utc_datetime>=current_utc_time}
