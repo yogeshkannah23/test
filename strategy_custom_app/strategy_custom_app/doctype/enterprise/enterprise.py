@@ -44,8 +44,9 @@ class Enterprise(Document):
         self.popup_on_reject()
 
     def popup_on_reject(self):
-        if 'Rejected' in self.status:
-            frappe.msgprint(_("Please add the Rejection reason in the below comment section"))
+        if self._doc_before_save:
+            if 'Rejected' not in self._doc_before_save.status and 'Rejected' in self.status:
+                frappe.msgprint(_("Please add the Rejection reason in the below comment section"))
 
         
     def validate_phone_number_fields(self):
