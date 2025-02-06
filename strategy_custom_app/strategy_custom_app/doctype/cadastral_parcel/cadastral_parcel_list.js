@@ -1,4 +1,23 @@
 frappe.listview_settings['Cadastral Parcel'] = {
+    refresh: function (listview) {
+        $(".list-row-container .list-row").each(function (i, obj) {
+            let link = $(obj).find("a.ellipsis[data-doctype='Cadastral Parcel']");
+    
+            let filterElement = $(obj).find("[data-filter^='assigned,=']");
+    
+            if (filterElement.length > 0 && link.length > 0) {
+                let filterValue = filterElement.attr("data-filter");
+    
+                if (filterValue.includes("Yes")) {
+                    link.css("color", "#FF3C00");
+                }
+            }
+        });
+    },
+    
+    
+    
+
     async onload(listview) {
         add_custom_button_for_create_cadastrals(listview)
         hide_menu()
