@@ -33,13 +33,11 @@ def get_permission_query_conditions(user):
 
 
 class CadastralParcel(Document):
-    pass
-	# def after_insert(self):
-    #         frappe.enqueue('strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.short_set_details', 
-    #                        args={'self': self},
-    #                        queue='long',
-    #                        timeout=20
-    #                        )
+    def validate(self):
+        if self.said_chiefs and self.plate_investigators and self.supervisors and self.investigators:
+            self.assigned = "Yes"
+        else:
+            self.assigned = "No"
 		
 
 def short_set_details(args):
