@@ -3,6 +3,7 @@ from .constant import upload_multiple_files, save_file, create_doc, get_file, up
 
 from datetime import datetime, timezone
 import pytz
+logger = frappe.logger(with_more_info=True)
 
 @frappe.whitelist()
 def doctype(doctype, name=None, detail=None, files=None, fields=None, filters=None):
@@ -78,10 +79,22 @@ def update_document(doctype,  name, detail, files):
 
 @frappe.whitelist(allow_guest=True)
 def oauth_interspection_endpoint(token):
-    exp_time = frappe.db.get_value("OAuth Bearer Token", filters=['name', '=', token], fieldname=['expiration_time'])
-    if exp_time:
-        abidjan_tz = pytz.timezone("Africa/Abidjan")
-        aware_datetime = abidjan_tz.localize(exp_time)
-        utc_datetime = aware_datetime.astimezone(pytz.utc)
-        current_utc_time = datetime.now(timezone.utc)
-    return {"active": utc_datetime>=current_utc_time}
+    is_active = False
+    try:
+        exp_time, user = frappe.db.get_value("OAuth Bearer Token", filters=['name', '=', token], fieldname=['expiration_time', 'user'])
+        if exp_time:
+            tz = pytz.timezone("Africa/Abidjan")
+            if user:
+                tz_str = frappe.db.get_value('User', filters=['name', '=', user], fieldname=['time_zone'])
+                if tz_str:
+                    tz = pytz.timezone(tz_str)
+            aware_datetime = tz.localize(exp_time)
+            utc_datetime = aware_datetime.astimezone(pytz.utc)
+            current_utc_time = datetime.now(timezone.utc)
+            is_active = utc_datetime>=current_utc_time
+
+    except Exception as e:
+        logger.error("Oauth Barear token fetching error..")
+    
+    return {"active": is_active}
+        
