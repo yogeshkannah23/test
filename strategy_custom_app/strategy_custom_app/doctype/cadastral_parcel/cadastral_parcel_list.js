@@ -75,7 +75,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
                             args: args,
                             callback: function(r) {
                                 if (r.message) {
-                                    frappe.msgprint(__('Mass update successful!'));
+                                    frappe.msgprint(__('Mass update Queue Intialized!'));
                                     listview.refresh();
                                 }
                             }
@@ -352,7 +352,15 @@ frappe.realtime.on('cadastral_create_progress', function(data) {
     
 });
 
-
+frappe.realtime.on('cadastral_bulk_update', function(data) {
+    if (check_admin_user){
+        const progressPercent = (data.count / data.total) * 100;
+        frappe.show_progress(__('Mass assignment of investigations to a team'), progressPercent, 100, `${data.count} of ${data.total}`)
+        if (progressPercent === 100) {
+            frappe.hide_progress()
+        }
+    }
+})
 
 hide_menu = () =>{
     if (!check_admin_user()){
