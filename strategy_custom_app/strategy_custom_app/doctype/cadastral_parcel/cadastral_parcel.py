@@ -182,37 +182,73 @@ def bulk_update_multi_select(docs, said_chiefs=[], supervisors=[], investigators
     supervisors_data = json.loads(supervisors) if isinstance(supervisors, str) else supervisors
     investigators_data = json.loads(investigators) if isinstance(investigators, str) else investigators
     plate_investigators_data = json.loads(plate_investigators) if isinstance(plate_investigators, str) else plate_investigators
+    frappe.enqueue('strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.bulk_update_queue', 
+                        args={'doc_list': doc_list,
+                              'said_chiefs_data': said_chiefs_data,
+                              'supervisors_data': supervisors_data,
+                              'investigators_data': investigators_data,
+                              'plate_investigators_data': plate_investigators_data},
+                        queue='long',
+                        timeout=6200
+                        )
+    return True
+    
+    
+def bulk_update_queue(args):
+    doc_list=args['doc_list']
+    said_chiefs_data=args['said_chiefs_data']
+    supervisors_data = args['supervisors_data']
+    investigators_data = args['investigators_data']
+    plate_investigators_data = args['plate_investigators_data']
 
-    for docname in doc_list:
-        doc = frappe.get_doc('Cadastral Parcel', docname.get('name'))
+    batch_size = 50 
+    total_docs = len(doc_list)
 
-        for row in said_chiefs_data:
-            doc.append('said_chiefs', {
-                'email': row.get('email'),  
-                'name': row.get('name')    
-            })
+    j = 1
+    for i in range(0, total_docs, batch_size):
+        frappe.db.begin()
+        try:
+            for docname in doc_list[i:i + batch_size]:
+                frappe.publish_realtime(
+                    event='cadastral_bulk_update',
+                    message={'count': j, 'total': total_docs},
+                    user=frappe.session.user
+                )
+                j = j+1
+                doc = frappe.get_doc('Cadastral Parcel', docname.get('name'))
 
-        for row in supervisors_data:
-            doc.append('supervisors', {
-                'email': row.get('email'),
-                'name': row.get('name')
-            })
+                for row in said_chiefs_data:
+                    doc.append('said_chiefs', {
+                        'email': row.get('email'),  
+                        'name': row.get('name')    
+                    })
 
-        for row in investigators_data:
-            doc.append('investigators', {
-                'email': row.get('email'),
-                'name': row.get('name')
-            })
+                for row in supervisors_data:
+                    doc.append('supervisors', {
+                        'email': row.get('email'),
+                        'name': row.get('name')
+                    })
+
+                for row in investigators_data:
+                    doc.append('investigators', {
+                        'email': row.get('email'),
+                        'name': row.get('name')
+                    })
+                
+                for row in plate_investigators_data:
+                    doc.append('plate_investigators', {
+                        'email': row.get('email'),
+                        'name': row.get('name')
+                    })
+                
+                doc.save()
+
+            frappe.db.commit() 
+        except Exception as e:
+            frappe.db.rollback()  # Rollback in case of an error
+            frappe.log_error(f"Bulk Update Failed: {str(e)}")
+            return False 
         
-        for row in plate_investigators_data:
-            doc.append('plate_investigators', {
-                'email': row.get('email'),
-                'name': row.get('name')
-            })
-        
-        doc.save()
-
-    frappe.db.commit()  
     return True
 
 
@@ -253,4 +289,13 @@ def get_count(municipality, section=None, lots=None, ilots=None):
 
 @frappe.whitelist()
 def create_cadastrals(region, municipality, section=None, lots=None, ilots=None, count=None):
-    get_geodata_cadastrals(region, municipality, section, lots, ilots, count)
+    frappe.enqueue('strategy_custom_app.strategy_custom_app.api.geoserver.get_geodata_cadastrals', 
+                        args={'region': region,
+                              'municipality': municipality,
+                              'section': section,
+                              'lots': lots,
+                              'ilots': ilots,
+                              'count': count},
+                        queue='long',
+                        timeout=600
+                        )
