@@ -4,6 +4,7 @@
 import frappe
 import requests
 import os
+import re
 from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
 import json
@@ -176,8 +177,12 @@ def fetch_cadastral_layers(lots):
         return None
 
 @frappe.whitelist()
-def bulk_update_multi_select(docs, said_chiefs=[], supervisors=[], investigators=[], plate_investigators=[]):
-    doc_list = json.loads(docs) 
+def bulk_update_multi_select(filters, said_chiefs=[], supervisors=[], investigators=[], plate_investigators=[]):
+    cleaned_str = re.sub(r'\["Cadastral Parcel",', '[', filters)
+    filters = json.loads(cleaned_str)
+    frappe_filters = {f[0]: f[2] for f in filters}
+    doc_list = frappe.db.get_all("Cadastral Parcel", filters=frappe_filters, fields=["name", "municipality", "section", "cadastral_parcel"])
+
     said_chiefs_data = json.loads(said_chiefs) if isinstance(said_chiefs, str) else said_chiefs
     supervisors_data = json.loads(supervisors) if isinstance(supervisors, str) else supervisors
     investigators_data = json.loads(investigators) if isinstance(investigators, str) else investigators
