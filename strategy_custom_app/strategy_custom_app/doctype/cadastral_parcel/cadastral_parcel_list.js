@@ -30,7 +30,8 @@ frappe.listview_settings['Cadastral Parcel'] = {
         if (frappe.user_roles && frappe.user_roles.includes('Survey Admin')){
             listview.page.add_menu_item(__('Mass assignment of investigations to a team'), function() {
                 let selected_docs = listview.get_checked_items();
-                if (selected_docs.length > 0) {
+                let filters = listview.filter_area.get();
+                if (filters.length > 0) {
                     frappe.prompt([{
                         fieldtype: 'Table MultiSelect',
                         label: 'SAID Chiefs',
@@ -53,7 +54,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
                         options: "Cadastral Emails"
                     }], function(values) {
                         let args = {
-                            docs: selected_docs
+                            filters: filters
                         };
                         if (values.said_chiefs && values.said_chiefs.length > 0) {
                             args.said_chiefs = values.said_chiefs;
@@ -75,14 +76,13 @@ frappe.listview_settings['Cadastral Parcel'] = {
                             args: args,
                             callback: function(r) {
                                 if (r.message) {
-                                    frappe.msgprint(__('Mass update Queue Intialized!'));
                                     listview.refresh();
                                 }
                             }
                         });
                     });
                 } else {
-                    frappe.msgprint(__('Please select records to update.'));
+                    frappe.msgprint(__('Please select the appropriate filter to update.'));
                 }
             });
         }
