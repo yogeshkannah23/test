@@ -3,9 +3,24 @@ $(document).ready(function (){
     hide_create_workspace_and_edit()
     hide_dashboard_menu()
     hide_dashboard_chart_menu_dropdown()
+    hide_pagination_2500()
 });
 
 
+function hide_pagination_2500() {
+    const observer = new MutationObserver((mutationsList) => {
+        for (const mutation of mutationsList) {
+            if (mutation.type === 'childList') {
+                $('button[data-value="2500"]').remove();
+            }
+        }
+    });
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+    
+}
 frappe.router.on('change', function () {
     
     hide_action_button_help_me()
