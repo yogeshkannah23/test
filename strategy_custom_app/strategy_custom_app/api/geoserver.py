@@ -18,7 +18,14 @@ GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
-def get_geodata_cadastrals(region, municipality, section, lots=None, ilots=None, count=None):
+def get_geodata_cadastrals(args):
+    region = args['region']
+    municipality = args['municipality']
+    section = args['section']
+    lots = args['lots']
+    ilots = args['ilots']
+    count = args['count']
+
     url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
@@ -41,10 +48,13 @@ def get_ilots_from_dict(ilots):
     return []
 
 def create_cadastral_docs(region, municipality, geo_data, section, lots=None, ilots=None, count=None):
+    
     section_name, lots_name, ilots_name, geom = frappe.db.get_value('Municipality', municipality, ['section', 'lots', 'ilots', 'geom'])
     if section_name:
         geo_data, count = get_count_cads_t(municipality, section, lots, ilots)
 
+        batch_size = 50 
+        total_docs = len(geo_data)
         frappe.publish_realtime(
                     event='cadastral_create_progress',
                     message={'count': 0, 'total': count},
@@ -52,20 +62,29 @@ def create_cadastral_docs(region, municipality, geo_data, section, lots=None, il
                 )
         i = 0
 
-        for index, data in geo_data.iterrows():
+        for i in range(0, total_docs, batch_size):
+            frappe.db.begin()
             try:
-                req = get_request(region, data, municipality)
-                if req:
-                    doc = frappe.get_doc(req)
-                    doc.insert()
-                    i = i+1
-                    frappe.publish_realtime(
-                        event='cadastral_create_progress',
-                        message={'count': i, 'total': count},
-                        user=frappe.session.user
-                    )
+                batch_data = geo_data.iloc[i:i + batch_size]
+                for index, data in batch_data.iterrows():
+                    try:
+                        req = get_request(region, data, municipality)
+                        if req:
+                            doc = frappe.get_doc(req)
+                            doc.insert()
+                            i = i+1
+                            frappe.publish_realtime(
+                                event='cadastral_create_progress',
+                                message={'count': i, 'total': count},
+                                user=frappe.session.user
+                            )
+                    except Exception as e:
+                        frappe.log("Exception occured while creating a cadastral")
+                frappe.db.commit()
             except Exception as e:
-                frappe.log("Exception occured while creating a cadastral")
+                frappe.db.rollback()  # Rollback in case of an error
+                frappe.log_error(f"Bulk Update Failed: {str(e)}")
+                return False 
         if count:
             frappe.msgprint(_("Successfully created the cadastrals"))
         else:
@@ -142,19 +161,11 @@ def get_avreage_latitude(data, geom_name, num_parcel, code, srs):
             centroid_lon, centroid_lat = transformer.transform(centroid_x, centroid_y)
 
             centroid = [centroid_lon, centroid_lat]
-            if check_cadastral_created(centroid, data, num_parcel, code):
-                return None
             return centroid
     except Exception as e:
         return None
 
-def check_cadastral_created(centroid, data, num_parcel, code):
-    
-    centroid_str = str(centroid) 
-    is_coordinate_exist = frappe.db.get_value('Cadastral Parcel', [['survey', 'LIKE', f"%{centroid_str}%"]], ['name'])
-    geodata_cadastral_parcel = get_cadastral_parcel(data, num_parcel, code)
-    is_cadastral_parcel = frappe.db.get_value('Cadastral Parcel', [['cadastral_parcel', '=', geodata_cadastral_parcel]], ['name'])
-    return is_coordinate_exist or is_cadastral_parcel
+
 
 def get_coordinates_from_str(coord):
     try:
@@ -192,6 +203,10 @@ def get_the_geospatial_data_ilots_wise(municipality, section_value):
     if url:
         response = get_data_from_api(url)
         return process_and_get_specific_geo_data(response, municipality, 'ilots', section_value)
+    
+def get_all_created_cadastral(municipality):
+    cadastral_parcel = frappe.db.get_all('Cadastral Parcel', [['municipality', '=', municipality]], ['name', 'cadastral_parcel'])
+    return pd.DataFrame([dict(obj) for obj in cadastral_parcel])
 
 
 def get_count_cads(municipality, section=None, lots=None, ilots=None):
@@ -205,18 +220,27 @@ def get_count_cads(municipality, section=None, lots=None, ilots=None):
             elif (json.loads(lots) or json.loads(ilots)) and section:
                 geo_data = geo_data[(geo_data[section_name] == section) & (geo_data[lots_name].isin(get_lots_from_dict(lots))) | (geo_data[ilots_name].isin(get_ilots_from_dict(ilots)))]
 
+            geo_data_unique = geo_data.drop_duplicates(subset=[geom_name])
+            
             valid_rows = []
-            for _, data in geo_data.drop_duplicates(subset=[geom_name]).iterrows():
+            for _, data in geo_data_unique.iterrows():
                 centroid = get_avreage_latitude(data, geom_name, num_parcel, code, srs)
+                parcel = get_cadastral_parcel(data, num_parcel, code)
                 if centroid:
                     data_with_centroid = data.copy()
                     data_with_centroid["centroid"] = centroid
+                    data_with_centroid["cadastral_parcel"]=parcel
                     valid_rows.append(data_with_centroid)
-            
-            geo_data = pd.DataFrame(valid_rows)
-            geo_data = geo_data.drop_duplicates(subset=['centroid'])
-            geo_data = geo_data.drop_duplicates(subset=[code])
-            total_valid_cads_count = len(geo_data) or 0
+
+            final_geo_data = pd.DataFrame(valid_rows)
+            cp = get_all_created_cadastral(municipality)
+            if not cp.empty and not final_geo_data.empty:
+                final_geo_data = final_geo_data.merge(cp, on='cadastral_parcel', how='left', indicator=True)
+                final_geo_data = final_geo_data[final_geo_data['_merge'] == 'left_only'].drop(columns=['_merge'])
+
+            final_geo_data = final_geo_data.drop_duplicates(subset=['centroid'])
+            final_geo_data = final_geo_data.drop_duplicates(subset=[code])
+            total_valid_cads_count = len(final_geo_data) or 0
             return total_valid_cads_count
         
             # total_valid_cads_count = sum(
@@ -235,19 +259,28 @@ def get_count_cads_t(municipality, section=None, lots=None, ilots=None):
                 geo_data = geo_data[(geo_data[section_name] == section)]
             elif (lots or ilots) and section:
                 geo_data = geo_data[(geo_data[section_name] == section) & (geo_data[lots_name].isin(get_lots_from_dict(lots))) | (geo_data[ilots_name].isin(get_ilots_from_dict(ilots)))]
+            geo_data_unique = geo_data.drop_duplicates(subset=[geom_name])
+
             valid_rows = []
-            for _, data in geo_data.drop_duplicates(subset=[geom_name]).iterrows():
+            for _, data in geo_data_unique.iterrows():
                 centroid = get_avreage_latitude(data, geom_name, num_parcel, code, srs)
+                parcel = get_cadastral_parcel(data, num_parcel, code)
                 if centroid:
                     data_with_centroid = data.copy()
                     data_with_centroid["centroid"] = centroid
+                    data_with_centroid["cadastral_parcel"]=parcel
                     valid_rows.append(data_with_centroid)
-            
-            geo_data = pd.DataFrame(valid_rows)
-            geo_data = geo_data.drop_duplicates(subset=['centroid'])
-            geo_data = geo_data.drop_duplicates(subset=[code])
-            total_valid_cads_count = len(geo_data)
-            return geo_data, total_valid_cads_count
+
+            final_geo_data = pd.DataFrame(valid_rows)
+            cp = get_all_created_cadastral(municipality)
+            if not cp.empty and not final_geo_data.empty:
+                final_geo_data = final_geo_data.merge(cp, on='cadastral_parcel', how='left', indicator=True)
+                final_geo_data = final_geo_data[final_geo_data['_merge'] == 'left_only'].drop(columns=['_merge'])
+
+            final_geo_data = final_geo_data.drop_duplicates(subset=['centroid'])
+            final_geo_data = final_geo_data.drop_duplicates(subset=[code])
+            total_valid_cads_count = len(final_geo_data) or 0
+            return final_geo_data, total_valid_cads_count
     return pd.DataFrame([]), 0
 
 def process_and_get_specific_geo_data(geo_data, muncipality, attr, section_value = None):

@@ -32,6 +32,7 @@
   "column_break_ximr",
   "plate_investigators",
   "investigators",
+  "assigned",
   "section_break_yidb",
   "column_break_asde",
   "column_break_sagr",
@@ -213,11 +214,19 @@
    "in_list_view": 1,
    "label": "Municipality",
    "options": "Municipality"
+  },
+  {
+   "fieldname": "assigned",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Assigned",
+   "options": "No\nYes"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-24 11:18:14.623774",
+ "modified": "2025-02-06 09:39:06.330120",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",

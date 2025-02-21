@@ -95,8 +95,12 @@ frappe.ui.form.on("Cadastral Parcel", {
         frappe.new_doc('Enterprise', {
             cadastral_parent: frm.doc.name,
         })
-    }
+    },
 
+    said_chiefs: update_assignment_status,
+    plate_investigators: update_assignment_status,
+    supervisors: update_assignment_status,
+    investigators: update_assignment_status
 });
     
 function map(){
@@ -170,4 +174,14 @@ function tilelayer(geoserver_url, workspace, layer_name, map) {
         version: '1.1.0',
         attribution: 'GeoServer WMS'
     }).addTo(map);
+}
+
+function update_assignment_status(frm) {
+    let doc = frm.doc;
+    if (doc.said_chiefs.length > 0 && doc.plate_investigators.length > 0 && doc.supervisors.length > 0 && doc.investigators.length > 0) {
+        doc.assigned = 'Yes';
+    } else {
+        doc.assigned = 'No';
+    }
+    refresh_field("assigned");
 }

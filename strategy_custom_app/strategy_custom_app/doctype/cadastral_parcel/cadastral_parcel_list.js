@@ -1,4 +1,23 @@
 frappe.listview_settings['Cadastral Parcel'] = {
+    refresh: function (listview) {
+        $(".list-row-container .list-row").each(function (i, obj) {
+            let link = $(obj).find("a.ellipsis[data-doctype='Cadastral Parcel']");
+    
+            let filterElement = $(obj).find("[data-filter^='assigned,=']");
+    
+            if (filterElement.length > 0 && link.length > 0) {
+                let filterValue = filterElement.attr("data-filter");
+    
+                if (filterValue.includes("Yes")) {
+                    link.css("color", "#FF3C00");
+                }
+            }
+        });
+    },
+    
+    
+    
+
     async onload(listview) {
         add_custom_button_for_create_cadastrals(listview)
         hide_menu()
@@ -11,7 +30,8 @@ frappe.listview_settings['Cadastral Parcel'] = {
         if (frappe.user_roles && frappe.user_roles.includes('Survey Admin')){
             listview.page.add_menu_item(__('Mass assignment of investigations to a team'), function() {
                 let selected_docs = listview.get_checked_items();
-                if (selected_docs.length > 0) {
+                let filters = listview.filter_area.get();
+                if (filters.length > 0) {
                     frappe.prompt([{
                         fieldtype: 'Table MultiSelect',
                         label: 'SAID Chiefs',
@@ -34,7 +54,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
                         options: "Cadastral Emails"
                     }], function(values) {
                         let args = {
-                            docs: selected_docs
+                            filters: filters
                         };
                         if (values.said_chiefs && values.said_chiefs.length > 0) {
                             args.said_chiefs = values.said_chiefs;
@@ -56,14 +76,13 @@ frappe.listview_settings['Cadastral Parcel'] = {
                             args: args,
                             callback: function(r) {
                                 if (r.message) {
-                                    frappe.msgprint(__('Mass update successful!'));
                                     listview.refresh();
                                 }
                             }
                         });
                     });
                 } else {
-                    frappe.msgprint(__('Please select records to update.'));
+                    frappe.msgprint(__('Please select the appropriate filter to update.'));
                 }
             });
         }
@@ -333,7 +352,15 @@ frappe.realtime.on('cadastral_create_progress', function(data) {
     
 });
 
-
+frappe.realtime.on('cadastral_bulk_update', function(data) {
+    if (check_admin_user){
+        const progressPercent = (data.count / data.total) * 100;
+        frappe.show_progress(__('Mass assignment of investigations to a team'), progressPercent, 100, `${data.count} of ${data.total}`)
+        if (progressPercent === 100) {
+            frappe.hide_progress()
+        }
+    }
+})
 
 hide_menu = () =>{
     if (!check_admin_user()){
