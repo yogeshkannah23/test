@@ -119,7 +119,8 @@ def get_request(region, data, municipality):
             "status": "À faire",
             "created_datetime":datetime.now(),
             "region": region,
-            "municipality": municipality
+            "municipality": municipality,
+            "cadastral_parcel_number": check_field_data_is_not_nan(data, num_parcel),
         }
 
 

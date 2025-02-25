@@ -102,7 +102,8 @@ def get_data_base_on_workspace(prop, municipality):
         'cadastral_parcel': get_cadastral(prop, code, num_parcel),
         'lots': prop.get(lots_name) or '',
         'ilots': prop.get(ilots_name) or '',
-        'section': prop.get(section_name) or ''
+        'section': prop.get(section_name) or '',
+        'cadastral_parcel_number': prop.get(num_parcel) or ''
     }
 
 def get_section(prop):
