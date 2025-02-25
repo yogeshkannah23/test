@@ -6,13 +6,6 @@ from strategy_custom_app.strategy_custom_app.api.geoserver import get_the_geospa
 
 @frappe.whitelist()
 def get_the_top_10(top_filter, start_date, end_date):
-    # name
-    # cp assigned by survey admin
-    # total count of enterprise on his page
-    # sections 
-    # for investigator
-    # if top_filter == 'top_10_investigator':
-
 
     if start_date and end_date:
         where_filter = f"AND Date(tc.creation) between '{start_date}' and '{end_date}'"
