@@ -28,20 +28,22 @@ def get_the_top_10(top_filter, start_date, end_date):
     """, as_dict=1)
 
     df = pd.DataFrame([dict(i) for i in data])
-    created_and_assigned_to_user = df.groupby('email').size().reset_index(name='survey_admin_created_and_assigned_to_user')
-    carried_out_by_user = df[df['status'] == 'Completed'].groupby('email').size().reset_index(name='surveys_carried_out_by_user')
-    sections = df.groupby('email')['section'].agg(lambda x: ', '.join((sorted(set(filter(None, x)))))).reset_index(name='section')
-    df['parcel_number_with_cadastral'] = df['section']+'-'+df['cadastral_parcel_number']
-    parcel_number_with_cadastral = df.groupby('email')['parcel_number_with_cadastral'].agg(lambda x: ', '.join(sorted(set(filter(None, x))))).reset_index(name='parcel_number_with_cadastral')
+    if not (df.empty):
+        created_and_assigned_to_user = df.groupby('email').size().reset_index(name='survey_admin_created_and_assigned_to_user')
+        carried_out_by_user = df[df['status'] == 'Completed'].groupby('email').size().reset_index(name='surveys_carried_out_by_user')
+        sections = df.groupby('email')['section'].agg(lambda x: ', '.join((sorted(set(filter(None, x)))))).reset_index(name='section')
+        df['parcel_number_with_cadastral'] = df['section']+'-'+df['cadastral_parcel_number']
+        parcel_number_with_cadastral = df.groupby('email')['parcel_number_with_cadastral'].agg(lambda x: ', '.join(sorted(set(filter(None, x))))).reset_index(name='parcel_number_with_cadastral')
 
-    result = created_and_assigned_to_user.merge(carried_out_by_user, on='email', how='left') \
-    .merge(sections, on='email', how='left') \
-    .merge(parcel_number_with_cadastral, on='email', how='left')
-    
-    result['section_more'] = result['section'].apply(lambda x: truncate_text(x))
-    result['parcel_number_with_cadastral_more'] = result['parcel_number_with_cadastral'].apply(lambda x: truncate_text(x))
-    result = result.fillna('')
-    return result.values.tolist()
+        result = created_and_assigned_to_user.merge(carried_out_by_user, on='email', how='left') \
+        .merge(sections, on='email', how='left') \
+        .merge(parcel_number_with_cadastral, on='email', how='left')
+        
+        result['section_more'] = result['section'].apply(lambda x: truncate_text(x))
+        result['parcel_number_with_cadastral_more'] = result['parcel_number_with_cadastral'].apply(lambda x: truncate_text(x))
+        result = result.fillna('')
+        return result.values.tolist()
+    return []
 
 
 def truncate_text(text):
