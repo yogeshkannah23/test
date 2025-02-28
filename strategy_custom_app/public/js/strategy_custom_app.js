@@ -59,6 +59,10 @@ function hide_create_workspace_and_edit(){
                     if (element) {
                         element.classList.add('hide');
                     }
+                    const element2 = document.querySelector('[data-label="New"]');
+                    if (element2) {
+                        element2.classList.add('hide');
+                    } 
                 }
             }, 25);
             const observer = new MutationObserver((mutationsList) => {
@@ -74,6 +78,10 @@ function hide_create_workspace_and_edit(){
                                 if (element) {
                                     element.classList.add('hide');
                                 }
+                                const element2 = document.querySelector('[data-label="New"]');
+                                if (element2) {
+                                    element2.classList.add('hide');
+                                } 
                             }
                             observer.disconnect();
                             break;
