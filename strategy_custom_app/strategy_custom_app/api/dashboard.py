@@ -163,3 +163,39 @@ def get_count_by_section(start_date, end_date, municipality, section):
     count_by_municipality = frappe.db.sql(f"""SELECT COUNT(*) FROM `tabCadastral Parcel`
                   WHERE municipality = "{municipality}" {filters}""", as_dict=1)[0]['COUNT(*)']
     return count_by_municipality
+
+
+
+@frappe.whitelist()
+def mobile_dashboard(user):
+    
+    result = {}
+    # Total cadastral parcel assigned
+    result['cp_assigned'] = frappe.db.sql(f"""SELECT COUNT(DISTINCT tc.name) as count
+        FROM `tabCadastral Parcel` AS tc
+        JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
+        JOIN `tabUser` AS tu ON tu.name = te.email
+        JOIN `tabHas Role` AS th ON te.email = th.parent
+        WHERE te.email = '{user}' """, as_dict=1)[0]['count']
+    
+    # Total cadastral parcel visited
+    result['cp_visited'] = frappe.db.sql(f"""SELECT COUNT(DISTINCT tc.name) as count
+        FROM `tabCadastral Parcel` AS tc
+        JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
+        JOIN `tabUser` AS tu ON tu.name = te.email
+        JOIN `tabHas Role` AS th ON te.email = th.parent
+        WHERE te.email = '{user}' AND tc.status != 'À faire' """, as_dict=1)[0]['count']
+    
+    # Total of investigations carried out
+    result['enterprise_carried_out'] = frappe.db.sql(f"""SELECT COUNT(*) as count FROM `tabEnterprise`
+                  WHERE (investigator_email = '{user}' or investigator_agent_email = '{user}' or 
+                  supervisor_email = '{user}' or said_cheif_email = '{user}')""", as_dict=1)[0]['count']
+    
+    # Total of investigations validated by SAID Chiefs
+    result['enterprise_validated_by_saidchiefs'] = frappe.db.sql(f"""SELECT COUNT(*) as count FROM `tabEnterprise`
+                  WHERE (investigator_email = '{user}' or investigator_agent_email = '{user}' or
+                  supervisor_email = '{user}' or said_cheif_email = '{user}')
+                  AND status = 'Submitted'""", as_dict=1)[0]['count']
+    return result
+    
+    
