@@ -70,8 +70,9 @@ function hide_create_workspace_and_edit(){
                     if (mutation.type === 'childList') {
                         const button = document.querySelector('button[data-label="Create%20Workspace"]');
                         const element = document.querySelector('[data-label="modifier"]');
+                        const element2 = document.querySelector('[data-label="New"]');
     
-                        if (button || element) {
+                        if (button || element || element2) {
                             if (check_user_is_not_admin()) {
                                 document.querySelector('.custom-actions').classList.add('hide');
                                 const element = document.querySelector('[data-label="modifier"]');
