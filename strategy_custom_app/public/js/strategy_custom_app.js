@@ -1,6 +1,6 @@
 $(document).ready(function (){
     hide_action_button_help_me()
-    hide_create_workspace_and_edit()
+    // hide_create_workspace_and_edit()
     hide_dashboard_menu()
     hide_dashboard_chart_menu_dropdown()
     hide_pagination_2500()
@@ -24,7 +24,7 @@ function hide_pagination_2500() {
 frappe.router.on('change', function () {
     
     hide_action_button_help_me()
-    hide_create_workspace_and_edit()
+    // hide_create_workspace_and_edit()
     hide_dashboard_menu()
     hide_dashboard_chart_menu_dropdown()
 });
@@ -48,53 +48,53 @@ function hide_action_button_help_me(){
     
 }    
 
-function hide_create_workspace_and_edit(){
-    home_page_url = ['home', 'Workspaces/Home']
-    if (frappe.get_route()){
-        if (home_page_url.includes(frappe.get_route().join('/'))) {
-            setTimeout(() => {
-                if (check_user_is_not_admin()) {
-                    document.querySelector('.custom-actions').classList.add('hide');
-                    const element = document.querySelector('[data-label="modifier"]');
-                    if (element) {
-                        element.classList.add('hide');
-                    }
-                    const element2 = document.querySelector('[data-label="New"]');
-                    if (element2) {
-                        element2.classList.add('hide');
-                    } 
-                }
-            }, 25);
-            const observer = new MutationObserver((mutationsList) => {
-                for (const mutation of mutationsList) {
-                    if (mutation.type === 'childList') {
-                        const button = document.querySelector('button[data-label="Create%20Workspace"]');
-                        const element = document.querySelector('[data-label="modifier"]');
-                        const element2 = document.querySelector('[data-label="New"]');
+// function hide_create_workspace_and_edit(){
+//     home_page_url = ['home', 'Workspaces/Home']
+//     if (frappe.get_route()){
+//         if (home_page_url.includes(frappe.get_route().join('/'))) {
+//             setTimeout(() => {
+//                 if (check_user_is_not_admin()) {
+//                     document.querySelector('.custom-actions').classList.add('hide');
+//                     const element = document.querySelector('[data-label="modifier"]');
+//                     if (element) {
+//                         element.classList.add('hide');
+//                     }
+//                     const element2 = document.querySelector('[data-label="New"]');
+//                     if (element2) {
+//                         element2.classList.add('hide');
+//                     } 
+//                 }
+//             }, 25);
+//             const observer = new MutationObserver((mutationsList) => {
+//                 for (const mutation of mutationsList) {
+//                     if (mutation.type === 'childList') {
+//                         const button = document.querySelector('button[data-label="Create%20Workspace"]');
+//                         const element = document.querySelector('[data-label="modifier"]');
+//                         const element2 = document.querySelector('[data-label="New"]');
     
-                        if (button || element || element2) {
-                            if (check_user_is_not_admin()) {
-                                document.querySelector('.custom-actions').classList.add('hide');
-                                const element = document.querySelector('[data-label="modifier"]');
-                                if (element) {
-                                    element.classList.add('hide');
-                                }
-                                const element2 = document.querySelector('[data-label="New"]');
-                                if (element2) {
-                                    element2.classList.add('hide');
-                                } 
-                            }
-                            observer.disconnect();
-                            break;
-                        }
-                    }
-                }
-            });
-            observer.observe(document.body, { childList: true, subtree: true });
-        }
-    }
+//                         if (button || element || element2) {
+//                             if (check_user_is_not_admin()) {
+//                                 document.querySelector('.custom-actions').classList.add('hide');
+//                                 const element = document.querySelector('[data-label="modifier"]');
+//                                 if (element) {
+//                                     element.classList.add('hide');
+//                                 }
+//                                 const element2 = document.querySelector('[data-label="New"]');
+//                                 if (element2) {
+//                                     element2.classList.add('hide');
+//                                 } 
+//                             }
+//                             observer.disconnect();
+//                             break;
+//                         }
+//                     }
+//                 }
+//             });
+//             observer.observe(document.body, { childList: true, subtree: true });
+//         }
+//     }
     
-}
+// }
 
 function hide_dashboard_menu(){
     if (frappe.get_route()){
