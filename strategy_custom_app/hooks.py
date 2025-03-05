@@ -236,4 +236,5 @@ fixtures = [
     "Workflow State",
     "Workflow Action Master",
     "Custom DocPerm",
+    # "Custom HTML Block",
 ]

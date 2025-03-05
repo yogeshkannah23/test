@@ -103,6 +103,9 @@ input[type=text]:focus{
   [data-fieldtype="Check"]{
     height:none !important;
   }
+  [data-label="Discard"] {
+    color: black;
+  }
 /* list page */
 
 .layout-main-section.frappe-card {
