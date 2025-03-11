@@ -4,9 +4,16 @@ $(document).ready(function (){
     hide_dashboard_menu()
     hide_dashboard_chart_menu_dropdown()
     hide_pagination_2500()
+    full_width_container()
 });
 
-
+function full_width_container() {
+    $(document).ready(function() {
+        let fullwidth = JSON.parse(localStorage.container_fullwidth || "true");
+        localStorage.container_fullwidth = fullwidth;
+        $(document.body).toggleClass("full-width", fullwidth);
+    });
+}
 function hide_pagination_2500() {
     const observer = new MutationObserver((mutationsList) => {
         for (const mutation of mutationsList) {
