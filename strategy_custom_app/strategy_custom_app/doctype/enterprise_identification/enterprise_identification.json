@@ -1,0 +1,366 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "ENP-IDN-.YYYY.-.MM.-.DD.-.####",
+ "creation": "2025-03-12 13:11:03.372861",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "general_information_tab",
+  "company_address",
+  "section_break_bkcd",
+  "latitude",
+  "longitude",
+  "column_break_oyjr",
+  "region",
+  "municipality",
+  "section_break_ouwb",
+  "section",
+  "ilot",
+  "column_break_nejy",
+  "lot",
+  "cadastral_parcel_number",
+  "activity_identification_tab",
+  "name_or_trade_name",
+  "photos_and_images",
+  "column_break_ruab",
+  "geographical_location",
+  "other_information",
+  "section_break_jt4q",
+  "type_of_land",
+  "built_up_land_section",
+  "pada_number",
+  "column_break_2nsu",
+  "door_number",
+  "section_break_vg1b",
+  "type_of_occupied_premises",
+  "building_section",
+  "building_number",
+  "column_break_5ktd",
+  "level_ground_floor_1st_floor__10th_floor_etc",
+  "schedule_an_appointment_tab",
+  "name_or_trade_name_1",
+  "email_address",
+  "date_and_time_of_the_appointment",
+  "column_break_v6oo",
+  "respondents_phone_number",
+  "managers_phone_number",
+  "workflow_details_tab",
+  "cadastral_parent",
+  "section_break_lxf9",
+  "investigation_time",
+  "investigation_completion_time",
+  "column_break_ik17",
+  "investigator_name",
+  "investigator_email",
+  "section_break_etwz",
+  "survey_admin__check_carried_out_time",
+  "survey_admin_check_completed_time",
+  "column_break_24nr",
+  "survey_admin_email",
+  "survey_admin_name"
+ ],
+ "fields": [
+  {
+   "fieldname": "general_information_tab",
+   "fieldtype": "Tab Break",
+   "label": "General information"
+  },
+  {
+   "fetch_from": "cadastral_parcel.cadastral_parcel_address",
+   "fieldname": "company_address",
+   "fieldtype": "Small Text",
+   "label": "Company address"
+  },
+  {
+   "fieldname": "section_break_bkcd",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fetch_from": "cadastral_parcel.latitude",
+   "fieldname": "latitude",
+   "fieldtype": "Data",
+   "label": "Latitude"
+  },
+  {
+   "fetch_from": "cadastral_parcel.longitude",
+   "fieldname": "longitude",
+   "fieldtype": "Data",
+   "label": "Longitude"
+  },
+  {
+   "fieldname": "column_break_oyjr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "cadastral_parcel.region",
+   "fieldname": "region",
+   "fieldtype": "Link",
+   "label": "Region",
+   "options": "Region"
+  },
+  {
+   "fetch_from": "cadastral_parcel.municipality",
+   "fieldname": "municipality",
+   "fieldtype": "Link",
+   "label": "Municipality",
+   "options": "Municipality"
+  },
+  {
+   "fieldname": "section_break_ouwb",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fetch_from": "cadastral_parcel.section",
+   "fieldname": "section",
+   "fieldtype": "Data",
+   "label": "Section"
+  },
+  {
+   "fetch_from": "cadastral_parcel.ilots",
+   "fieldname": "ilot",
+   "fieldtype": "Data",
+   "label": "Ilot"
+  },
+  {
+   "fieldname": "column_break_nejy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "cadastral_parcel.lots",
+   "fieldname": "lot",
+   "fieldtype": "Data",
+   "label": "Lot"
+  },
+  {
+   "fetch_from": "cadastral_parcel.cadastral_parcel_number",
+   "fieldname": "cadastral_parcel_number",
+   "fieldtype": "Data",
+   "label": "Cadastral Parcel Number"
+  },
+  {
+   "fieldname": "activity_identification_tab",
+   "fieldtype": "Tab Break",
+   "label": "Activity identification"
+  },
+  {
+   "fieldname": "name_or_trade_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name or trade name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "photos_and_images",
+   "fieldtype": "Attach Image",
+   "label": "Photos and Images"
+  },
+  {
+   "fieldname": "column_break_ruab",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "geographical_location",
+   "fieldtype": "Data",
+   "label": "Geographical location"
+  },
+  {
+   "fieldname": "other_information",
+   "fieldtype": "Data",
+   "label": "Other information"
+  },
+  {
+   "fieldname": "section_break_jt4q",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "type_of_land",
+   "fieldtype": "Select",
+   "label": "Type of land",
+   "options": "\nNu\nB\u00e2ti"
+  },
+  {
+   "fieldname": "built_up_land_section",
+   "fieldtype": "Section Break",
+   "label": "Built up land"
+  },
+  {
+   "fieldname": "column_break_2nsu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "door_number",
+   "fieldtype": "Data",
+   "label": "Door number",
+   "read_only_depends_on": "eval: doc.type_of_land !== 'B\u00e2ti'"
+  },
+  {
+   "fieldname": "section_break_vg1b",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "type_of_occupied_premises",
+   "fieldtype": "Select",
+   "label": "Type of occupied premises",
+   "options": "\nImmeuble\nVilla\nUsine",
+   "read_only_depends_on": "eval: doc.type_of_land !== 'B\u00e2ti'"
+  },
+  {
+   "fieldname": "building_section",
+   "fieldtype": "Section Break",
+   "label": "Building"
+  },
+  {
+   "fieldname": "building_number",
+   "fieldtype": "Data",
+   "label": "Building number",
+   "read_only_depends_on": "eval:doc.type_of_occupied_premises !== \"Immeuble\""
+  },
+  {
+   "fieldname": "column_break_5ktd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_ground_floor_1st_floor__10th_floor_etc",
+   "fieldtype": "Data",
+   "label": "Level (Ground Floor, 1st Floor, ..., 10th Floor, etc.)",
+   "read_only_depends_on": "eval:doc.type_of_occupied_premises !== \"Immeuble\""
+  },
+  {
+   "fieldname": "schedule_an_appointment_tab",
+   "fieldtype": "Tab Break",
+   "label": "Schedule an appointment"
+  },
+  {
+   "fieldname": "name_or_trade_name_1",
+   "fieldtype": "Data",
+   "label": "Name or trade name 1"
+  },
+  {
+   "fieldname": "email_address",
+   "fieldtype": "Data",
+   "label": "Email address"
+  },
+  {
+   "fieldname": "date_and_time_of_the_appointment",
+   "fieldtype": "Datetime",
+   "label": "Date and time of the appointment"
+  },
+  {
+   "fieldname": "column_break_v6oo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "respondents_phone_number",
+   "fieldtype": "Phone",
+   "label": "Respondents phone number"
+  },
+  {
+   "fieldname": "managers_phone_number",
+   "fieldtype": "Data",
+   "label": "Managers phone number"
+  },
+  {
+   "fieldname": "workflow_details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Workflow details"
+  },
+  {
+   "fieldname": "section_break_lxf9",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "investigation_time",
+   "fieldtype": "Datetime",
+   "label": "Investigation Time"
+  },
+  {
+   "fieldname": "investigation_completion_time",
+   "fieldtype": "Datetime",
+   "label": "Investigation Completion Time"
+  },
+  {
+   "fieldname": "column_break_ik17",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "investigator_email.full_name",
+   "fieldname": "investigator_name",
+   "fieldtype": "Data",
+   "label": "Investigator Name"
+  },
+  {
+   "fieldname": "investigator_email",
+   "fieldtype": "Link",
+   "label": "Investigator Email",
+   "options": "User"
+  },
+  {
+   "fieldname": "section_break_etwz",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "survey_admin__check_carried_out_time",
+   "fieldtype": "Datetime",
+   "label": "Survey Admin  Check Carried Out Time"
+  },
+  {
+   "fieldname": "survey_admin_check_completed_time",
+   "fieldtype": "Datetime",
+   "label": "Survey Admin Check Completed Time"
+  },
+  {
+   "fieldname": "survey_admin_email",
+   "fieldtype": "Link",
+   "label": "Survey Admin Email",
+   "options": "User"
+  },
+  {
+   "fetch_from": "survey_admin_email.full_name",
+   "fieldname": "survey_admin_name",
+   "fieldtype": "Data",
+   "label": "Survey Admin Name"
+  },
+  {
+   "fieldname": "column_break_24nr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pada_number",
+   "fieldtype": "Data",
+   "label": "PADA Number",
+   "read_only_depends_on": "eval: doc.type_of_land !== 'B\u00e2ti'"
+  },
+  {
+   "fieldname": "cadastral_parent",
+   "fieldtype": "Link",
+   "label": "Cadastral Parcel",
+   "options": "Cadastral Parcel"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-03-12 15:22:13.104952",
+ "modified_by": "Administrator",
+ "module": "Strategy Custom App",
+ "name": "Enterprise Identification",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
