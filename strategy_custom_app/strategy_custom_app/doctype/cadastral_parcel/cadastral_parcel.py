@@ -55,14 +55,23 @@ def short_set_details(args):
         frappe.db.commit()
 
 @frappe.whitelist()
-def get_enterpresis(parent):
-	enterprises = frappe.db.get_list(
-		"Enterprise",
-		filters={"cadastral_parent": parent},
-		fields=["name", "name_or_business_name"]
-	)
-
-	return {'enterprises': enterprises, "flag": len(enterprises) > 0}
+def get_enterpresis_and_identification(parent):
+    result = {}
+    enterprises = frappe.db.get_list(
+        "Enterprise",
+        filters={"cadastral_parent": parent},
+        fields=["name", "name_or_business_name"]
+    )
+    result['enterprises'] = {'enterprises': enterprises, "flag": len(enterprises) > 0}
+    enterprises_identification = frappe.db.get_list(
+        "Enterprise Identification",
+        filters={"cadastral_parent": parent},
+        fields=["name", "name_or_trade_name"]
+    )
+    result['enterprise_identification'] = {'enterprises': enterprises_identification, "flag": len(enterprises_identification) > 0}
+	
+    
+    return result
 
     
 
