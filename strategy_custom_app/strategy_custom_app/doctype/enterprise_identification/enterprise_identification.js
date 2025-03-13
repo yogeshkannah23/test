@@ -3,36 +3,35 @@
 
 frappe.ui.form.on("Enterprise Identification", {
 	refresh(frm) {
-        frm.fields_dict && Object.keys(frm.fields_dict).forEach(field => {
-            if (field.df.read_only){
-                make_read_only_jquery(field)
-            }
-            if (editableFields.includes(field)) {
-            }
-        });
+
+        
 	},
+    name_or_trade_name(frm) {
+        frm.set_value('name_or_trade_name_1', frm.doc.name_or_trade_name);
+    },
+    cadastral_parent(frm) {
+        if (frm.doc.cadastral_parent) {
+            frappe.call({
+                method: 'frappe.client.get',
+                args: {
+                    doctype: 'Cadastral Parcel',
+                    name: frm.doc.cadastral_parent
+                },
+                callback: function(r) {
+                    if (r.message) {
+                        let ca = r.message;
+                        frm.set_value('company_address', ca.cadastral_parcel_address);
+                        frm.set_value('latitude', ca.latitude);
+                        frm.set_value('longitude', ca.longitude);
+                        frm.set_value('region', ca.region);
+                        frm.set_value('municipality', ca.municipality);
+                        frm.set_value('section', ca.section);
+                        frm.set_value('lot', ca.lot);
+                        frm.set_value('ilot', ca.ilot);
+                        frm.set_value('cadastral_parcel_number', ca.cadastral_parcel_number);
+                    }
+                }
+            });
+        }
+    }
 });
-
-
-function make_read_only_jquery(field){
-    
-    $(document).ready(function () {
-        read_only_sigici_field = field.fieldname
-        label_text = field.label
-
-        if (field.hasOwnProperty('translate')){
-            label_text = field.translate
-        }
-        let sigiciDiv = $(`[data-fieldname="${read_only_sigici_field}"]`);
-        if (sigiciDiv.length) {
-            if (!sigiciDiv.find('label.control-label').html().trim()){
-                let lable = sigiciDiv.find('label.control-label')
-                lable.html(label_text)
-            }
-            sigiciDiv.removeClass('hide-control');
-            sigiciDiv.find('.control-input').css('display', 'none');
-            sigiciDiv.find('.control-input').css('display', 'none');
-            sigiciDiv.find('.control-value').removeAttr('style');
-        }
-    });
-}

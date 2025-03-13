@@ -47,6 +47,8 @@
   "managers_phone_number",
   "workflow_details_tab",
   "cadastral_parent",
+  "column_break_thog",
+  "status",
   "section_break_lxf9",
   "investigation_time",
   "investigation_completion_time",
@@ -234,7 +236,7 @@
   {
    "fieldname": "name_or_trade_name_1",
    "fieldtype": "Data",
-   "label": "Name or trade name 1"
+   "label": "Name or trade name"
   },
   {
    "fieldname": "email_address",
@@ -242,6 +244,7 @@
    "label": "Email address"
   },
   {
+   "default": "Now",
    "fieldname": "date_and_time_of_the_appointment",
    "fieldtype": "Datetime",
    "label": "Date and time of the appointment"
@@ -251,14 +254,18 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "+225-",
    "fieldname": "respondents_phone_number",
    "fieldtype": "Phone",
-   "label": "Respondents phone number"
+   "label": "Respondents phone number",
+   "reqd": 1
   },
   {
+   "default": "+225-",
    "fieldname": "managers_phone_number",
-   "fieldtype": "Data",
-   "label": "Managers phone number"
+   "fieldtype": "Phone",
+   "label": "Managers phone number",
+   "reqd": 1
   },
   {
    "fieldname": "workflow_details_tab",
@@ -336,11 +343,21 @@
    "fieldtype": "Link",
    "label": "Cadastral Parcel",
    "options": "Cadastral Parcel"
+  },
+  {
+   "fieldname": "column_break_thog",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending Verification\nSubmitted\nCancelled"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-12 15:22:13.104952",
+ "modified": "2025-03-13 11:39:17.743427",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise Identification",
