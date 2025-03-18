@@ -31,7 +31,7 @@ frappe.ui.form.on("Cadastral Parcel", {
         update_read_only(frm)
         refresh_field('enterprise')
         frappe.call({
-            method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_enterpresis",
+            method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_enterpresis_and_identification",
             args: { 'parent': frm.doc.name },
             async: false,
             callback: function (r) {
@@ -43,6 +43,15 @@ frappe.ui.form.on("Cadastral Parcel", {
         });
 
         $('button[data-fieldname="add_a_company"]').css({
+            'background-color':'#171717', 
+            'color': 'white',
+            'border': 'none',
+            'border-radius': '5px',
+            'padding': '10px 10px',
+            'cursor': 'pointer',
+            'float': 'right',
+        });
+        $('button[data-fieldname="add_a_company_identification"]').css({
             'background-color':'#171717', 
             'color': 'white',
             'border': 'none',
@@ -96,6 +105,11 @@ frappe.ui.form.on("Cadastral Parcel", {
     },
     add_a_company: function(frm) {
         frappe.new_doc('Enterprise', {
+            cadastral_parent: frm.doc.name,
+        })
+    },
+    add_a_company_identification: function(frm){
+        frappe.new_doc('Enterprise Identification', {
             cadastral_parent: frm.doc.name,
         })
     },
