@@ -31,8 +31,29 @@ frappe.listview_settings['Cadastral Parcel'] = {
             listview.page.add_menu_item(__('Mass assignment of investigations to a team'), function() {
                 let selected_docs = listview.get_checked_items();
                 let filters = listview.filter_area.get();
+                let sort_by = listview.sort_by
+                let sort_order = listview.sort_order
                 if (filters.length > 0) {
-                    frappe.prompt([{
+                    frappe.prompt([
+                    {
+                        fieldname: "start_plot_number",
+                        fieldtype: "Int",
+                        label: __("Start Plot Number"),
+                    },
+                    {
+                        fieldname: "column_break_2",
+                        fieldtype: "Column Break",
+                    },
+                    {
+                        fieldname: "end_plot_number",
+                        fieldtype: "Int",
+                        label: __("End Plot Number"),
+                    },
+                    {
+                        fieldname: "section_2",
+                        fieldtype: "Section Break",
+                    },
+                    {
                         fieldtype: 'Table MultiSelect',
                         label: 'SAID Chiefs',
                         fieldname: 'said_chiefs',
@@ -54,8 +75,17 @@ frappe.listview_settings['Cadastral Parcel'] = {
                         options: "Cadastral Emails"
                     }], function(values) {
                         let args = {
-                            filters: filters
+                            filters: filters,
+                            sort_by: sort_by,
+                            sort_order: sort_order
                         };
+
+                        if (values.start_plot_number){
+                            args.start_plot_number = values.start_plot_number;
+                        }
+                        if (values.end_plot_number){
+                            args.end_plot_number = values.end_plot_number;
+                        }
                         if (values.said_chiefs && values.said_chiefs.length > 0) {
                             args.said_chiefs = values.said_chiefs;
                         }

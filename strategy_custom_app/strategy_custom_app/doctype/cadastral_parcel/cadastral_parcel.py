@@ -186,12 +186,17 @@ def fetch_cadastral_layers(lots):
         return None
 
 @frappe.whitelist()
-def bulk_update_multi_select(filters, said_chiefs=[], supervisors=[], investigators=[], plate_investigators=[]):
+def bulk_update_multi_select(filters, sort_by, sort_order, start_plot_number, end_plot_number, said_chiefs=[], supervisors=[], investigators=[], plate_investigators=[]):
     cleaned_str = re.sub(r'\["Cadastral Parcel",', '[', filters)
     filters = json.loads(cleaned_str)
     frappe_filters = {f[0]: f[2] for f in filters}
-    doc_list = frappe.db.get_all("Cadastral Parcel", filters=frappe_filters, fields=["name", "municipality", "section", "cadastral_parcel"])
+    doc_list = frappe.db.get_all(
+        "Cadastral Parcel", 
+        filters=frappe_filters, 
+        fields=["name", "municipality", "section", "cadastral_parcel"], 
+        order_by=f"{sort_by} {sort_order}")
 
+    doc_list = doc_list[int(start_plot_number):int(end_plot_number)]
     said_chiefs_data = json.loads(said_chiefs) if isinstance(said_chiefs, str) else said_chiefs
     supervisors_data = json.loads(supervisors) if isinstance(supervisors, str) else supervisors
     investigators_data = json.loads(investigators) if isinstance(investigators, str) else investigators
