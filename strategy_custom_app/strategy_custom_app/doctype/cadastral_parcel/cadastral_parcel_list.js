@@ -27,95 +27,122 @@ frappe.listview_settings['Cadastral Parcel'] = {
         for (const role of roles) {
             userLists[role] = await get_user_list(role);
         }
-        if (frappe.user_roles && frappe.user_roles.includes('Survey Admin')){
-            listview.page.add_menu_item(__('Mass assignment of investigations to a team'), function() {
-                let selected_docs = listview.get_checked_items();
-                let filters = listview.filter_area.get();
-                let sort_by = listview.sort_by
-                let sort_order = listview.sort_order
-                if (filters.length > 0) {
-                    frappe.prompt([
-                    {
-                        fieldname: "start_plot_number",
-                        fieldtype: "Int",
-                        label: __("Start Plot Number"),
-                    },
-                    {
-                        fieldname: "column_break_2",
-                        fieldtype: "Column Break",
-                    },
-                    {
-                        fieldname: "end_plot_number",
-                        fieldtype: "Int",
-                        label: __("End Plot Number"),
-                    },
-                    {
-                        fieldname: "section_2",
-                        fieldtype: "Section Break",
-                    },
-                    {
-                        fieldtype: 'Table MultiSelect',
-                        label: 'SAID Chiefs',
-                        fieldname: 'said_chiefs',
-                        options: "Cadastral Emails",
-                    }, {
-                        fieldtype: 'Table MultiSelect',
-                        label: 'Supervisors',
-                        fieldname: 'supervisors',
-                        options: "Cadastral Emails"
-                    }, {
-                        fieldtype: 'Table MultiSelect',
-                        label: 'Investigators',
-                        fieldname: 'investigators',
-                        options: "Cadastral Emails"
-                    }, {
-                        fieldtype: 'Table MultiSelect',
-                        label: 'Tax Agent Investigators',
-                        fieldname: 'plate_investigators',
-                        options: "Cadastral Emails"
-                    }], function(values) {
-                        let args = {
-                            filters: filters,
-                            sort_by: sort_by,
-                            sort_order: sort_order
-                        };
 
-                        if (values.start_plot_number){
-                            args.start_plot_number = values.start_plot_number;
-                        }
-                        if (values.end_plot_number){
-                            args.end_plot_number = values.end_plot_number;
-                        }
-                        if (values.said_chiefs && values.said_chiefs.length > 0) {
-                            args.said_chiefs = values.said_chiefs;
-                        }
-                    
-                        if (values.supervisors && values.supervisors.length > 0) {
-                            args.supervisors = values.supervisors;
-                        }
-                    
-                        if (values.investigators && values.investigators.length > 0) {
-                            args.investigators = values.investigators;
-                        }
-                    
-                        if (values.plate_investigators && values.plate_investigators.length > 0) {
-                            args.plate_investigators = values.plate_investigators;
-                        }
-                        frappe.call({
-                            method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.bulk_update_multi_select',
-                            args: args,
-                            callback: function(r) {
-                                if (r.message) {
-                                    listview.refresh();
-                                }
+        let filters = listview.filter_area.get();
+        frappe.call({
+            method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcel_count',
+            args: {'filters': filters},
+            async: true,
+            callback: function(r) {
+                if (r.message) {
+                    unassigned_parcel_count = r.message['unassigned_parcel_count']
+                    filtered_parcel_count = r.message['filter_parcel_count']
+
+                    if (frappe.user_roles && frappe.user_roles.includes('Survey Admin')){
+                        listview.page.add_menu_item(__('Mass assignment of investigations to a team'), function() {
+                            let selected_docs = listview.get_checked_items();
+                            
+                            let sort_by = listview.sort_by
+                            let sort_order = listview.sort_order
+
+                            if (filters.length > 0) {
+                                frappe.prompt([
+                                {
+                                    fieldname: "start_plot_number",
+                                    fieldtype: "Int",
+                                    label: __("Start Plot Number"),
+                                },
+                                {
+                                    fieldname: "total_number_parcel",
+                                    fieldtype: "Int",
+                                    label: __("Total Number Parcel"),
+                                    default: filtered_parcel_count
+                                },
+                                {
+                                    fieldname: "column_break_2",
+                                    fieldtype: "Column Break",
+                                },
+                                {
+                                    fieldname: "end_plot_number",
+                                    fieldtype: "Int",
+                                    label: __("End Plot Number"),
+                                },
+                                {
+                                    fieldname: "unassigned_parcel",
+                                    fieldtype: "Int",
+                                    label: __("Unassigned Parcel"),
+                                    default: unassigned_parcel_count
+                                },
+                                {
+                                    fieldname: "section_2",
+                                    fieldtype: "Section Break",
+                                },
+                                {
+                                    fieldtype: 'Table MultiSelect',
+                                    label: 'SAID Chiefs',
+                                    fieldname: 'said_chiefs',
+                                    options: "Cadastral Emails",
+                                }, {
+                                    fieldtype: 'Table MultiSelect',
+                                    label: 'Supervisors',
+                                    fieldname: 'supervisors',
+                                    options: "Cadastral Emails"
+                                }, {
+                                    fieldtype: 'Table MultiSelect',
+                                    label: 'Investigators',
+                                    fieldname: 'investigators',
+                                    options: "Cadastral Emails"
+                                }, {
+                                    fieldtype: 'Table MultiSelect',
+                                    label: 'Tax Agent Investigators',
+                                    fieldname: 'plate_investigators',
+                                    options: "Cadastral Emails"
+                                }], function(values) {
+                                    let args = {
+                                        filters: filters,
+                                        sort_by: sort_by,
+                                        sort_order: sort_order
+                                    };
+                                    if (values.start_plot_number){
+                                        args.start_plot_number = values.start_plot_number;
+                                    }
+                                    if (values.end_plot_number){
+                                        args.end_plot_number = values.end_plot_number;
+                                    }
+                                    if (values.said_chiefs && values.said_chiefs.length > 0) {
+                                        args.said_chiefs = values.said_chiefs;
+                                    }
+                                
+                                    if (values.supervisors && values.supervisors.length > 0) {
+                                        args.supervisors = values.supervisors;
+                                    }
+                                
+                                    if (values.investigators && values.investigators.length > 0) {
+                                        args.investigators = values.investigators;
+                                    }
+                                
+                                    if (values.plate_investigators && values.plate_investigators.length > 0) {
+                                        args.plate_investigators = values.plate_investigators;
+                                    }
+                                    frappe.call({
+                                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.bulk_update_multi_select',
+                                        args: args,
+                                        callback: function(r) {
+                                            if (r.message) {
+                                                listview.refresh();
+                                            }
+                                        }
+                                    });
+                                });
+                            } else {
+                                frappe.msgprint(__('Please select the appropriate filter to update.'));
                             }
                         });
-                    });
-                } else {
-                    frappe.msgprint(__('Please select the appropriate filter to update.'));
+                    }
                 }
-            });
-        }
+            }
+        });
+        
 
         
         cur_list.page.menu.find('[data-label="Mass%20assignment%20of%20investigations%20to%20a%20team"]').on('click', function() {
