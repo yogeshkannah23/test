@@ -318,3 +318,27 @@ def create_cadastrals(region, municipality, section=None, lots=None, ilots=None,
                         queue='long',
                         timeout=600
                         )
+    
+@frappe.whitelist()
+def get_parcel_count(filters):
+   
+    filters = filters.replace(",false", "")
+    filters = json.loads(filters)
+    
+    filter_parcel_count = frappe.db.count(
+            "Cadastral Parcel", 
+            filters=filters,
+        )
+    
+    if "assigned" not in filters:
+        filters.append(["Cadastral Parcel","assigned","=","No"])
+
+    unassigned_parcel_count = frappe.db.count(
+        "Cadastral Parcel",
+        filters=filters
+    )
+    
+    return {
+        'unassigned_parcel_count': unassigned_parcel_count,
+        'filter_parcel_count': filter_parcel_count
+    }
