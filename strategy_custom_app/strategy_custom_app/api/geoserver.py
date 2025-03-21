@@ -121,6 +121,7 @@ def get_request(region, data, municipality):
             "region": region,
             "municipality": municipality,
             "cadastral_parcel_number": check_field_data_is_not_nan(data, num_parcel),
+            "cadastral_parcel_address": get_address(latitude, longitude)
         }
 
 
