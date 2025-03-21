@@ -15,7 +15,9 @@ GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
 
-def sync_cadastral_data_from_geoserver(layer_name, municipality):
+def sync_cadastral_data_from_geoserver(args):
+    layer_name = args['layer_name']
+    municipality = args['municipality']
     url = get_api_data_from_municipality(layer_name)
     if url:
         response = get_data_from_api(url)
