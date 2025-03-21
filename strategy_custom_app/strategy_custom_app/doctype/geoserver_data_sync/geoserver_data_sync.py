@@ -9,7 +9,7 @@ from strategy_custom_app.strategy_custom_app.api.update_cadastral_from_geoserver
 class GeoserverDataSync(Document):
 	def validate(self):
 		
-		frappe.enqueue('strategy_custom_app.strategy_custom_app.strategy_custom_app.api.update_cadastral_from_geoserver.sync_cadastral_data_from_geoserver', 
+		frappe.enqueue('strategy_custom_app.strategy_custom_app.api.update_cadastral_from_geoserver.sync_cadastral_data_from_geoserver', 
 				args={'layer_name': self.layer_name,
 						'municipality': self.municipality
 				},
