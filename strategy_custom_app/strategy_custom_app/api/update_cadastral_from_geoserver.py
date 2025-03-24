@@ -47,17 +47,19 @@ def sync_cadastral_data_from_geoserver(args):
                                 coordinates = get_avreage_latitude(updated_layer_data, geom ,num_parcel, code, srs)
                                 if coordinates:
                                     longitude,latitude = coordinates[0],coordinates[1]
-                                doc = frappe.get_last_doc("Cadastral Parcel")
-                                doc.section = updated_layer_data[section_name]
-                                doc.lots = updated_layer_data[lots_name]
-                                doc.ilots = updated_layer_data[ilots_name]
-                                doc.cadastral_parcel = updated_layer_data[code]
-                                doc.cadastral_parcel_number = (
-                                        updated_layer_data[num_parcel].astype(str) + " " + updated_layer_data[code].astype(str)
-                                    )
+                                doc = frappe.get_doc("Cadastral Parcel", data['name'])
+
+                                doc.section = updated_layer_data[section_name].iloc[0] if not updated_layer_data[section_name].isna().iloc[0] else ''
+                                doc.lots = updated_layer_data[lots_name].iloc[0] if not updated_layer_data[lots_name].isna().iloc[0] else  ''
+                                doc.ilots = updated_layer_data[ilots_name].iloc[0] if not updated_layer_data[ilots_name].isna().iloc[0] else ''
+                                doc.cadastral_parcel = updated_layer_data[code].iloc[0] if not updated_layer_data[code].isna().iloc[0] else ''
+                                num_parcel_par = updated_layer_data[num_parcel].iloc[0] if not updated_layer_data[num_parcel].isna().iloc[0] else ''
+                                code_par = updated_layer_data[code].iloc[0] if not updated_layer_data[code].isna().iloc[0] else ''
+
+                                doc.cadastral_parcel_number = num_parcel_par.astype(str)+" "+code_par
                                 doc.longitude = longitude
                                 doc.latitude = latitude
-                                doc.cadastral_parcel_address = get_address(latitude, longitude)
+                                doc.cadastral_parcel_address = get_address(latitude, longitude)[0]
 
                                 doc.db_update()
                                 frappe.db.commit() 
