@@ -60,13 +60,12 @@ def sync_cadastral_data_from_geoserver(args):
                                 doc.cadastral_parcel_address = get_address(latitude, longitude)
 
                                 doc.db_update()
-
-
-
+                                frappe.db.commit() 
                 except Exception as e:
+                    frappe.db.rollback()
                     frappe.log("Exception occurred while updating the cadastral parcel")
 
-
+                
 
 
 
