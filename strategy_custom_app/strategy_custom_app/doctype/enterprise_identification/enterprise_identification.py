@@ -9,7 +9,8 @@ class EnterpriseIdentification(Document):
 
 	def validate(self):
 		self.update_workflow_details()
-
+		self.validate_dublicate_entry()
+		
 	def update_workflow_details(self):
 		user = frappe.get_user()
 		
@@ -28,3 +29,13 @@ class EnterpriseIdentification(Document):
 			self.investigation_completion_time = cur_date_time
 			self.investigator_name = full_name
 			self.investigator_email = email
+
+	def validate_dublicate_entry(self):
+		enterprises_identification = frappe.db.sql(f""" 
+				SELECT name_or_trade_name 
+    			FROM `tabEnterprise Identification` tei 
+    			WHERE tei.cadastral_parent = '{self.cadastral_parent}' AND tei.name_or_trade_name = '{self.name_or_trade_name}' 
+		""")
+
+		if enterprises_identification:
+			frappe.throw("The 'Name or Trade Name' already exists for this enterprise identification under the given cadastral parcel.")
