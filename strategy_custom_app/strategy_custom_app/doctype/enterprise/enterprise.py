@@ -41,11 +41,12 @@ class Enterprise(Document):
         self.update_workflow_details()
 
     def validate_duplicate_entry(self):
-        enterprises = frappe.db.sql(f""" SELECT name_or_business_name
-                                         from tabEnterprise te 
-                                         where te.cadastral_parent = '{self.cadastral_parent }' and te.name_or_business_name = '{self.name_or_business_name}' """)
-        if enterprises:
-            frappe.throw("The 'Name or Business Name' already exists for this enterprise under the given cadastral parcel")
+        if not self._doc_before_save:
+            enterprises = frappe.db.sql(f""" SELECT name_or_business_name
+                                            from tabEnterprise te 
+                                            where te.cadastral_parent = '{self.cadastral_parent }' and te.name_or_business_name = '{self.name_or_business_name}' """)
+            if enterprises:
+                frappe.throw(_("The 'Name or Business Name' already exists for this enterprise under the given cadastral parcel"))
        
     def on_update(self):
         self.mail_notification()
