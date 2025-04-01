@@ -3,6 +3,7 @@
 
 import frappe
 from frappe.model.document import Document
+from frappe import _
 
 
 class EnterpriseIdentification(Document):
@@ -31,11 +32,12 @@ class EnterpriseIdentification(Document):
 			self.investigator_email = email
 
 	def validate_dublicate_entry(self):
-		enterprises_identification = frappe.db.sql(f""" 
-				SELECT name_or_trade_name 
-    			FROM `tabEnterprise Identification` tei 
-    			WHERE tei.cadastral_parent = '{self.cadastral_parent}' AND tei.name_or_trade_name = '{self.name_or_trade_name}' 
-		""")
+		if not self._doc_before_save:
+			enterprises_identification = frappe.db.sql(f""" 
+					SELECT name_or_trade_name 
+					FROM `tabEnterprise Identification` tei 
+					WHERE tei.cadastral_parent = '{self.cadastral_parent}' AND tei.name_or_trade_name = '{self.name_or_trade_name}' 
+			""")
 
-		if enterprises_identification:
-			frappe.throw("The 'Name or Trade Name' already exists for this enterprise identification under the given cadastral parcel.")
+			if enterprises_identification:
+				frappe.throw(_("The 'Name or Trade Name' already exists for this enterprise identification under the given cadastral parcel."))
