@@ -1,4 +1,5 @@
 import frappe
+import json
 from .constant import upload_multiple_files, save_file, create_doc, get_file, update_doc
 
 from datetime import datetime, timezone
@@ -40,7 +41,7 @@ def create_document(doctype, detail, files):
 
     
 
-def get_documents(doctype_name, fields, filters):
+def get_documents(doctype_name, fields, filters=[]):
 
     parent_data_list = frappe.get_list(doctype_name, fields=fields, filters=filters)
     data = []
@@ -98,3 +99,36 @@ def oauth_interspection_endpoint(token):
     
     return {"active": is_active}
         
+
+@frappe.whitelist(allow_guest=True)
+def enterprise_with_cadastrals(doctype, fields=None, filters=None):
+    """
+    Custom API to get enterprise with cadastrals.
+
+    Args:
+        doctype (str): The target DocType.
+        detail (dict): The detail for the new document.
+
+    Returns:
+        dict: The newly created document.
+    """
+
+    method = frappe.local.request.method.upper()
+    if method.upper() == "GET":
+        return get_documents_with_cadastrals(doctype, fields, filters)
+
+
+def get_documents_with_cadastrals(doctype_name, fields, filters):
+
+    parent_data_list = frappe.get_list(doctype_name, fields=fields, filters=filters)
+    data = []
+    temp_fields = json.loads(fields)
+    temp_fields.append('cadastral_parent')
+    for parent in parent_data_list:
+        doc = frappe.get_doc(doctype_name, parent.name)
+
+        parent_data = {key: doc.get(key) for key in temp_fields if key in doc.as_dict()}
+        parent_data['cadastral_parent_details'] = frappe.get_list('Cadastral Parcel', fields, filters=[['name', '=', parent_data.get('cadastral_parent')]])
+        data.append(parent_data)
+
+    return data
