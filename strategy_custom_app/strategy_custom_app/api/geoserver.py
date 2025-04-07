@@ -13,7 +13,6 @@ from strategy_custom_app.strategy_custom_app.api.url import get_geodata_formated
 from strategy_custom_app.strategy_custom_app.api.geoserver_layers import get_address
 from pyproj import Transformer
 from frappe import _
-
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
@@ -193,6 +192,14 @@ def get_the_geospatial_data_section_wise(municipality):
         return process_and_get_specific_geo_data(response, municipality, 'section')
 
 
+def get_parcel_based_on_section_wise(municipality, section_value):
+    url = get_api_data_from_municipality(municipality)
+    if url:
+        response = get_data_from_api(url)
+        return process_and_get_specific_geo_data(response, municipality, 'cadastral_parcel_number', section_value)
+
+
+
 def get_the_geospatial_data_lots_wise(municipality, section_value):
     url = get_api_data_from_municipality(municipality)
     if url:
@@ -309,6 +316,17 @@ def process_and_get_specific_geo_data(geo_data, muncipality, attr, section_value
                 geodata =  geo_data[(geo_data[section_name] == section_value)][[ilots_name]].dropna().squeeze()
                 if type(geodata) == str:
                     return [geodata]
+                
+    elif attr == 'cadastral_parcel_number':
+        section_name, lots_name, ilots_name, cadastral_parcel_number = frappe.db.get_value('Municipality', muncipality, ['section', 'lots', 'ilots', 'num_parcel'])
+        if section_name and lots_name and ilots_name and cadastral_parcel_number:
+            try:
+                return geo_data[(geo_data[section_name] == section_value)][[cadastral_parcel_number]].dropna().squeeze().unique()
+            except AttributeError as e:
+                geodata =  geo_data[(geo_data[section_name] == section_value)][[cadastral_parcel_number]].dropna().squeeze()
+                if type(geodata) == str:
+                    return [geodata]
+
 
 
 
