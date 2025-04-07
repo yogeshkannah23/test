@@ -1,0 +1,175 @@
+@import url("https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css");
+@import url("/assets/frappe/js/lib/datepicker/datepicker.min.css");
+
+body {
+    color: #525252
+}
+
+.nav-tabs {
+    position: relative;
+    border-bottom: none;
+}
+.nav-tabs .nav-link {
+    position: relative;
+    padding: 10px 20px;
+    border: none;
+    color: black;
+}
+.nav-tabs .nav-link.active {
+    font-weight: bold;
+}
+.tab-underline {
+    position: absolute;
+    bottom: 0;
+    height: 3px;
+    background-color: #3c612f;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Multi-select */
+
+#select-container{
+    /* margin-top: 42px; */
+    padding: 0px 10px;
+}
+
+select:focus{
+    outline: none;
+    border: none;
+    box-shadow: none;
+}
+
+#multiselect-container:focus{
+    padding: 15px;
+    padding-bottom: 30px !important;
+    box-sizing: border-box;
+    border-radius: 1px;
+    outline: none;
+    border-color: none;
+    position: relative; 
+}
+
+.refresh-btn {
+    background-color: rgb(255, 60, 0);
+    border: None;
+    border-radius: 4px;
+    padding: 12px 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    color: white;
+}
+
+.refresh-btn:hover {
+    background-color: #db4540;
+}
+
+.refresh-btn:focus {
+    outline: none;
+}
+.filter-box{
+    display: flex;
+    justify-content: flex-end;
+}
+
+#applyFilter {
+    background-color: rgb(255, 60, 0) !important;
+    height: 45px !important;
+    border-radius: 6px;
+    color: white;
+    border: 1px solid rgb(255, 60, 0);
+}
+
+.date-control{
+    border: 1px solid rgb(173, 213, 197);
+    color: #525252
+}
+/* 
+.boxcontainer{
+    padding: 40px;
+} */
+
+.select-box {
+    display: flex;
+    align-items: center;
+    gap:10px;
+}
+
+.filter-select-box{
+    height: 35px;
+    box-sizing: border-box;
+    border-radius: 6px;
+    border: 1px solid rgb(173, 213, 197);
+    color: #525252;
+}
+
+.selected-option:has(.selected-item) {
+    padding: 10px 0px;
+}
+
+#selected-options {
+    margin-bottom: 15px;
+    min-height: 30px;
+}
+
+.multiSelectTable {
+    flex: 1;
+    width: 100%;
+    padding: 13px 6px;
+    font-size: 16px;
+    border: None;
+    border-radius: 6px;
+    background-color: white;
+    border: 1px solid rgb(173, 213, 197);
+}
+
+.selected-item {
+    display: inline-block;
+    background: #f1f1f1;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    padding: 5px 10px;
+    margin: 5px 5px 0 0;
+    background-color: white;
+    border: 1px solid rgb(173, 213, 197);
+    font-size: 14px;
+    transition: #f1f1f1 0.3s;
+}
+
+.selected-item:hover {
+    background:rgb(236, 222, 222);
+}
+
+.selected-item a.remove-item {
+    margin-left: 8px;
+    color: rgb(255, 60, 0) !important;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.selected-item a.remove-item:hover {
+    color:rgb(230, 215, 215);
+}
+
+/* Loader */
+
+.my-section {
+    position: relative;
+  }
+  
+  .section-loader {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.7);
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .section-loader.hidden {
+    display: none;
+  }
