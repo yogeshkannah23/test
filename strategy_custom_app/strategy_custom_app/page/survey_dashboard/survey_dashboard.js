@@ -541,8 +541,12 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 		// Initial triggers
 		// After setting date initially it trigger
 		function initial_trigger_after_setting_date(start_date, end_date) {
-			fetch_total_investigation_detail(start_date, end_date)
-			intialize_the_tab()
+			async function runWithLoader() {			  
+				await fetch_total_investigation_detail(start_date, end_date)
+				await intialize_the_tab()
+				hideSectionLoader();
+			  }
+			  runWithLoader()
 		}
 
 		function initial_trigger_function() {
