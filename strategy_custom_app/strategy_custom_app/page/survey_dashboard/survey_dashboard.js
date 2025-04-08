@@ -21,7 +21,11 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 			let start_date = root_element.querySelector("#start-date").value
 			let end_date = event.target.value
 			if (start_date && end_date) {
-				fetch_total_investigation_detail(start_date, end_date)
+				args={
+					start_date: start_date,
+					end_date: end_date
+				}
+				fetch_total_investigation_detail(args)
 				intialize_the_tab()
 			}
 		})
@@ -33,7 +37,11 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 				let end_date = root_element.querySelector("#end-date").value
 				let start_date = event.target.value
 				if (start_date && end_date) {
-					fetch_total_investigation_detail(start_date, end_date)
+					args={
+						start_date: start_date,
+						end_date: end_date
+					}
+					fetch_total_investigation_detail(args)
 					intialize_the_tab()
 				}
 			})
@@ -171,8 +179,7 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 									data.forEach(item => {
 										tablebody += `<option value="${municipality}:${item}">${item} </option>`
 									})
-									options = root_element.querySelector('#multiSelectSection').innerHTML
-									root_element.querySelector('#multiSelectSection').innerHTML = options+tablebody
+									root_element.querySelector('#multiSelectSection').innerHTML = tablebody
 									root_element.querySelectorAll('#refreshSectionButton').forEach(function(el) {
 										el.style.display = 'block'; 
 										const loader = root_element.querySelector('.select-box-section .spinner-border');
@@ -346,36 +353,44 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 					return $(this).find("a").data("value");
 				})
 				.get();
-
+			
+			args={
+				start_date: start_date,
+				end_date: end_date
+			}
 			// If the filter is applied upto parcel
 			if (selectedParcelValues.length > 0){
-				selectedParcelValues.forEach(value => {
-					let [municipality, section, parcel_number] = value.split(':')
-					fetch_total_investigation_detail(start_date, end_date, municipality=municipality, section=section, parcel_number=parcel_number)
-				})
+				args.based_on='parcel_based_list'
+				args.based_list=selectedParcelValues
+				fetch_total_investigation_detail(args)
 			}
 
 			// If the filter is applied upto section
 			else if (selectedSectionValues.length > 0){
-				selectedSectionValues.forEach(value => {
-					let [municipality, section] = value.split(':')
-					fetch_total_investigation_detail(start_date, end_date, municipality=municipality, section=section)
-				})
+				args.based_on='section_based_list'
+				args.based_list=selectedSectionValues
+				fetch_total_investigation_detail(args)
 			}
 			
 			// If the filter is applied upto Municipality
 			else if (selectedMunicipalityValues.length > 0){
-				selectedMunicipalityValues.forEach(value => {
-					let municipality = value
-					fetch_total_investigation_detail(start_date, end_date, municipality=municipality)
-				})
-			}
 
+				args.municipality=selectedMunicipalityValues[0]
+				fetch_total_investigation_detail(args)
+			}
 		}
 
 
 		// Total Investgation detail part
-		function fetch_total_investigation_detail(start_date, end_date, municipality=null, section=null, parcel_number=null) {
+		function fetch_total_investigation_detail({
+			start_date, 
+			end_date, 
+			municipality=null, 
+			section=null, 
+			parcel_number=null,
+			based_on=null,
+			based_list=null
+		}) {
 			frappe.call({
 				method: "strategy_custom_app.strategy_custom_app.api.dashboard.total_investigation_detail",
 				args: {
@@ -384,6 +399,8 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 					municipality: municipality,
 					section: section,
 					parcel_number:parcel_number,
+					based_on: based_on,
+					based_list: based_list
 				},
 				callback: function (r) {
 					let data = r.message;
@@ -424,23 +441,25 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 				return $(this).find("a").data("value");
 			})
 			.get();
-
+			args={
+				appliedFilter: tabName,
+				start_date: start_date,
+				end_date: end_date,
+			  }
 
 			// If the filter is applied upto parcel
 			if (selectedParcelValues.length > 0){
-				selectedParcelValues.forEach(value => {
-					let [municipality, section, parcel_number] = value.split(':')
-					fetchData(tabName, start_date, end_date, municipality=municipality, section=section, parcel_number=parcel_number)
-				})
+				args.based_on = "parcel_based_list"
+				args.based_list = selectedParcelValues
+				fetchData(args)
 			}
 
 			// If the filter is applied upto section
 
 			else if (selectedSectionValues.length > 0){
-				selectedSectionValues.forEach(value => {
-					let [municipality, section] = value.split(':')
-					fetchData(tabName, start_date, end_date, municipality=municipality, section=section)
-				})
+				args.based_on = "section_based_list"
+				args.based_list = selectedSectionValues
+				fetchData(args)
 			}
 
 			// If the filter is applied upto Municipality
@@ -448,18 +467,33 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 			else if (selectedMunicipalityValues.length > 0){
 				selectedMunicipalityValues.forEach(value => {
 					let municipality = value
-					fetchData(tabName, start_date, end_date, municipality=municipality)
+					args={
+						appliedFilter: tabName,
+						start_date: start_date,
+						end_date: end_date,
+						municipality:municipality
+					}
+					fetchData(args)
 				})
 			}
 
 			else {
-				fetchData(tabName, start_date, end_date)
+				fetchData(args)
 			}
 		}
 
 
 		// Ranking report api call
-		function fetchData(appliedFilter, start_date, end_date, municipality=null, section=null, parcel_number=null) {
+		function fetchData({
+			appliedFilter,
+			start_date,
+			end_date,
+			municipality = null,
+			section = null,
+			parcel_number = null,
+			based_on = null,
+			based_list = null
+		  }) {
 		
 			frappe.call({
 				method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_the_top_10",
@@ -469,7 +503,9 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 					end_date: end_date,
 					municipality: municipality,
 					section: section,
-					parcel_number: parcel_number
+					parcel_number: parcel_number,
+					based_on: based_on,
+					based_list: based_list
 				},
 				async: true,
 				callback: function (response) {
@@ -541,8 +577,12 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 		// Initial triggers
 		// After setting date initially it trigger
 		function initial_trigger_after_setting_date(start_date, end_date) {
-			async function runWithLoader() {			  
-				await fetch_total_investigation_detail(start_date, end_date)
+			async function runWithLoader() {	
+				args={
+					start_date: start_date,
+					end_date: end_date
+				}		  
+				await fetch_total_investigation_detail(args)
 				await intialize_the_tab()
 				hideSectionLoader();
 			  }

@@ -1,13 +1,43 @@
 import frappe
 import pandas as pd
+import json
+import numpy as np
 from functools import reduce
 
 from strategy_custom_app.strategy_custom_app.api.geoserver import get_the_geospatial_data_section_wise
 
 
 @frappe.whitelist()
-def get_the_top_10(top_filter, start_date, end_date, municipality, section, parcel_number):
+def get_the_top_10(top_filter, start_date, end_date, municipality, section, parcel_number, based_on, based_list):
+    if based_list:
+        based_lists = json.loads(based_list)
+    top_investion_section_wise = []
 
+    if based_on == 'section_based_list':
+        for geo in based_lists:
+            munc, sec = geo.split(':')
+            top_investion_section_wise.extend(get_top_details(top_filter, start_date, end_date, munc, sec, parcel_number))
+        
+        arr = np.array(top_investion_section_wise, dtype=object)
+        if arr.size>0:
+            result = arr[np.argsort(-arr[:, 2].astype(int))][:10]
+            return result
+        return []
+    elif based_on == 'parcel_based_list':
+        for geo in based_lists:
+            munc, sec, par = geo.split(':')
+            top_investion_section_wise.extend(get_top_details(top_filter, start_date, end_date, munc, sec, par))
+        
+        arr = np.array(top_investion_section_wise, dtype=object)
+        if arr.size>0:
+            result = arr[np.argsort(-arr[:, 2].astype(int))][:10]
+            return result
+        return []
+    else:
+        return get_top_details(top_filter, start_date, end_date, municipality, section, parcel_number)
+
+
+def get_top_details(top_filter, start_date, end_date, municipality, section, parcel_number):
     if start_date and end_date:
         where_filter = f"AND Date(tc.creation) between '{start_date}' and '{end_date}'"
         if municipality:
@@ -94,7 +124,49 @@ def truncate_text(text):
 
 
 @frappe.whitelist()
-def total_investigation_detail(start_date, end_date, municipality, section, parcel_number):
+def total_investigation_detail(start_date, end_date, municipality, section, parcel_number, based_on, based_list):
+    if based_list:
+        based_lists = json.loads(based_list)
+    total_investigation_detail_dict = {
+        'investigation_carried_out_by_investigator': 0,
+        'investigation_valid_out_by_agent': 0,
+        'investigation_rejected_by_supervisor': 0,
+        'investigation_validated_by_supervisor': 0,
+        'investigation_rejected_by_said_chief': 0,
+        'investigation_validated_by_said_chief': 0
+    }
+
+    if based_on == 'section_based_list':
+        for geo in based_lists:
+            munc, sec = geo.split(':')
+            extracted_investigation = get_total_investigation_detail(start_date, end_date, munc, sec, parcel_number)
+            total_investigation_detail_dict['investigation_carried_out_by_investigator']+=extracted_investigation['investigation_carried_out_by_investigator']
+            total_investigation_detail_dict['investigation_valid_out_by_agent']+=extracted_investigation['investigation_valid_out_by_agent']
+            total_investigation_detail_dict['investigation_rejected_by_supervisor']+=extracted_investigation['investigation_rejected_by_supervisor']
+            total_investigation_detail_dict['investigation_validated_by_supervisor']+=extracted_investigation['investigation_validated_by_supervisor']
+            total_investigation_detail_dict['investigation_rejected_by_said_chief']+=extracted_investigation['investigation_rejected_by_said_chief']
+            total_investigation_detail_dict['investigation_validated_by_said_chief']+=extracted_investigation['investigation_validated_by_said_chief']
+            
+            return total_investigation_detail_dict
+        return []
+    elif based_on == 'parcel_based_list':
+        for geo in based_lists:
+            munc, sec, par = geo.split(':')
+            extracted_investigation = get_total_investigation_detail(start_date, end_date, munc, sec, par)
+            total_investigation_detail_dict['investigation_carried_out_by_investigator']+=extracted_investigation['investigation_carried_out_by_investigator']
+            total_investigation_detail_dict['investigation_valid_out_by_agent']+=extracted_investigation['investigation_valid_out_by_agent']
+            total_investigation_detail_dict['investigation_rejected_by_supervisor']+=extracted_investigation['investigation_rejected_by_supervisor']
+            total_investigation_detail_dict['investigation_validated_by_supervisor']+=extracted_investigation['investigation_validated_by_supervisor']
+            total_investigation_detail_dict['investigation_rejected_by_said_chief']+=extracted_investigation['investigation_rejected_by_said_chief']
+            total_investigation_detail_dict['investigation_validated_by_said_chief']+=extracted_investigation['investigation_validated_by_said_chief']
+            
+            return total_investigation_detail_dict
+        return []
+    else:
+        return get_total_investigation_detail(start_date, end_date, municipality, section, parcel_number)
+
+
+def get_total_investigation_detail(start_date, end_date, municipality, section, parcel_number):
     investigations = {}
     
     joins = ''

@@ -4,6 +4,7 @@ import requests
 import os
 import re
 import json
+import numpy as np
 
 from shapely.geometry import Point, Polygon
 from requests.auth import HTTPBasicAuth
@@ -189,14 +190,14 @@ def get_the_geospatial_data_section_wise(municipality):
     url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        return process_and_get_specific_geo_data(response, municipality, 'section')
+        return np.sort(process_and_get_specific_geo_data(response, municipality, 'section'))
 
 
 def get_parcel_based_on_section_wise(municipality, section_value):
     url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        return process_and_get_specific_geo_data(response, municipality, 'cadastral_parcel_number', section_value)
+        return np.sort(process_and_get_specific_geo_data(response, municipality, 'cadastral_parcel_number', section_value))
 
 
 
