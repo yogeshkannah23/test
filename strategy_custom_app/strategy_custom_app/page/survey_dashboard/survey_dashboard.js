@@ -284,21 +284,24 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 				$(select_id + " option[value='" + selectedOption + "']").remove();
 				$(id_where_the_muti_select_show).append(
 					"<span class='selected-item'>" + selectedOption +
-					" <a href='#' class='remove-item' data-value='" + selectedOption + "'>x</a></span>"
+					" <a href='#' class='remove-item' id='"+ select_id.replace(/^#/, '') +"-removeitem' data-value='" + selectedOption + "'>x</a></span>"
 				);
 				if (func){
 					func(selectedOption);
 				}
 			}
 			
-			$(root_element).on("click", ".remove-item", function (e) {
+			$(root_element).off("click", ".remove-item").on("click", ".remove-item", function (e) {
 				e.preventDefault();
 				var value = $(this).data("value");
+				var select_id_name = '#'+$(this).attr("id").replace(/-removeitem$/, '');
 				selectedValues = selectedValues.filter(function (item) {
 					return item !== value;
 				});
-				$(select_id).append("<option value='" + value + "'>" + value + "</option>");
+				let option = value.split(':').pop();
 				$(this).parent().remove();
+				$(select_id_name).append("<option value='" + value + "'>" + option + "</option>");
+				
 			});
 		}
 
