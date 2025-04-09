@@ -147,8 +147,8 @@ def total_investigation_detail(start_date, end_date, municipality, section, parc
             total_investigation_detail_dict['investigation_rejected_by_said_chief']+=extracted_investigation['investigation_rejected_by_said_chief']
             total_investigation_detail_dict['investigation_validated_by_said_chief']+=extracted_investigation['investigation_validated_by_said_chief']
             
-            return total_investigation_detail_dict
-        return []
+        return total_investigation_detail_dict
+
     elif based_on == 'parcel_based_list':
         for geo in based_lists:
             munc, sec, par = geo.split(':')
@@ -160,8 +160,7 @@ def total_investigation_detail(start_date, end_date, municipality, section, parc
             total_investigation_detail_dict['investigation_rejected_by_said_chief']+=extracted_investigation['investigation_rejected_by_said_chief']
             total_investigation_detail_dict['investigation_validated_by_said_chief']+=extracted_investigation['investigation_validated_by_said_chief']
             
-            return total_investigation_detail_dict
-        return []
+        return total_investigation_detail_dict
     else:
         return get_total_investigation_detail(start_date, end_date, municipality, section, parcel_number)
 

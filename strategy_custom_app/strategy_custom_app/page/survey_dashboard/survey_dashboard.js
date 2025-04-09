@@ -7,9 +7,6 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 	$(wrapper).html(frappe.render_template("survey_dashboard", {}));
 
 	let root_element = $(wrapper).get(0);
-
-
-	
 	// add_table_multiselect(root_element, "#multiSelectSection", "#multiselect-sectIon-container", fetchSection);
 	// add_table_multiselect(root_element, "#multiSelectParcel", "#multiselect-parcel-container", fetchParcel);
 
@@ -319,6 +316,15 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 			  runWithLoader()
 		});
 
+
+		//Reset filter
+		$("#resetFilter").click(function() {
+			$('#filterRegion').val('');
+			$('.selected-item').remove();
+			$('#multiSelectSection').empty();
+			$('#multiSelectParcel').empty();
+			setMonthStartEndDates()
+		})
 
 		// Show and hide loader
 		function showSectionLoader() {

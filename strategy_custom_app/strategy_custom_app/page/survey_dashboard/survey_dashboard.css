@@ -69,15 +69,22 @@ select:focus{
 }
 .filter-box{
     display: flex;
+    margin-top: 10px;
     justify-content: flex-end;
+    gap:10px;
 }
 
-#applyFilter {
+.filter-btn {
     background-color: rgb(255, 60, 0) !important;
     height: 45px !important;
     border-radius: 6px;
     color: white;
     border: 1px solid rgb(255, 60, 0);
+}
+
+.apply-filter {
+    background-color: #3c612f !important;
+    border: 1px solid #3c612f !important;
 }
 
 .date-control{
