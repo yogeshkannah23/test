@@ -70,7 +70,7 @@ select:focus{
 .filter-box{
     display: flex;
     margin-top: 10px;
-    justify-content: flex-end;
+    justify-content: center;
     gap:10px;
 }
 
