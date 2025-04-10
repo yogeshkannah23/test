@@ -121,17 +121,22 @@ def get_request(region, data, municipality):
             "region": region,
             "municipality": municipality,
             "cadastral_parcel_number": check_field_data_is_not_nan(data, num_parcel),
-            "cadastral_parcel_address": get_address(latitude, longitude)
+            "cadastral_parcel_address": ','.join(get_address(latitude, longitude))
         }
 
 
 
 def get_cadastral_parcel(data, num_parcel, code):
-    return str(check_field_data_is_not_nan(data, num_parcel)) + ' ' + str(check_field_data_is_not_nan(data, code))
+    return str(check_field_data_is_not_nan(data, num_parcel, force_int=True)) + ' ' + str(check_field_data_is_not_nan(data, code))
     
 
-def check_field_data_is_not_nan(data, field):
-    return '' if pd.isna(data[field]) else data[field]
+def check_field_data_is_not_nan(data, field, force_int=False):
+    value = data[field]
+    if pd.isna(value):
+        return ''
+    if force_int and value.is_integer():
+        return int(value)
+    return value
 
 def get_coordinate_json(coordinates):
     return json.dumps({
