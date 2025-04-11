@@ -134,7 +134,18 @@ def check_field_data_is_not_nan(data, field, force_int=False):
     value = data[field]
     if pd.isna(value):
         return ''
-    if force_int and value.is_integer():
+    if force_int:
+
+        try:
+            int_value = int(value)
+            return int_value
+        except ValueError:
+            float_value = float(value)
+            if float_value.is_integer():
+                return float_value
+        except ValueError:
+            print("Value is not numeric")
+
         return int(value)
     return value
 
