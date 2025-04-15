@@ -168,18 +168,29 @@ def get_avreage_latitude(data, geom_name, num_parcel, code, srs):
     coordinates_str = data.get(geom_name)
     try:
         if coordinates_str:
-            coordinates_str = coordinates_str.replace('MULTIPOLYGON ', '').strip('()')
-            coordinates_list = coordinates_str.split(', ')
-            coordinates = [get_coordinates_from_str(coord) for coord in coordinates_list]
+            if 'MULTIPOLYGON ' in coordinates_str:
+                coordinates_str = coordinates_str.replace('MULTIPOLYGON ', '').strip('()')
+                coordinates_list = coordinates_str.split(', ')
+                coordinates = [get_coordinates_from_str(coord) for coord in coordinates_list]
 
-            polygon = Polygon(coordinates)
-            centroid_x, centroid_y = polygon.centroid.x, polygon.centroid.y
+                polygon = Polygon(coordinates)
+                centroid_x, centroid_y = polygon.centroid.x, polygon.centroid.y
 
-            transformer = Transformer.from_crs(srs, 'EPSG:4326', always_xy=True)
-            centroid_lon, centroid_lat = transformer.transform(centroid_x, centroid_y)
+                transformer = Transformer.from_crs(srs, 'EPSG:4326', always_xy=True)
+                centroid_lon, centroid_lat = transformer.transform(centroid_x, centroid_y)
+
+
+            elif 'POINT' in coordinates_str:
+                from shapely.wkt import loads as load_wkt
+                point = load_wkt(coordinates_str)
+                transformer = Transformer.from_crs(srs, 'EPSG:4326', always_xy=True)
+                centroid_lon, centroid_lat = transformer.transform(point.x, point.y)
+
 
             centroid = [centroid_lon, centroid_lat]
             return centroid
+
+
     except Exception as e:
         return None
 
