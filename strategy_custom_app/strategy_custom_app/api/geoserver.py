@@ -140,11 +140,12 @@ def check_field_data_is_not_nan(data, field, force_int=False):
             int_value = int(value)
             return int_value
         except ValueError:
-            float_value = float(value)
-            if float_value.is_integer():
-                return float_value
-        except ValueError:
-            print("Value is not numeric")
+            try:
+                float_value = float(value)
+                if float_value.is_integer():
+                    return float_value
+            except ValueError:
+                return value
 
         return int(value)
     return value
