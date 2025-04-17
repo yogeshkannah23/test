@@ -50,6 +50,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Section",
+   "read_only_depends_on": "eval:doc.section",
    "translatable": 1
   },
   {
@@ -58,6 +59,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "ILOTS",
+   "read_only_depends_on": "eval:doc.ilots",
    "translatable": 1
   },
   {
@@ -70,6 +72,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "LOTS",
+   "read_only_depends_on": "eval:doc.lots",
    "translatable": 1
   },
   {
@@ -78,6 +81,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Cadastral Parcel",
+   "read_only_depends_on": "eval:doc.cadastral_parcel",
    "translatable": 1
   },
   {
@@ -97,6 +101,7 @@
    "fieldname": "latitude",
    "fieldtype": "Data",
    "label": "Latitude",
+   "read_only_depends_on": "eval:doc.latitude",
    "translatable": 1
   },
   {
@@ -107,6 +112,7 @@
    "fieldname": "longitude",
    "fieldtype": "Data",
    "label": "Longitude",
+   "read_only_depends_on": "eval:doc.longitude",
    "translatable": 1
   },
   {
@@ -124,12 +130,14 @@
    "fieldname": "cadastral_parcel_address",
    "fieldtype": "Small Text",
    "label": "Cadastral Parcel Address",
+   "read_only_depends_on": "eval:doc.cadastral_parcel_address",
    "translatable": 1
   },
   {
    "fieldname": "created_datetime",
    "fieldtype": "Datetime",
-   "label": "Created DateTime"
+   "label": "Created DateTime",
+   "read_only_depends_on": "eval:doc.created_datetime"
   },
   {
    "fieldname": "section_break_bvzn",
@@ -200,7 +208,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Region",
-   "options": "Region"
+   "options": "Region",
+   "read_only_depends_on": "eval:doc.region"
   },
   {
    "fieldname": "column_break_edww",
@@ -212,7 +221,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Municipality",
-   "options": "Municipality"
+   "options": "Municipality",
+   "read_only_depends_on": "eval:doc.municipality"
   },
   {
    "fieldname": "assigned",
@@ -225,7 +235,8 @@
   {
    "fieldname": "cadastral_parcel_number",
    "fieldtype": "Data",
-   "label": "Cadastral Parcel Number"
+   "label": "Cadastral Parcel Number",
+   "read_only_depends_on": "eval:doc.cadastral_parcel_number"
   },
   {
    "fieldname": "add_a_company_identification",
@@ -243,7 +254,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-12 15:07:46.103468",
+ "modified": "2025-04-17 09:29:36.497399",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
