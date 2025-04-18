@@ -119,16 +119,26 @@ def enterprise_with_cadastrals(doctype, fields=None, filters=None):
 
 
 def get_documents_with_cadastrals(doctype_name, fields, filters):
+    ent_filter=[]
+    cas_filter=[]
+    
+    if filters!=None:
+        filters = json.loads(filters)
+        for f in filters:
+            if f[0] == 'Cadastral Parcel':
+                cas_filter.append(f[1:])
+            else:
+                ent_filter.append(f[1:])
+    
+    match_parcels=frappe.get_list('Cadastral Parcel',fields=fields,filters=cas_filter)
+    parcel_map = {p['name']: p for p in match_parcels}
+    name_list = list(parcel_map.keys())
+    if name_list:
+        ent_filter.append(["cadastral_parent", "in", name_list])
+    match_enterprise_data=frappe.get_list(doctype_name,fields=fields,filters=ent_filter)
 
-    parent_data_list = frappe.get_list(doctype_name, fields=fields, filters=filters)
-    data = []
-    temp_fields = json.loads(fields)
-    temp_fields.append('cadastral_parent')
-    for parent in parent_data_list:
-        doc = frappe.get_doc(doctype_name, parent.name)
+    for enterprise in match_enterprise_data:
+        cadastral_name = enterprise.get("cadastral_parent")
+        enterprise["cadastral_parent_details"] = parcel_map.get(cadastral_name)
 
-        parent_data = {key: doc.get(key) for key in temp_fields if key in doc.as_dict()}
-        parent_data['cadastral_parent_details'] = frappe.get_list('Cadastral Parcel', fields, filters=[['name', '=', parent_data.get('cadastral_parent')]])
-        data.append(parent_data)
-
-    return data
+    return match_enterprise_data
