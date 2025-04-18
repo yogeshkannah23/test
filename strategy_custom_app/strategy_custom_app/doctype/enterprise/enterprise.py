@@ -28,6 +28,7 @@ def get_permission_query_conditions(user):
 
 class Enterprise(Document):
     def validate(self):
+        self.validate_duplicate_entry()
         self.workflow_state = self.status
         self.validate_ncc_tan()
         self.validate_alphanumeric_field_format(['ncc_tan', 
@@ -39,6 +40,14 @@ class Enterprise(Document):
         # self.validate_phone_number_fields()
         self.update_workflow_details()
 
+    def validate_duplicate_entry(self):
+        if not self._doc_before_save:
+            enterprises = frappe.db.sql(f""" SELECT name_or_business_name
+                                            from tabEnterprise te 
+                                            where te.cadastral_parent = '{self.cadastral_parent }' and te.name_or_business_name = '{self.name_or_business_name}' """)
+            if enterprises:
+                frappe.throw(_("The 'Name or Business Name' already exists for this enterprise under the given cadastral parcel"))
+       
     def on_update(self):
         self.mail_notification()
         self.popup_on_reject()

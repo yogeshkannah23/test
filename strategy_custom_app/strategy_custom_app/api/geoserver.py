@@ -4,6 +4,7 @@ import requests
 import os
 import re
 import json
+import numpy as np
 
 from shapely.geometry import Point, Polygon
 from requests.auth import HTTPBasicAuth
@@ -13,7 +14,6 @@ from strategy_custom_app.strategy_custom_app.api.url import get_geodata_formated
 from strategy_custom_app.strategy_custom_app.api.geoserver_layers import get_address
 from pyproj import Transformer
 from frappe import _
-
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
@@ -121,16 +121,34 @@ def get_request(region, data, municipality):
             "region": region,
             "municipality": municipality,
             "cadastral_parcel_number": check_field_data_is_not_nan(data, num_parcel),
+            "cadastral_parcel_address": ','.join(get_address(latitude, longitude))
         }
 
 
 
 def get_cadastral_parcel(data, num_parcel, code):
-    return str(check_field_data_is_not_nan(data, num_parcel)) + ' ' + str(check_field_data_is_not_nan(data, code))
+    return str(check_field_data_is_not_nan(data, num_parcel, force_int=True)) + ' ' + str(check_field_data_is_not_nan(data, code))
     
 
-def check_field_data_is_not_nan(data, field):
-    return '' if pd.isna(data[field]) else data[field]
+def check_field_data_is_not_nan(data, field, force_int=False):
+    value = data[field]
+    if pd.isna(value):
+        return ''
+    if force_int:
+
+        try:
+            int_value = int(value)
+            return int_value
+        except ValueError:
+            try:
+                float_value = float(value)
+                if float_value.is_integer():
+                    return float_value
+            except ValueError:
+                return value
+
+        return int(value)
+    return value
 
 def get_coordinate_json(coordinates):
     return json.dumps({
@@ -151,18 +169,29 @@ def get_avreage_latitude(data, geom_name, num_parcel, code, srs):
     coordinates_str = data.get(geom_name)
     try:
         if coordinates_str:
-            coordinates_str = coordinates_str.replace('MULTIPOLYGON ', '').strip('()')
-            coordinates_list = coordinates_str.split(', ')
-            coordinates = [get_coordinates_from_str(coord) for coord in coordinates_list]
+            if 'MULTIPOLYGON ' in coordinates_str:
+                coordinates_str = coordinates_str.replace('MULTIPOLYGON ', '').strip('()')
+                coordinates_list = coordinates_str.split(', ')
+                coordinates = [get_coordinates_from_str(coord) for coord in coordinates_list]
 
-            polygon = Polygon(coordinates)
-            centroid_x, centroid_y = polygon.centroid.x, polygon.centroid.y
+                polygon = Polygon(coordinates)
+                centroid_x, centroid_y = polygon.centroid.x, polygon.centroid.y
 
-            transformer = Transformer.from_crs(srs, 'EPSG:4326', always_xy=True)
-            centroid_lon, centroid_lat = transformer.transform(centroid_x, centroid_y)
+                transformer = Transformer.from_crs(srs, 'EPSG:4326', always_xy=True)
+                centroid_lon, centroid_lat = transformer.transform(centroid_x, centroid_y)
+
+
+            elif 'POINT' in coordinates_str:
+                from shapely.wkt import loads as load_wkt
+                point = load_wkt(coordinates_str)
+                transformer = Transformer.from_crs(srs, 'EPSG:4326', always_xy=True)
+                centroid_lon, centroid_lat = transformer.transform(point.x, point.y)
+
 
             centroid = [centroid_lon, centroid_lat]
             return centroid
+
+
     except Exception as e:
         return None
 
@@ -189,7 +218,15 @@ def get_the_geospatial_data_section_wise(municipality):
     url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        return process_and_get_specific_geo_data(response, municipality, 'section')
+        return np.sort(process_and_get_specific_geo_data(response, municipality, 'section'))
+
+
+def get_parcel_based_on_section_wise(municipality, section_value):
+    url = get_api_data_from_municipality(municipality)
+    if url:
+        response = get_data_from_api(url)
+        return np.sort(process_and_get_specific_geo_data(response, municipality, 'cadastral_parcel_number', section_value))
+
 
 
 def get_the_geospatial_data_lots_wise(municipality, section_value):
@@ -308,6 +345,17 @@ def process_and_get_specific_geo_data(geo_data, muncipality, attr, section_value
                 geodata =  geo_data[(geo_data[section_name] == section_value)][[ilots_name]].dropna().squeeze()
                 if type(geodata) == str:
                     return [geodata]
+                
+    elif attr == 'cadastral_parcel_number':
+        section_name, lots_name, ilots_name, cadastral_parcel_number = frappe.db.get_value('Municipality', muncipality, ['section', 'lots', 'ilots', 'num_parcel'])
+        if section_name and lots_name and ilots_name and cadastral_parcel_number:
+            try:
+                return geo_data[(geo_data[section_name] == section_value)][[cadastral_parcel_number]].dropna().squeeze().unique()
+            except AttributeError as e:
+                geodata =  geo_data[(geo_data[section_name] == section_value)][[cadastral_parcel_number]].dropna().squeeze()
+                if type(geodata) == str:
+                    return [geodata]
+
 
 
 

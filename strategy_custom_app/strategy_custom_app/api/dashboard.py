@@ -1,15 +1,52 @@
 import frappe
 import pandas as pd
+import json
+import numpy as np
 from functools import reduce
 
 from strategy_custom_app.strategy_custom_app.api.geoserver import get_the_geospatial_data_section_wise
 
 
 @frappe.whitelist()
-def get_the_top_10(top_filter, start_date, end_date):
+def get_the_top_10(top_filter, start_date, end_date, municipality, section, parcel_number, based_on, based_list):
+    if based_list:
+        based_lists = json.loads(based_list)
+    top_investion_section_wise = []
 
+    if based_on == 'section_based_list':
+        for geo in based_lists:
+            munc, sec = geo.split(':')
+            top_investion_section_wise.extend(get_top_details(top_filter, start_date, end_date, munc, sec, parcel_number))
+        
+        arr = np.array(top_investion_section_wise, dtype=object)
+        if arr.size>0:
+            result = arr[np.argsort(-arr[:, 2].astype(int))][:10]
+            return result
+        return []
+    elif based_on == 'parcel_based_list':
+        for geo in based_lists:
+            munc, sec, par = geo.split(':')
+            top_investion_section_wise.extend(get_top_details(top_filter, start_date, end_date, munc, sec, par))
+        
+        arr = np.array(top_investion_section_wise, dtype=object)
+        if arr.size>0:
+            result = arr[np.argsort(-arr[:, 2].astype(int))][:10]
+            return result
+        return []
+    else:
+        return get_top_details(top_filter, start_date, end_date, municipality, section, parcel_number)
+
+
+def get_top_details(top_filter, start_date, end_date, municipality, section, parcel_number):
     if start_date and end_date:
         where_filter = f"AND Date(tc.creation) between '{start_date}' and '{end_date}'"
+        if municipality:
+            where_filter = where_filter + f"AND municipality='{municipality}'"
+        if section:
+            where_filter = where_filter + f"AND section='{section}'"
+        if parcel_number:
+            where_filter = where_filter + f"AND cadastral_parcel_number='{parcel_number}'"
+
     if top_filter == "top_10_investigator":
         role_filter = "WHERE th.role = 'Investigator' "
     elif top_filter == "top_10_supervisor":
@@ -21,7 +58,8 @@ def get_the_top_10(top_filter, start_date, end_date):
 
 
     data = frappe.db.sql(f"""
-    SELECT te.email,  tc.name, tc.status, tc.section, tc.cadastral_parcel_number
+    SELECT te.email,  tc.name, tc.status, tc.section, tc.cadastral_parcel_number, 
+    tc.region, tc.municipality
     FROM `tabCadastral Parcel` AS tc
     JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
     JOIN `tabUser` AS tu ON tu.name = te.email
@@ -36,24 +74,16 @@ def get_the_top_10(top_filter, start_date, end_date):
         carried_out_by_user = df[df['status'] == 'Complété'].groupby('email').size().reset_index(name='surveys_carried_out_by_user')
         sections = df.groupby('email')['section'].agg(lambda x: ', '.join((sorted(set(filter(None, map(str, x))))))).reset_index(name='section')
         df['parcel_number_with_cadastral'] = df['section']+'-'+df['cadastral_parcel_number']
+        municipalities = df.groupby('email')['municipality'].agg(lambda x: ', '.join((sorted(set(filter(None, map(str, x))))))).reset_index(name='municipality')
+        regions = df.groupby('email')['region'].agg(lambda x: ', '.join((sorted(set(filter(None, map(str, x))))))).reset_index(name='region')
         parcel_number_with_cadastral = df.groupby('email')['parcel_number_with_cadastral'].agg(lambda x: ', '.join(sorted(set(filter(None, map(str, x)))))).reset_index(name='parcel_number_with_cadastral')
 
-        # created_and_assigned_to_user.drop(columns=['name'], inplace=True)
-        # carried_out_by_user.drop(columns=['name'], inplace=True)
-        # sections.drop(columns=['name'], inplace=True)
-        # parcel_number_with_cadastral.drop(columns=['name'], inplace=True)
-
-        dfs = [created_and_assigned_to_user, carried_out_by_user, sections, parcel_number_with_cadastral]
+        dfs = [created_and_assigned_to_user, carried_out_by_user, sections, parcel_number_with_cadastral, municipalities, regions]
 
         for df in dfs:
             df.sort_values("email", inplace=True)
 
         result = merge_in_chunks(dfs, chunk_size=2)
-
-
-        # merged_df = created_and_assigned_to_user.merge(carried_out_by_user, on='email', how='inner')
-        # merged_df = merged_df.merge(sections, on='email', how='inner')
-        # merged_df = merged_df.merge(parcel_number_with_cadastral, on='email', how='inner')
         
         result['section_more'] = result['section'].apply(lambda x: truncate_text(x))
         result['parcel_number_with_cadastral_more'] = result['parcel_number_with_cadastral'].apply(lambda x: truncate_text(x))
@@ -94,40 +124,108 @@ def truncate_text(text):
 
 
 @frappe.whitelist()
-def total_investigation_detail(start_date, end_date):
+def total_investigation_detail(start_date, end_date, municipality, section, parcel_number, based_on, based_list):
+    if based_list:
+        based_lists = json.loads(based_list)
+    total_investigation_detail_dict = {
+        'investigation_carried_out_by_investigator': 0,
+        'investigation_valid_out_by_agent': 0,
+        'investigation_rejected_by_supervisor': 0,
+        'investigation_validated_by_supervisor': 0,
+        'investigation_rejected_by_said_chief': 0,
+        'investigation_validated_by_said_chief': 0
+    }
+
+    if based_on == 'section_based_list':
+        for geo in based_lists:
+            munc, sec = geo.split(':')
+            extracted_investigation = get_total_investigation_detail(start_date, end_date, munc, sec, parcel_number)
+            total_investigation_detail_dict['investigation_carried_out_by_investigator']+=extracted_investigation['investigation_carried_out_by_investigator']
+            total_investigation_detail_dict['investigation_valid_out_by_agent']+=extracted_investigation['investigation_valid_out_by_agent']
+            total_investigation_detail_dict['investigation_rejected_by_supervisor']+=extracted_investigation['investigation_rejected_by_supervisor']
+            total_investigation_detail_dict['investigation_validated_by_supervisor']+=extracted_investigation['investigation_validated_by_supervisor']
+            total_investigation_detail_dict['investigation_rejected_by_said_chief']+=extracted_investigation['investigation_rejected_by_said_chief']
+            total_investigation_detail_dict['investigation_validated_by_said_chief']+=extracted_investigation['investigation_validated_by_said_chief']
+            
+        return total_investigation_detail_dict
+
+    elif based_on == 'parcel_based_list':
+        for geo in based_lists:
+            munc, sec, par = geo.split(':')
+            extracted_investigation = get_total_investigation_detail(start_date, end_date, munc, sec, par)
+            total_investigation_detail_dict['investigation_carried_out_by_investigator']+=extracted_investigation['investigation_carried_out_by_investigator']
+            total_investigation_detail_dict['investigation_valid_out_by_agent']+=extracted_investigation['investigation_valid_out_by_agent']
+            total_investigation_detail_dict['investigation_rejected_by_supervisor']+=extracted_investigation['investigation_rejected_by_supervisor']
+            total_investigation_detail_dict['investigation_validated_by_supervisor']+=extracted_investigation['investigation_validated_by_supervisor']
+            total_investigation_detail_dict['investigation_rejected_by_said_chief']+=extracted_investigation['investigation_rejected_by_said_chief']
+            total_investigation_detail_dict['investigation_validated_by_said_chief']+=extracted_investigation['investigation_validated_by_said_chief']
+            
+        return total_investigation_detail_dict
+    else:
+        return get_total_investigation_detail(start_date, end_date, municipality, section, parcel_number)
+
+
+def get_total_investigation_detail(start_date, end_date, municipality, section, parcel_number):
     investigations = {}
     
-    if start_date and end_date:
-        filters = f"WHERE DATE(creation) BETWEEN '{start_date}' AND '{end_date}'"
-    investigations['investigation_carried_out_by_investigator'] = frappe.db.sql(f"""
-    SELECT COUNT(*) FROM `tabEnterprise` {filters}
-    """, as_dict=1)[0]['COUNT(*)']
-    if filters:
-        filters = f"AND DATE(creation) BETWEEN '{start_date}' AND '{end_date}'"
+    joins = ''
 
+    if start_date and end_date:
+        filters = f"WHERE (DATE(te.creation) BETWEEN '{start_date}' AND '{end_date}')"
+        joins, extra_filters = set_filters(municipality, section, parcel_number)
+        filters = filters + extra_filters
+
+
+    investigations['investigation_carried_out_by_investigator'] = frappe.db.sql(f"""
+    SELECT COUNT(*) FROM `tabEnterprise` as te {joins}{filters}
+    """, as_dict=1)[0]['COUNT(*)']
+
+
+    if filters:
+        filters = f"AND (DATE(te.creation) BETWEEN '{start_date}' AND '{end_date}')"
+        joins, extra_filters = set_filters(municipality, section, parcel_number)
+        filters = filters + extra_filters
 
     investigations['investigation_valid_out_by_agent'] = frappe.db.sql(f"""
-    SELECT COUNT(*) FROM `tabEnterprise`
-    WHERE status = 'Pending Supervisor Validation'  {filters}
+    SELECT COUNT(*) FROM `tabEnterprise` as te {joins}
+    WHERE te.status = 'Pending Supervisor Validation'  {filters}
     """, as_dict=1)[0]['COUNT(*)']
     investigations['investigation_rejected_by_supervisor'] = frappe.db.sql(f"""
-    SELECT COUNT(*) FROM `tabEnterprise`
-    WHERE status = 'Supervisor Rejected'  {filters}
+    SELECT COUNT(*) FROM `tabEnterprise`  as te {joins}
+    WHERE te.status = 'Supervisor Rejected'  {filters}
     """, as_dict=1)[0]['COUNT(*)']
     investigations['investigation_validated_by_supervisor'] = frappe.db.sql(f"""
-    SELECT COUNT(*) FROM `tabEnterprise`
-    WHERE status = 'Pending SAID Chief Approval'  {filters}
+    SELECT COUNT(*) FROM `tabEnterprise` as te {joins}
+    WHERE te.status = 'Pending SAID Chief Approval'  {filters}
     """, as_dict=1)[0]['COUNT(*)']
     investigations['investigation_rejected_by_said_chief'] = frappe.db.sql(f"""
-    SELECT COUNT(*) FROM `tabEnterprise`
-    WHERE status = 'SAID Cheif Rejected'  {filters}
+    SELECT COUNT(*) FROM `tabEnterprise` as te {joins}
+    WHERE te.status = 'SAID Cheif Rejected'  {filters}
     """, as_dict=1)[0]['COUNT(*)']
     investigations['investigation_validated_by_said_chief'] = frappe.db.sql(f"""
-    SELECT COUNT(*) FROM `tabEnterprise`
-    WHERE status = 'Submitted'  {filters}
+    SELECT COUNT(*) FROM `tabEnterprise` as te {joins}
+    WHERE te.status = 'Submitted'  {filters}
     """, as_dict=1)[0]['COUNT(*)']
     return investigations
 
+
+def set_filters(municipality, section, parcel_number):
+    joins = ''
+    filters = ''
+
+    if municipality or section or parcel_number:
+        joins = f"join `tabCadastral Parcel` as tcp on tcp.name = te.cadastral_parent "
+
+    if municipality:
+        filters = filters + f" AND tcp.municipality = '{municipality}'"
+    
+    if section:
+        filters = filters + f" AND tcp.section = '{section}'"
+
+    if parcel_number:
+        filters = filters + f" AND tcp.cadastral_parcel_number = '{parcel_number}'"
+    
+    return joins, filters
 
 @frappe.whitelist()
 def get_all_region():

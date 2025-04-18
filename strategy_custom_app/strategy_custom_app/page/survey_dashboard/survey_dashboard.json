@@ -1,0 +1,19 @@
+{
+ "content": null,
+ "creation": "2025-03-25 14:25:43.761557",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2025-03-25 14:25:43.761557",
+ "modified_by": "Administrator",
+ "module": "Strategy Custom App",
+ "name": "survey-dashboard",
+ "owner": "Administrator",
+ "page_name": "survey-dashboard",
+ "roles": [],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Survey Dashboard"
+}

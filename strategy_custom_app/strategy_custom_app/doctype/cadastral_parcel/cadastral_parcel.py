@@ -16,8 +16,10 @@ from strategy_custom_app.strategy_custom_app.api.geoserver import (
     get_the_geospatial_data_lots_wise,
     get_the_geospatial_data_ilots_wise,
     get_count_cads,
-    get_geodata_cadastrals
+    get_geodata_cadastrals,
+    get_parcel_based_on_section_wise
     )
+
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
@@ -186,12 +188,17 @@ def fetch_cadastral_layers(lots):
         return None
 
 @frappe.whitelist()
-def bulk_update_multi_select(filters, said_chiefs=[], supervisors=[], investigators=[], plate_investigators=[]):
+def bulk_update_multi_select(filters, sort_by, sort_order, start_plot_number, end_plot_number, said_chiefs=[], supervisors=[], investigators=[], plate_investigators=[]):
     cleaned_str = re.sub(r'\["Cadastral Parcel",', '[', filters)
     filters = json.loads(cleaned_str)
     frappe_filters = {f[0]: f[2] for f in filters}
-    doc_list = frappe.db.get_all("Cadastral Parcel", filters=frappe_filters, fields=["name", "municipality", "section", "cadastral_parcel"])
+    doc_list = frappe.db.get_all(
+        "Cadastral Parcel", 
+        filters=frappe_filters, 
+        fields=["name", "municipality", "section", "cadastral_parcel"], 
+        order_by=f"{sort_by} {sort_order}")
 
+    doc_list = doc_list[int(start_plot_number):int(end_plot_number)]
     said_chiefs_data = json.loads(said_chiefs) if isinstance(said_chiefs, str) else said_chiefs
     supervisors_data = json.loads(supervisors) if isinstance(supervisors, str) else supervisors
     investigators_data = json.loads(investigators) if isinstance(investigators, str) else investigators
@@ -285,6 +292,10 @@ def get_municipality_based_on_region(region):
     return [m.name for m in municipality]
 
 @frappe.whitelist()
+def get_parcel_based_on_section(municipality, section):
+    return get_parcel_based_on_section_wise(municipality, section)
+
+@frappe.whitelist()
 def get_section_based_on_municipality(municipality):
     return get_the_geospatial_data_section_wise(municipality)
 
@@ -313,3 +324,27 @@ def create_cadastrals(region, municipality, section=None, lots=None, ilots=None,
                         queue='long',
                         timeout=600
                         )
+    
+@frappe.whitelist()
+def get_parcel_count(filters):
+   
+    filters = filters.replace(",false", "")
+    filters = json.loads(filters)
+    
+    filter_parcel_count = frappe.db.count(
+            "Cadastral Parcel", 
+            filters=filters,
+        )
+    
+    if "assigned" not in filters:
+        filters.append(["Cadastral Parcel","assigned","=","No"])
+
+    unassigned_parcel_count = frappe.db.count(
+        "Cadastral Parcel",
+        filters=filters
+    )
+    
+    return {
+        'unassigned_parcel_count': unassigned_parcel_count,
+        'filter_parcel_count': filter_parcel_count
+    }
