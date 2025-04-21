@@ -182,6 +182,10 @@ input.input-with-feedback[type=text]:focus {
 [data-fieldname="section_break_bvzn"]{
     border-top: none !important;
 }
+.btn.btn-secondary.btn-default.btn-sm{
+    color: black !important;
+}
+
 @media only screen and (max-width: 1280px) {
     .custom-field {
         padding: 12px !important;

@@ -26,7 +26,7 @@ GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
 def get_permission_query_conditions(user):
-    if user == 'Administrator' or "Survey Admin" in frappe.get_roles(frappe.session.user):
+    if user == 'Administrator' or "Survey Admin" or "Observer" in frappe.get_roles(frappe.session.user):
         return ""
 
     else:
