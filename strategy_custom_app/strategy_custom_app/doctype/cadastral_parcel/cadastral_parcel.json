@@ -118,6 +118,7 @@
   {
    "fieldname": "status",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Status",
    "options": "\u00c0 faire\nEn cours\nProbl\u00e8me\nCompl\u00e9t\u00e9",
    "translatable": 1
@@ -254,7 +255,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-04-17 09:29:36.497399",
+ "modified": "2025-04-22 14:25:27.037097",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
