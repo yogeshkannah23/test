@@ -10,17 +10,26 @@
             margin: 20px;
         }
         .enterprise {
+            position: relative;
             width: 100%;
             padding: 15px;
             margin-bottom: 10px; 
             box-sizing: border-box; 
             background-color: #FFFFFF !important;
-            outline: 1px !important;
             height: auto !important;
             border-radius: 6px;
-            align-items: center;
             border: 1px solid #ADD5C5 !important;
         }
+
+        .enterprise .corner-content {
+            position: absolute;
+            top: 25%;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
         .no-activity {
             text-align: center;
             padding: 30px;
@@ -61,7 +70,11 @@
 
             
             {% for enterprise in enterprises.enterprises %}
-            <div class="enterprise"><a href="/app/enterprise/{{ enterprise['name'] }}">{{ enterprise['name'] }} ({{ enterprise['name_or_business_name'] }})</a></div>
+            <div class="enterprise">
+                <a href="/app/enterprise/{{ enterprise['name'] }}">{{ enterprise['name'] }} ({{ enterprise['name_or_business_name'] }})</a>
+                <div class="corner-content"><span class="status">{{ enterprise['status'] }}</span></div>
+            </div>
+            
             {% endfor %}
         </div>
         <div class="sub-container">
@@ -76,7 +89,10 @@
 
             
             {% for enterprise in enterprise_identification.enterprises %}
-            <div class="enterprise"><a href="/app/enterprise-identification/{{ enterprise['name'] }}">{{ enterprise['name'] }} ({{ enterprise['name_or_business_name'] }})</a></div>
+            <div class="enterprise">
+                <a href="/app/enterprise-identification/{{ enterprise['name'] }}">{{ enterprise['name'] }} ({{ enterprise['name_or_business_name'] }})</a>
+                <div class="corner-content"><span class="status">{{ enterprise['status'] }}</span></div>
+            </div>
             {% endfor %}
         </div>
     </div>
