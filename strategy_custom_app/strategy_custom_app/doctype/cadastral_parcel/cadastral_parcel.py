@@ -26,7 +26,7 @@ GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
 def get_permission_query_conditions(user):
-    if user == 'Administrator' or "Survey Admin" in frappe.get_roles(frappe.session.user):
+    if user == 'Administrator' or "Survey Admin" or "Observer" in frappe.get_roles(frappe.session.user):
         return ""
 
     else:
@@ -62,13 +62,13 @@ def get_enterpresis_and_identification(parent):
     enterprises = frappe.db.get_list(
         "Enterprise",
         filters={"cadastral_parent": parent},
-        fields=["name", "name_or_business_name"]
+        fields=["name", "name_or_business_name", "status"]
     )
     result['enterprises'] = {'enterprises': enterprises, "flag": len(enterprises) > 0}
     enterprises_identification = frappe.db.get_list(
         "Enterprise Identification",
         filters={"cadastral_parent": parent},
-        fields=["name", "name_or_trade_name"]
+        fields=["name", "name_or_trade_name", "status"]
     )
     result['enterprise_identification'] = {'enterprises': enterprises_identification, "flag": len(enterprises_identification) > 0}
 	
