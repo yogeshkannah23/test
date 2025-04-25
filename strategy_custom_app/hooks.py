@@ -105,6 +105,7 @@ web_include_js = "/assets/strategy_custom_app/js/strategy_custom_web_app.js"
 permission_query_conditions = {
 	"Cadastral Parcel": "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_permission_query_conditions",
 	"Enterprise": "strategy_custom_app.strategy_custom_app.doctype.enterprise.enterprise.get_permission_query_conditions", 
+    "Enterprise Identification": "strategy_custom_app.strategy_custom_app.doctype.enterprise_identification.enterprise_identification.get_permission_query_conditions", 
 }
 #
 # has_permission = {
