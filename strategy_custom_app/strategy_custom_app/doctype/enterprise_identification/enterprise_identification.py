@@ -6,6 +6,15 @@ from frappe.model.document import Document
 from frappe import _
 
 
+def get_permission_query_conditions(user):
+    if user == 'Administrator' or ("Observer" in frappe.get_roles(frappe.session.user)) or ("Survey Admin" in frappe.get_roles(frappe.session.user)):
+        return ""
+    else:
+        return f"""(`tabEnterprise Identification`.cadastral_parent IN (SELECT DISTINCT parent FROM `tabCadastral Emails`  as ts
+        WHERE parentfield in ('said_chiefs', 'plate_investigators', 'supervisors', 'investigators') AND ts.email = '{user}')
+        )"""
+	
+
 class EnterpriseIdentification(Document):
 
 	def validate(self):
