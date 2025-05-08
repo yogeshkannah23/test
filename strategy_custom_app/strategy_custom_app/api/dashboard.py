@@ -299,5 +299,16 @@ def mobile_dashboard(user, start_date, end_date):
                   AND status = 'Submitted' AND DATE(creation) 
                   BETWEEN '{start_date}' AND '{end_date}';""", as_dict=1)[0]['count']
     return result
-    
+
+
+@frappe.whitelist()
+def get_seen_parcel_count():
+    user = frappe.session.user
+    query = """
+        SELECT COUNT(*) AS seen_parcel_count
+        FROM `tabCadastral Parcel`
+        WHERE _seen LIKE %s
+    """
+    result = frappe.db.sql(query, ('%' + user + '%',), as_dict=True)
+    return result[0].seen_parcel_count if result else 0
     
