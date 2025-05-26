@@ -129,6 +129,7 @@ def total_investigation_detail(start_date, end_date, municipality, section, parc
         based_lists = json.loads(based_list)
     total_investigation_detail_dict = {
         'investigation_carried_out_by_investigator': 0,
+        'investigation_awaiting_verification_by_assessment_agent': 0,
         'investigation_valid_out_by_agent': 0,
         'investigation_rejected_by_supervisor': 0,
         'investigation_validated_by_supervisor': 0,
@@ -141,6 +142,7 @@ def total_investigation_detail(start_date, end_date, municipality, section, parc
             munc, sec = geo.split(':')
             extracted_investigation = get_total_investigation_detail(start_date, end_date, munc, sec, parcel_number)
             total_investigation_detail_dict['investigation_carried_out_by_investigator']+=extracted_investigation['investigation_carried_out_by_investigator']
+            total_investigation_detail_dict['investigation_awaiting_verification_by_assessment_agent']+=extracted_investigation['investigation_awaiting_verification_by_assessment_agent']
             total_investigation_detail_dict['investigation_valid_out_by_agent']+=extracted_investigation['investigation_valid_out_by_agent']
             total_investigation_detail_dict['investigation_rejected_by_supervisor']+=extracted_investigation['investigation_rejected_by_supervisor']
             total_investigation_detail_dict['investigation_validated_by_supervisor']+=extracted_investigation['investigation_validated_by_supervisor']
@@ -154,6 +156,7 @@ def total_investigation_detail(start_date, end_date, municipality, section, parc
             munc, sec, par = geo.split(':')
             extracted_investigation = get_total_investigation_detail(start_date, end_date, munc, sec, par)
             total_investigation_detail_dict['investigation_carried_out_by_investigator']+=extracted_investigation['investigation_carried_out_by_investigator']
+            total_investigation_detail_dict['investigation_awaiting_verification_by_assessment_agent']+=extracted_investigation['investigation_awaiting_verification_by_assessment_agent']
             total_investigation_detail_dict['investigation_valid_out_by_agent']+=extracted_investigation['investigation_valid_out_by_agent']
             total_investigation_detail_dict['investigation_rejected_by_supervisor']+=extracted_investigation['investigation_rejected_by_supervisor']
             total_investigation_detail_dict['investigation_validated_by_supervisor']+=extracted_investigation['investigation_validated_by_supervisor']
@@ -186,6 +189,10 @@ def get_total_investigation_detail(start_date, end_date, municipality, section, 
         joins, extra_filters = set_filters(municipality, section, parcel_number)
         filters = filters + extra_filters
 
+    investigations['investigation_awaiting_verification_by_assessment_agent'] = frappe.db.sql(f"""
+    SELECT COUNT(*) FROM `tabEnterprise` as te {joins}
+    WHERE te.status = 'Pending Verification'  {filters}
+    """, as_dict=1)[0]['COUNT(*)']
     investigations['investigation_valid_out_by_agent'] = frappe.db.sql(f"""
     SELECT COUNT(*) FROM `tabEnterprise` as te {joins}
     WHERE te.status = 'Pending Supervisor Validation'  {filters}
