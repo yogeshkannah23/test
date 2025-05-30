@@ -142,3 +142,56 @@ def get_documents_with_cadastrals(doctype_name, fields, filters):
         enterprise["cadastral_parent_details"] = parcel_map.get(cadastral_name)
 
     return match_enterprise_data
+
+
+
+@frappe.whitelist()
+def get_cadastral_parcel_user_seen_count(user):
+
+    total_count = frappe.db.count("Cadastral Parcel")
+
+    seen = frappe.db.count("Cadastral Parcel", {
+        "_seen": ["like", f"%{user}%"]
+    })
+
+    not_seen = frappe.db.sql("""
+        SELECT COUNT(*) FROM `tabCadastral Parcel`
+        WHERE (_seen NOT LIKE %s or _seen is NULL)
+    """, (f"%{user}%",))[0][0]
+
+    return {
+        "all": total_count,
+        "seen": seen,
+        "not_seen": not_seen
+    }
+
+
+@frappe.whitelist()
+def get_cadastral_parcel_user_activity(user):
+    conducted = frappe.db.sql("""
+        SELECT COUNT(*) FROM (
+            SELECT tc.name
+            FROM `tabEnterprise` AS tp
+            JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
+            JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
+            WHERE te.email = %s
+        ) AS grouped_results
+    """, (user,))[0][0]
+
+
+    visited = frappe.db.sql("""
+        SELECT COUNT(*) FROM (
+            SELECT tc.name
+            FROM `tabEnterprise` AS tp
+            JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
+            JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
+            WHERE te.email = %s
+            GROUP BY tc.name
+        ) AS visited_grouped
+    """, (user,))[0][0]
+
+
+    return {
+        "conducted": conducted,
+        "visited": visited
+    }

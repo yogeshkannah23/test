@@ -20,7 +20,7 @@ class EnterpriseIdentification(Document):
 	def validate(self):
 		self.update_workflow_details()
 		self.validate_dublicate_entry()
-		
+    
 	def update_workflow_details(self):
 		user = frappe.get_user()
 		
@@ -50,3 +50,4 @@ class EnterpriseIdentification(Document):
 
 			if enterprises_identification:
 				frappe.throw(_("The 'Name or Trade Name' already exists for this enterprise identification under the given cadastral parcel."))
+
