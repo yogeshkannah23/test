@@ -109,6 +109,10 @@ def get_section(prop):
     return prop.get('NUMERO_SEC') or prop.get('NOM_SECTIO') or prop.get('SECTIONS')
 
 def get_cadastral(prop, code, num_parcel):
+    code_val = prop.get(code)
+    parcel_val = prop.get(num_parcel)
 
-    if prop.get(code) and  prop.get(num_parcel):
-        return prop.get(num_parcel) + " " + prop.get(code)
+    if parcel_val and code_val:
+        return f"{parcel_val} {code_val}"
+    return parcel_val or code_val
+    
