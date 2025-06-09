@@ -1,6 +1,7 @@
 import frappe
 import json
 from .constant import upload_multiple_files, save_file, create_doc, get_file, update_doc
+from collections import defaultdict
 
 from datetime import datetime, timezone
 import pytz
@@ -195,3 +196,42 @@ def get_cadastral_parcel_user_activity(user):
         "conducted": conducted,
         "visited": visited
     }
+
+
+@frappe.whitelist()
+def get_cadastral_visited_notvisited(user):
+    visited_rows = frappe.db.sql("""
+        SELECT tc.name, tc.region
+        FROM `tabEnterprise` AS tp
+        JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
+        JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
+        WHERE te.email = %s
+        GROUP BY tc.name
+    """, (user,), as_dict=True)
+
+    assigned_rows = frappe.db.sql("""
+        SELECT tc.name, tc.region
+        FROM `tabCadastral Parcel` AS tc
+        JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
+        WHERE te.email = %s
+    """, (user,), as_dict=True)
+
+    visited_by_region = defaultdict(set)
+    for row in visited_rows:
+        visited_by_region[row["region"]].add(row["name"])
+
+    assigned_by_region = defaultdict(set)
+    for row in assigned_rows:
+        assigned_by_region[row["region"]].add(row["name"])
+
+    result = {}
+    for region in assigned_by_region:
+        assigned_set = assigned_by_region[region]
+        visited_set = visited_by_region.get(region, set())
+        result[region] = {
+            "total": len(assigned_set),
+            "visited": len(visited_set),
+            "not_visited": len(assigned_set - visited_set)
+        }
+
+    return result
