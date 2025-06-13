@@ -329,17 +329,16 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=5, region=N
 
         user_email = frappe.session.user
         user_doc = frappe.get_doc("User", user_email)
-        current_email = user_doc.email
-
-        email_parents = frappe.db.sql("""
+        current_email = user_doc.name
+            
+        is_admin = current_email == 'Administrator'
+        allowed_parents = None if is_admin else [row.parent for row in frappe.db.sql("""
             SELECT DISTINCT parent
             FROM `tabCadastral Emails`
             WHERE email = %s
-        """, (current_email,), as_dict=True)
+        """, (current_email,), as_dict=True)]
 
-        allowed_parents = [row.parent for row in email_parents]
-
-        if not allowed_parents:
+        if not allowed_parents and not is_admin:
             return {"data": [], "total": 0}
 
         query = """
@@ -370,11 +369,15 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=5, region=N
                 `tabEnterprise Legal Form` AS lf ON lf.name = tp.legal_form
             WHERE 
                 tp.date_and_time_of_the_inspection BETWEEN %s AND %s
-                AND tp.cadastral_parent IN %s
         """
 
         conditions = []
-        params = [start_date, end_date, tuple(allowed_parents)]
+
+        if is_admin:
+            params = [start_date, end_date]
+        else:
+            query += " AND tp.cadastral_parent IN %s"
+            params = [start_date, end_date, tuple(allowed_parents)]
 
         if region:
             conditions.append("tc.region = %s")
