@@ -221,12 +221,24 @@ def get_the_geospatial_data_section_wise(municipality):
         return np.sort(process_and_get_specific_geo_data(response, municipality, 'section'))
 
 
+def natural_key(value):
+    """Sort key that handles numeric substrings properly."""
+    return [int(s) if s.isdigit() else s.lower() for s in re.split(r'(\d+)', str(value))]
+
 def get_parcel_based_on_section_wise(municipality, section_value):
     url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        return np.sort(process_and_get_specific_geo_data(response, municipality, 'cadastral_parcel_number', section_value))
-
+        data = process_and_get_specific_geo_data(response, municipality, 'cadastral_parcel_number', section_value)
+        cleaned_data = []
+        for item in data:
+            if item is not None and str(item).strip() != "":
+                if isinstance(item, float) and item.is_integer():
+                    cleaned_data.append(str(int(item)))  
+                else:
+                    cleaned_data.append(str(item).strip())
+        
+        return sorted(cleaned_data, key=natural_key)
 
 
 def get_the_geospatial_data_lots_wise(municipality, section_value):
