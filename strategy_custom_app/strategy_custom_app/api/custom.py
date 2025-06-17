@@ -235,3 +235,52 @@ def get_cadastral_visited_notvisited(user):
         }
 
     return result
+
+
+@frappe.whitelist()
+def get_cadastral_parcels():
+    args = frappe.local.form_dict
+
+    limit_start = int(args.get("limit_start", 0))
+    limit_page_length = int(args.get("limit_page_length", 0))  
+    order_by = args.get("order_by", "creation desc")
+
+    filters = args.get("filters")
+    if filters:
+        try:
+            filters = json.loads(filters)
+        except Exception:
+            filters = None  
+    else:
+        filters = None  
+
+    query_kwargs = {
+        "doctype": "Cadastral Parcel",
+        "fields": ["*"],
+        "order_by": order_by
+    }
+
+    if filters:
+        query_kwargs["filters"] = filters
+
+    if limit_page_length:
+        query_kwargs["limit_start"] = limit_start
+        query_kwargs["limit_page_length"] = limit_page_length
+
+    parcels = frappe.get_all(**query_kwargs)
+
+    for parcel in parcels:
+        enterprise_identification_count = frappe.db.count("Enterprise Identification", {
+            "cadastral_parent": parcel["name"]
+        })
+
+        enterprise_count = frappe.db.count("Enterprise", {
+            "cadastral_parent": parcel["name"]
+        })
+
+        parcel["enterprise_identification_count"] = enterprise_identification_count
+        parcel["enterprise_count"] = enterprise_count
+
+    return parcels
+
+
