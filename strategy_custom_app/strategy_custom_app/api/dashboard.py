@@ -288,20 +288,30 @@ def mobile_dashboard(user, start_date, end_date):
         AND DATE(tc.creation) BETWEEN '{start_date}' AND '{end_date}'; """, as_dict=1)[0]['count']
     
     # Total cadastral parcel visited
-    result['cp_visited'] = frappe.db.sql(f"""SELECT COUNT(DISTINCT tc.name) as count
-        FROM `tabCadastral Parcel` AS tc
-        JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-        JOIN `tabUser` AS tu ON tu.name = te.email
-        JOIN `tabHas Role` AS th ON te.email = th.parent
-        WHERE te.email = '{user}' AND tc.status != 'À faire' 
-        AND DATE(tc.creation) BETWEEN '{start_date}' AND '{end_date}';""", as_dict=1)[0]['count']
-    
+    result['cp_visited'] = frappe.db.sql("""
+        SELECT COUNT(*) FROM (
+            SELECT tc.name
+            FROM `tabEnterprise` AS tp
+            JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
+            JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
+            WHERE te.email = %s
+            AND DATE(tc.creation) BETWEEN %s AND %s
+            GROUP BY tc.name
+        ) AS visited_grouped
+    """, (user, start_date, end_date))[0][0]
+     
     # Total of investigations carried out
-    result['enterprise_carried_out'] = frappe.db.sql(f"""SELECT COUNT(*) as count FROM `tabEnterprise`
-                  WHERE (investigator_email = '{user}' or investigator_agent_email = '{user}' or 
-                  supervisor_email = '{user}' or said_cheif_email = '{user}')
-                  AND DATE(creation) BETWEEN '{start_date}' AND '{end_date}';""", as_dict=1)[0]['count']
-    
+    result['enterprise_carried_out'] = frappe.db.sql("""
+        SELECT COUNT(*) FROM (
+            SELECT tp.name
+            FROM `tabEnterprise` AS tp
+            JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
+            JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
+            WHERE te.email = %s
+            AND DATE(tp.creation) BETWEEN %s AND %s
+        ) AS grouped_results
+    """, (user, start_date, end_date))[0][0]
+
     # Total of investigations validated by SAID Chiefs
     result['enterprise_validated_by_saidchiefs'] = frappe.db.sql(f"""SELECT COUNT(*) as count FROM `tabEnterprise`
                   WHERE (investigator_email = '{user}' or investigator_agent_email = '{user}' or
