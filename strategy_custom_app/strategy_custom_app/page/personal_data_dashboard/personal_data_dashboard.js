@@ -120,8 +120,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 .map(function() { return $(this).find("a").data("value"); })
                 .get();
 
-            let tablebody = '<option value="">Select Section</option>';
-            if (selectedValues.length > 0) {
+                let tablebody = '<option value="">' + __('Select Section') + '</option>';
+                if (selectedValues.length > 0) {
                 selectedValues.forEach(municipality => {
                     frappe.call({
                         method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_section_based_on_municipality',
@@ -152,7 +152,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
 
         // Trigger when clicking refresh parcel button
         $('#refreshParcelButton').click(function() {
-            let tablebody = '<option value="">Select Parcel</option>';
+            let tablebody = '<option value="">' + __('Select Parcel') + '</option>';
             let selectedValues = $("#multiselect-section-container .selected-item")
                 .map(function() { return $(this).find("a").data("value"); })
                 .get();
@@ -203,7 +203,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_all_region",
                 callback: function(r) {
                     let data = r.message;
-                    let tablebody = '<option value="">Select Region</option>';
+                    let tablebody = '<option value="">' + __('Select Region') + '</option>';
                     data.forEach(item => {
                         tablebody += `<option value="${item}">${item}</option>`;
                     });
@@ -220,7 +220,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 args: { region: region },
                 callback: function(r) {
                     let data = r.message;
-                    let tablebody = '<option value="">Select Municipality</option>';
+                    let tablebody = '<option value="">' + __('Select Municipality') + '</option>';
                     data.forEach(item => {
                         tablebody += `<option value="${item}">${item}</option>`;
                     });
@@ -232,10 +232,10 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
         // Fetch SAID names
         function fetchSaidNames() {
             frappe.call({
-                method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_all_said_names",
+                method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_all_said_emails",
                 callback: function(r) {
                     let data = r.message;
-                    let tablebody = '<option value="">Select Name of SAID</option>';
+                    let tablebody = '<option value="">' + __('Select Email of SAID') + '</option>';
                     data.forEach(item => {
                         let escapedItem = item.replace(/'/g, "\\'");
                         tablebody += `<option value="${escapedItem}">${item}</option>`;
@@ -291,9 +291,9 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
         $("#resetFilter").click(function() {
             $('#filterRegion').val('');
             $('.selected-item').remove();
-            $('#multiSelectSection').html('<option value="">{{ __("Select Section") }}</option>');
-            $('#multiSelectParcel').html('<option value="">{{ __("Select Parcel") }}</option>');
-            $('#multiSelectSaid').html('<option value="">{{ __("Select Name of SAID") }}</option>');
+            $('#multiSelectSection').html('<option value="">' + __('Select Section') + '</option>');
+            $('#multiSelectParcel').html('<option value="">' + __('Select Parcel') + '</option>');
+            $('#multiSelectSaid').html('<option value="">' + __('Select Email of SAID') + '</option>');            
             fetchSaidNames();
             setMonthStartEndDates();
         });
@@ -335,7 +335,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             }
 
             if (selectedSaidValues.length > 0) {
-                args.said_names = selectedSaidValues;
+                args.said_emails = selectedSaidValues;
             }
 
             // Show loading spinner
@@ -414,7 +414,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 args.region = region;
             }
             if (selectedSaidValues.length > 0) {
-                args.said_names = selectedSaidValues;
+                args.said_emails= selectedSaidValues;
             }
 
             showSectionLoader();
@@ -480,7 +480,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                         // Previous
                         pagination += `
                             <li class="page-item ${current_page === 1 ? 'disabled' : ''}">
-                                <a class="page-link" href="#" data-page="${current_page - 1}">&laquo; Previous</a>
+                                <a class="page-link" href="#" data-page="${current_page - 1}">&laquo; ${__('Previous')}</a>
                             </li>`;
                     
                         // Page numbers logic with ellipsis
@@ -514,14 +514,17 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                         // Next
                         pagination += `
                             <li class="page-item ${current_page === total_pages ? 'disabled' : ''}">
-                                <a class="page-link" href="#" data-page="${current_page + 1}">Next &raquo;</a>
+                                <a class="page-link" href="#" data-page="${current_page + 1}">${__('Next')} &raquo;</a>
                             </li>
                         </ul></nav>`;
                     
                         // Show results summary
                         const showing_from = (current_page - 1) * records_per_page + 1;
                         const showing_to = Math.min(current_page * records_per_page, total_records);
-                        pagination += `<div class="text-muted text-center" style="margin-top: -15px;">Showing ${showing_from}–${showing_to} of ${total_records} results</div>`;
+                        pagination += `
+                        <div class="text-muted text-center" style="margin-top: -15px;">
+                            ${__('Showing {0}–{1} of {2} results', [showing_from, showing_to, total_records])}
+                        </div>`;                    
                     }
                     
                     root_element.querySelector("#pagination").innerHTML = pagination;

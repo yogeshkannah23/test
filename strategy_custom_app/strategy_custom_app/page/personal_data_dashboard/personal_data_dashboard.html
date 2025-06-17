@@ -1,5 +1,5 @@
 <div class="container mt-4">
-    <h2 class="text-center" style="margin-bottom: 60px;">Personal Data Dashboard</h2>
+    <h2 class="text-center" style="margin-bottom: 60px;">{{__("Personal Data Dashboard")}}</h2>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <div class="row">
         <!-- Date filter -->
@@ -73,7 +73,7 @@
     <div class="row">
         <div class="h-100 d-flex align-items-center justify-content-center">
             <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
-                <label>{{ __("Name of SAID") }}</label>
+                <label>{{ __("SAID") }}</label>
                 <div id="multiselect-said-container" class="selected-option"></div>
                 <select id="multiSelectSaid" class="form-control form-control-lg multiSelectTable filter-select-box">
                 </select>
@@ -95,10 +95,10 @@
                 </div>
             </div>
             <div class="table-responsive">
-                <table class="table table-bordered">
+                <table class="table table-bordered table-hover">
                     <thead class="custom-header">
                         <tr>
-                            <th>{{ __("EP") }}</th>
+                            <th>{{ __("ENTERPRISE") }}</th>
                             <th>{{ __("REGION") }}</th>
                             <th>{{ __("COMMUNE") }}</th>
                             <th>{{ __("NAME OF SAID") }}</th>
@@ -125,7 +125,7 @@
             </div>
             <div class="export-to-csv d-flex justify-content-end mt-2">
                 <button id="exportCsvBtn" class="btn export-csv-btn" title="Export all data to CSV">
-                    <i class="fas fa-download"></i> Export to CSV
+                    <i class="fas fa-download"></i> {{ __("Export to CSV") }}
                 </button>
             </div>
             

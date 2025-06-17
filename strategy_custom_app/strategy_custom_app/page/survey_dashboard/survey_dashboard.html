@@ -1,4 +1,5 @@
 <div class="container">
+    <h2 class="text-center" style="margin-bottom: 50px; margin-top: 50px;">{{__("Survey Dashboard")}}</h2>
     <div class="row">
         <!-- Date filter -->
         <div class="h-100 d-flex align-items-center justify-content-center">
@@ -144,23 +145,25 @@
                     <div class="tab-underline"></div>
                 </ul>
             </div>
-            <div class="mt-4">
-                <table class="table table-bordered" id="ranking_tab" aria-labelledby="ranking_tab">
-                    <thead>
-                        <tr>
-                            <th>{{ __("Name") }}</th>
-                            <th>{{ __("Total cadastral parcels assigned by Survey-Admin") }}</th>
-                            <th>{{ __("Total number of surveys conducted") }}</th>
-                            <th>{{ __("Region") }}</th>
-                            <th>{{ __("Municipality") }}</th>
-                            <th>{{ __("Sections") }}</th>
-                            <th>{{ __("Cadastral parcel numbers") }}</th>
-                        </tr>
-                    </thead>
-                    <tbody id="data-table" class="tab-content mt-3">
-
-                    </tbody>
-                </table>
+            <div>
+            <div class="mt-4" style="padding-bottom: 50px;">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover" id="ranking_tab" aria-labelledby="ranking_tab">
+                        <thead class="custom-header">
+                            <tr>
+                                <th>{{ __("Name") }}</th>
+                                <th>{{ __("Total cadastral parcels assigned by Survey-Admin") }}</th>
+                                <th>{{ __("Total number of surveys conducted") }}</th>
+                                <th>{{ __("Region") }}</th>
+                                <th>{{ __("Municipality") }}</th>
+                                <th>{{ __("Sections") }}</th>
+                                <th>{{ __("Cadastral parcel numbers") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table" class="tab-content mt-3">
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

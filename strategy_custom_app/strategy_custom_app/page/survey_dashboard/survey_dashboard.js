@@ -503,7 +503,7 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 			based_on = null,
 			based_list = null
 		  }) {
-		
+			showSectionLoader();
 			frappe.call({
 				method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_the_top_10",
 				args: {
@@ -538,7 +538,7 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 					else {
 						root_element.querySelector("#data-table").innerHTML = `<tr><td class="text-center" colspan="5">Aucune donnée à afficher</td></tr>`;
 					}
-
+				hideSectionLoader();
 				}
 			});
 		}

@@ -6,6 +6,7 @@ from functools import reduce
 import csv
 from io import StringIO
 from datetime import datetime
+from frappe import _
 
 from strategy_custom_app.strategy_custom_app.api.geoserver import get_the_geospatial_data_section_wise
 
@@ -323,7 +324,7 @@ def get_seen_parcel_count():
     
 
 @frappe.whitelist()
-def get_personal_data(start_date, end_date, page=1, records_per_page=5, region=None, municipality=None, based_on=None, based_list=None, said_names=None):
+def get_personal_data(start_date, end_date, page=1, records_per_page=5, region=None, municipality=None, based_on=None, based_list=None, said_emails=None):
     try:
         offset = (int(page) - 1) * int(records_per_page)
 
@@ -385,14 +386,14 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=5, region=N
         if municipality:
             conditions.append("tc.municipality = %s")
             params.append(municipality)
-        if said_names:
-            if isinstance(said_names, str):
-                said_names = json.loads(said_names)
-            if said_names:  
-                placeholders = ','.join(['%s'] * len(said_names))
-                conditions.append(f"tp.said_cheif_name COLLATE utf8mb4_bin IN ({placeholders})")
-                params.extend(said_names)
-
+        if "said_emails" in frappe.form_dict:
+            said_emails = frappe.form_dict.get("said_emails")
+            if isinstance(said_emails, str):
+                said_emails = json.loads(said_emails)
+            if said_emails:
+                placeholders = ','.join(['%s'] * len(said_emails))
+                conditions.append(f"tp.said_cheif_email IN ({placeholders})")
+                params.extend(said_emails)
         if based_on=='section_based_list' and based_list:
             based_list=json.loads(based_list) if isinstance(based_list,str) else based_list
             m=[i.split(':')[0] for i in based_list if ':' in i]
@@ -450,7 +451,7 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=5, region=N
     
 
 @frappe.whitelist()
-def export_personal_data_to_csv(start_date, end_date, user_email, region=None, municipality=None, based_on=None, based_list=None, said_names=None):
+def export_personal_data_to_csv(start_date, end_date, user_email, region=None, municipality=None, based_on=None, based_list=None, said_emails=None):
     try:
         result = get_personal_data(
             start_date=start_date,
@@ -460,7 +461,7 @@ def export_personal_data_to_csv(start_date, end_date, user_email, region=None, m
             municipality=municipality,
             based_on=based_on,
             based_list=based_list,
-            said_names=said_names
+            said_emails=said_emails
         )
 
         data = result.get("data", [])
@@ -471,10 +472,10 @@ def export_personal_data_to_csv(start_date, end_date, user_email, region=None, m
         writer = csv.writer(output, quoting=csv.QUOTE_MINIMAL)
 
         headers = [
-            "EP", "Region", "Commune", "Name of SAID", "Section", "Plot", "NCC",
-            "Company Name or Surname and First Names", "Legal Status",
-            "Location / Geographical Address", "Activities", "Contact", "E-Mail",
-            "IDUFICI", "Date of Visit", "Reason for Rejection"
+            _("Enterprise"), _("Region"), _("Commune"), _("Name of SAID"), _("Section"), _("Plot"), _("NCC"),
+            _("Company Name or Surname and First Names"), _("Legal Status"),
+            _("Location / Geographical Address"), _("Activities"), _("Contact"), _("E-Mail"),
+            _("IDUFICI"), _("Date of Visit"), _("Reason for Rejection")
         ]
         writer.writerow(headers)
 
@@ -517,18 +518,18 @@ def export_personal_data_to_csv(start_date, end_date, user_email, region=None, m
     
 
 @frappe.whitelist()
-def get_all_said_names():
+def get_all_said_emails():
     try:
-        said_names = frappe.db.sql("""
-            SELECT DISTINCT said_cheif_name COLLATE utf8mb4_bin AS said_cheif_name
+        said_emails = frappe.db.sql("""
+            SELECT DISTINCT said_cheif_email
             FROM `tabEnterprise`
-            WHERE said_cheif_name IS NOT NULL
-            AND said_cheif_name != ''
-            ORDER BY said_cheif_name
+            WHERE said_cheif_email IS NOT NULL
+            AND said_cheif_email != ''
+            ORDER BY said_cheif_email
         """, as_list=True)
 
-        return [name[0] for name in said_names]
+        return [name[0] for name in said_emails]
     except Exception as e:
-        frappe.log_error(f"Error fetching SAID names: {str(e)}")
+        frappe.log_error(f"Error fetching SAID mails: {str(e)}")
         return []
     
