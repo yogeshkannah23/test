@@ -334,7 +334,7 @@ def get_seen_parcel_count():
     
 
 @frappe.whitelist()
-def get_personal_data(start_date, end_date, page=1, records_per_page=5, region=None, municipality=None, based_on=None, based_list=None, said_emails=None):
+def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=None, municipality=None, based_on=None, based_list=None, said_emails=None):
     try:
         offset = (int(page) - 1) * int(records_per_page)
 
@@ -342,7 +342,10 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=5, region=N
         user_doc = frappe.get_doc("User", user_email)
         current_email = user_doc.name
             
-        is_admin = current_email == 'Administrator'
+        is_admin = (
+            current_email == 'Administrator' or
+            frappe.db.exists("Has Role", {"parent": current_email, "role": "Survey Admin"})
+        )
         allowed_parents = None if is_admin else [row.parent for row in frappe.db.sql("""
             SELECT DISTINCT parent
             FROM `tabCadastral Emails`
@@ -426,6 +429,7 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=5, region=N
         count_query = f"SELECT COUNT(*) as total FROM ({query}) as subquery"
         total = frappe.db.sql(count_query, params, as_dict=True)[0].total
 
+        query += " ORDER BY tp.date_and_time_of_the_inspection DESC"
         query += f" LIMIT {records_per_page} OFFSET {offset}"
 
         data = frappe.db.sql(query, params, as_dict=True)
