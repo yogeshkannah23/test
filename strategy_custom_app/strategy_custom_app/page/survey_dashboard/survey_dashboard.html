@@ -30,6 +30,7 @@
                 <label>{{ __("Region") }}</label>
                 <select id="filterRegion" class="form-control form-control-lg filterRegion filter-select-box"
                     aria-label="Select category" Placeholder="Region">
+                    <option value="">{{ __("Select Region") }}</option>                
                     <!---->
                 </select>
             </div>
@@ -37,6 +38,7 @@
                 <label>{{ __("Municipality") }}</label>
                 <div id="multiselect-municipality-container" class="selected-option"></div>
                 <select id="multiSelectMunicpality" class="form-control form-control-lg filterRegion filter-select-box">
+                    <option value="">{{ __("Select Municipality") }}</option>                               
                 </select>
             </div>
         </div>
@@ -51,6 +53,7 @@
                 <div class="select-box select-box-section">
                     <select id="multiSelectSection"
                         class="form-control form-control-lg multiSelectTable filter-select-box">
+                        <option value="">{{ __("Select Section") }}</option>
                     </select>
                     <button class="refresh-btn" id="refreshSectionButton">&#8635;</button>
                 </div>
@@ -63,6 +66,7 @@
                 <div class="select-box select-box-parcel">
                     <select id="multiSelectParcel"
                         class="form-control form-control-lg multiSelectTable filter-select-box">
+                        <option value="">{{ __("Select Parcel") }}</option>                    
                     </select>
                     <button class="refresh-btn" id="refreshParcelButton">&#8635;</button>
                 </div>
@@ -87,8 +91,8 @@
         </div>
 
         <div class="section-content">
-            <div class="p-3 m-3 text-center">
-                <table class="table table-bordered">
+            <div class="p-3 m-3 text-center summary-table-wrapper">
+                <table class="table table-bordered summary-table">
                     <tbody id="data-table-total-list">
                         <tr>
                             <td>{{ __("Total number of investigations carried out by the Investigators") }}</td>

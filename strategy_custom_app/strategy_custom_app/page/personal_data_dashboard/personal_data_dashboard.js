@@ -10,7 +10,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
     if (root_element) {
         // Pagination variables
         let current_page = 1;
-        const records_per_page = 5;
+        const records_per_page = 10;
 
         // Date formatting helper function
         function formatDateToDDMMYYYY(dateStr) {
