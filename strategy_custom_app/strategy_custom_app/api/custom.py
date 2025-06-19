@@ -241,8 +241,21 @@ def get_cadastral_visited_notvisited(user):
 def get_cadastral_parcels():
     args = frappe.local.form_dict
 
-    limit_start = int(args.get("limit_start", 0))
-    limit_page_length = int(args.get("limit_page_length", 0))  
+    limit_start = args.get("limit_start", 0)
+    try:
+        limit_start = int(limit_start)
+    except ValueError:
+        limit_start = 0
+
+    limit_page_length = args.get("limit_page_length")
+    if limit_page_length != "*":
+        try:
+            limit_page_length = int(limit_page_length)
+        except (ValueError, TypeError):
+            limit_page_length = 0
+    else:
+        limit_page_length = None 
+
     order_by = args.get("order_by", "creation desc")
 
     filters = args.get("filters")
