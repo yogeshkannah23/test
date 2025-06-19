@@ -1,7 +1,7 @@
 import frappe
 import json
 from .constant import upload_multiple_files, save_file, create_doc, get_file, update_doc
-from collections import defaultdict
+import pandas as pd
 
 from datetime import datetime, timezone
 import pytz
@@ -200,38 +200,41 @@ def get_cadastral_parcel_user_activity(user):
 
 @frappe.whitelist()
 def get_cadastral_visited_notvisited(user):
-    visited_rows = frappe.db.sql("""
-        SELECT tc.name, tc.region
-        FROM `tabEnterprise` AS tp
-        JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
-        JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-        WHERE te.email = %s
-        GROUP BY tc.name
-    """, (user,), as_dict=True)
+    enterprise_data=frappe.db.sql("""
+        SELECT `cadastral_parent`
+        FROM `tabEnterprise`
+        """,  as_list=True)
 
-    assigned_rows = frappe.db.sql("""
+    assigned_data = frappe.db.sql("""
         SELECT tc.name, tc.region
         FROM `tabCadastral Parcel` AS tc
         JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
         WHERE te.email = %s
-    """, (user,), as_dict=True)
+    """, (user,), as_list=True)
 
-    visited_by_region = defaultdict(set)
-    for row in visited_rows:
-        visited_by_region[row["region"]].add(row["name"])
+    if not assigned_data:
+        return {}
 
-    assigned_by_region = defaultdict(set)
-    for row in assigned_rows:
-        assigned_by_region[row["region"]].add(row["name"])
+    assigned_df = pd.DataFrame(assigned_data)
+    enterprise_df = pd.DataFrame(enterprise_data)
+
+    enterprise_df = enterprise_df.drop_duplicates()
+
+    visited = pd.merge(assigned_df, enterprise_df, on=0, how='right')
+
+    assigned_count = assigned_df.groupby(1).size().reset_index(name='total')
+    visited_count = visited.groupby(1).size().reset_index(name='visited')
+
+    assigned_dict = dict(zip(assigned_count[1], assigned_count['total']))
+    visited_dict = dict(zip(visited_count[1], visited_count['visited']))
 
     result = {}
-    for region in assigned_by_region:
-        assigned_set = assigned_by_region[region]
-        visited_set = visited_by_region.get(region, set())
+    for region, total in assigned_dict.items():
+        visited = visited_dict.get(region, 0)
         result[region] = {
-            "total": len(assigned_set),
-            "visited": len(visited_set),
-            "not_visited": len(assigned_set - visited_set)
+            "total": total,
+            "visited": visited,
+            "not_visited": total - visited
         }
 
     return result
@@ -295,5 +298,3 @@ def get_cadastral_parcels():
         parcel["enterprise_count"] = enterprise_count
 
     return parcels
-
-
