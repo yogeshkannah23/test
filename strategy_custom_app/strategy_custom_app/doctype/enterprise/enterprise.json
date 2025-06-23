@@ -7,6 +7,9 @@
  "engine": "InnoDB",
  "field_order": [
   "taxpayer_identification_tab",
+  "company_address",
+  "latitude",
+  "longitude",
   "taxpayer_type",
   "date_and_time_of_the_inspection",
   "name_or_business_name",
@@ -873,11 +876,33 @@
    "fieldname": "photos_and_documents",
    "fieldtype": "Attach",
    "label": "Photos and Documents"
+  },
+  {
+   "fieldname": "company_address",
+   "fieldtype": "Small Text",
+   "label": "Company Address",
+   "reqd": 1,
+   "translatable": 1
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Data",
+   "label": "Latitude",
+   "reqd": 1,
+   "translatable": 1
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Data",
+   "label": "Longitude",
+   "reqd": 1,
+   "translatable": 1
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-13 10:55:58.968475",
+ "modified": "2025-06-18 12:02:50.956644",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
@@ -909,6 +934,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
