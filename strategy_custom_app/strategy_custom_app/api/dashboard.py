@@ -276,41 +276,45 @@ def get_count_by_section(start_date, end_date, municipality, section):
 
 @frappe.whitelist()
 def mobile_dashboard(user, start_date, end_date):
-    
     result = {}
-    # Total cadastral parcel assigned
-    result['cp_assigned'] = frappe.db.sql(f"""SELECT COUNT(DISTINCT tc.name) as count
+
+    enterprise_data = frappe.db.sql("""
+        SELECT name, cadastral_parent, creation
+        FROM `tabEnterprise`
+        WHERE DATE(creation) BETWEEN %s AND %s
+    """, (start_date, end_date), as_list=True)
+
+    assigned_data = frappe.db.sql("""
+        SELECT tc.name, tc.region
         FROM `tabCadastral Parcel` AS tc
         JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-        JOIN `tabUser` AS tu ON tu.name = te.email
-        JOIN `tabHas Role` AS th ON te.email = th.parent
-        WHERE te.email = '{user}' 
-        AND DATE(tc.creation) BETWEEN '{start_date}' AND '{end_date}'; """, as_dict=1)[0]['count']
-    
-    # Total cadastral parcel visited
-    result['cp_visited'] = frappe.db.sql("""
-        SELECT COUNT(*) FROM (
-            SELECT tc.name
-            FROM `tabEnterprise` AS tp
-            JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
-            JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-            WHERE te.email = %s
-            AND DATE(tc.creation) BETWEEN %s AND %s
-            GROUP BY tc.name
-        ) AS visited_grouped
-    """, (user, start_date, end_date))[0][0]
-     
-    # Total of investigations carried out
-    result['enterprise_carried_out'] = frappe.db.sql("""
-        SELECT COUNT(*) FROM (
-            SELECT tp.name
-            FROM `tabEnterprise` AS tp
-            JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
-            JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-            WHERE te.email = %s
-            AND DATE(tp.creation) BETWEEN %s AND %s
-        ) AS grouped_results
-    """, (user, start_date, end_date))[0][0]
+        WHERE te.email = %s
+        AND DATE(tc.creation) BETWEEN %s AND %s
+    """, (user, start_date, end_date), as_list=True)
+
+    if not assigned_data:
+        return {}
+
+    assigned_df = pd.DataFrame(assigned_data, columns=['parcel', 'region'])
+    enterprise_df = pd.DataFrame(enterprise_data, columns=['name', 'cadastral_parent', 'creation'])
+
+    enterprise_df = enterprise_df.drop_duplicates()
+    assigned_df = assigned_df.drop_duplicates()
+
+    assigned_df['visited'] = assigned_df['parcel'].isin(enterprise_df['cadastral_parent'])
+
+    result['cp_assigned'] = assigned_df['parcel'].nunique()
+    result['cp_visited'] = assigned_df[assigned_df['visited']]['parcel'].nunique()
+
+    merged_df = enterprise_df.merge(
+        assigned_df,
+        left_on='cadastral_parent',
+        right_on='parcel',
+        how='inner'
+    )
+
+    # Total enterprises carried out
+    result['enterprise_carried_out'] = merged_df['name'].nunique()
 
     # Total of investigations validated by SAID Chiefs
     result['enterprise_validated_by_saidchiefs'] = frappe.db.sql(f"""SELECT COUNT(*) as count FROM `tabEnterprise`

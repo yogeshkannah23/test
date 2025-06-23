@@ -255,9 +255,9 @@ def get_cadastral_parcels_by_user():
         try:
             limit_page_length = int(limit_page_length)
         except (ValueError, TypeError):
-            limit_page_length = 0
+            limit_page_length = 5
     else:
-        limit_page_length = None
+        limit_page_length = 5
 
     order_by = args.get("order_by", "creation desc")
 
