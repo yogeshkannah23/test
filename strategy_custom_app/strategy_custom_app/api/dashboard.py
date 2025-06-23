@@ -3,6 +3,10 @@ import pandas as pd
 import json
 import numpy as np
 from functools import reduce
+import csv
+from io import StringIO
+from datetime import datetime
+from frappe import _
 
 from strategy_custom_app.strategy_custom_app.api.geoserver import get_the_geospatial_data_section_wise
 
@@ -188,7 +192,6 @@ def get_total_investigation_detail(start_date, end_date, municipality, section, 
         filters = f"AND (DATE(te.creation) BETWEEN '{start_date}' AND '{end_date}')"
         joins, extra_filters = set_filters(municipality, section, parcel_number)
         filters = filters + extra_filters
-
     investigations['investigation_awaiting_verification_by_assessment_agent'] = frappe.db.sql(f"""
     SELECT COUNT(*) FROM `tabEnterprise` as te {joins}
     WHERE te.status = 'Pending Verification'  {filters}
@@ -273,32 +276,46 @@ def get_count_by_section(start_date, end_date, municipality, section):
 
 @frappe.whitelist()
 def mobile_dashboard(user, start_date, end_date):
-    
     result = {}
-    # Total cadastral parcel assigned
-    result['cp_assigned'] = frappe.db.sql(f"""SELECT COUNT(DISTINCT tc.name) as count
+
+    enterprise_data = frappe.db.sql("""
+        SELECT name, cadastral_parent, creation
+        FROM `tabEnterprise`
+        WHERE DATE(creation) BETWEEN %s AND %s
+    """, (start_date, end_date), as_list=True)
+
+    assigned_data = frappe.db.sql("""
+        SELECT tc.name, tc.region
         FROM `tabCadastral Parcel` AS tc
         JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-        JOIN `tabUser` AS tu ON tu.name = te.email
-        JOIN `tabHas Role` AS th ON te.email = th.parent
-        WHERE te.email = '{user}' 
-        AND DATE(tc.creation) BETWEEN '{start_date}' AND '{end_date}'; """, as_dict=1)[0]['count']
-    
-    # Total cadastral parcel visited
-    result['cp_visited'] = frappe.db.sql(f"""SELECT COUNT(DISTINCT tc.name) as count
-        FROM `tabCadastral Parcel` AS tc
-        JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-        JOIN `tabUser` AS tu ON tu.name = te.email
-        JOIN `tabHas Role` AS th ON te.email = th.parent
-        WHERE te.email = '{user}' AND tc.status != 'À faire' 
-        AND DATE(tc.creation) BETWEEN '{start_date}' AND '{end_date}';""", as_dict=1)[0]['count']
-    
-    # Total of investigations carried out
-    result['enterprise_carried_out'] = frappe.db.sql(f"""SELECT COUNT(*) as count FROM `tabEnterprise`
-                  WHERE (investigator_email = '{user}' or investigator_agent_email = '{user}' or 
-                  supervisor_email = '{user}' or said_cheif_email = '{user}')
-                  AND DATE(creation) BETWEEN '{start_date}' AND '{end_date}';""", as_dict=1)[0]['count']
-    
+        WHERE te.email = %s
+        AND DATE(tc.creation) BETWEEN %s AND %s
+    """, (user, start_date, end_date), as_list=True)
+
+    if not assigned_data:
+        return {}
+
+    assigned_df = pd.DataFrame(assigned_data, columns=['parcel', 'region'])
+    enterprise_df = pd.DataFrame(enterprise_data, columns=['name', 'cadastral_parent', 'creation'])
+
+    enterprise_df = enterprise_df.drop_duplicates()
+    assigned_df = assigned_df.drop_duplicates()
+
+    assigned_df['visited'] = assigned_df['parcel'].isin(enterprise_df['cadastral_parent'])
+
+    result['cp_assigned'] = assigned_df['parcel'].nunique()
+    result['cp_visited'] = assigned_df[assigned_df['visited']]['parcel'].nunique()
+
+    merged_df = enterprise_df.merge(
+        assigned_df,
+        left_on='cadastral_parent',
+        right_on='parcel',
+        how='inner'
+    )
+
+    # Total enterprises carried out
+    result['enterprise_carried_out'] = merged_df['name'].nunique()
+
     # Total of investigations validated by SAID Chiefs
     result['enterprise_validated_by_saidchiefs'] = frappe.db.sql(f"""SELECT COUNT(*) as count FROM `tabEnterprise`
                   WHERE (investigator_email = '{user}' or investigator_agent_email = '{user}' or
@@ -318,4 +335,219 @@ def get_seen_parcel_count():
     """
     result = frappe.db.sql(query, ('%' + user + '%',), as_dict=True)
     return result[0].seen_parcel_count if result else 0
+    
+
+@frappe.whitelist()
+def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=None, municipality=None, based_on=None, based_list=None, said_emails=None):
+    try:
+        offset = (int(page) - 1) * int(records_per_page)
+
+        user_email = frappe.session.user
+        user_doc = frappe.get_doc("User", user_email)
+        current_email = user_doc.name
+            
+        is_admin = (
+            current_email == 'Administrator' or
+            frappe.db.exists("Has Role", {"parent": current_email, "role": "Survey Admin"})
+        )
+        allowed_parents = None if is_admin else [row.parent for row in frappe.db.sql("""
+            SELECT DISTINCT parent
+            FROM `tabCadastral Emails`
+            WHERE email = %s
+        """, (current_email,), as_dict=True)]
+
+        if not allowed_parents and not is_admin:
+            return {"data": [], "total": 0}
+
+        query = """
+            SELECT 
+                tp.name AS enterprise_name,
+                tc.region AS Region,
+                tc.municipality AS Commune,
+                tp.said_cheif_name AS NameofSAID,
+                tc.section AS Section,
+                tp.cadastral_parcel AS Plot,
+                tp.ncc_tan AS NCC,
+                tp.name_or_business_name AS Company_name,
+                lf.libel AS Legal_Form,
+                tc.cadastral_parcel_address AS Location,
+                ma.libel AS Activities,
+                tp.telephone AS Telephone,
+                tp.email AS Email,
+                tp.unique_land_identifier_of_ivory_coast AS IDUFICI,
+                tp.date_and_time_of_the_inspection AS Date
+            FROM 
+                `tabEnterprise` AS tp
+            JOIN 
+                `tabCadastral Parcel` AS tc 
+                ON tp.cadastral_parent = tc.name
+            LEFT JOIN 
+                `tabEnterprise Main Activity` AS ma ON ma.name = tp.main_activity
+            LEFT JOIN 
+                `tabEnterprise Legal Form` AS lf ON lf.name = tp.legal_form
+            WHERE 
+                tp.date_and_time_of_the_inspection BETWEEN %s AND %s
+        """
+
+        conditions = []
+
+        if is_admin:
+            params = [start_date, end_date]
+        else:
+            query += " AND tp.cadastral_parent IN %s"
+            params = [start_date, end_date, tuple(allowed_parents)]
+
+        if region:
+            conditions.append("tc.region = %s")
+            params.append(region)
+        if municipality:
+            conditions.append("tc.municipality = %s")
+            params.append(municipality)
+        if "said_emails" in frappe.form_dict:
+            said_emails = frappe.form_dict.get("said_emails")
+            if isinstance(said_emails, str):
+                said_emails = json.loads(said_emails)
+            if said_emails:
+                placeholders = ','.join(['%s'] * len(said_emails))
+                conditions.append(f"tp.said_cheif_email IN ({placeholders})")
+                params.extend(said_emails)
+        if based_on=='section_based_list' and based_list:
+            based_list=json.loads(based_list) if isinstance(based_list,str) else based_list
+            m=[i.split(':')[0] for i in based_list if ':' in i]
+            s=[i.split(':')[1] for i in based_list if ':' in i]
+            if m:conditions.append(f"tc.municipality IN ({','.join(['%s']*len(m))})");params.extend(m)
+            if s:conditions.append(f"tc.section IN ({','.join(['%s']*len(s))})");params.extend(s)
+
+        elif based_on=='parcel_based_list' and based_list:
+            based_list=json.loads(based_list) if isinstance(based_list,str) else based_list
+            m=[i.split(':')[0] for i in based_list if len(i.split(':'))>=3]
+            s=[i.split(':')[1] for i in based_list if len(i.split(':'))>=3]
+            p=[i.split(':')[2] for i in based_list if len(i.split(':'))>=3]
+            if m:conditions.append(f"tc.municipality IN ({','.join(['%s']*len(m))})");params.extend(m)
+            if s:conditions.append(f"tc.section IN ({','.join(['%s']*len(s))})");params.extend(s)
+            if p:conditions.append(f"tc.cadastral_parcel_number IN ({','.join(['%s']*len(p))})");params.extend(p)
+
+        if conditions:
+            query += " AND " + " AND ".join(conditions)
+
+        count_query = f"SELECT COUNT(*) as total FROM ({query}) as subquery"
+        total = frappe.db.sql(count_query, params, as_dict=True)[0].total
+
+        query += " ORDER BY tp.date_and_time_of_the_inspection DESC"
+        query += f" LIMIT {records_per_page} OFFSET {offset}"
+
+        data = frappe.db.sql(query, params, as_dict=True)
+
+        enterprise_names = [row.get("enterprise_name") for row in data]
+
+        comments_map = {}
+        if enterprise_names:
+            comments = frappe.db.sql("""
+                SELECT reference_name, content
+                FROM `tabComment`
+                WHERE reference_name IN %s
+                AND comment_type = 'Comment'
+                ORDER BY creation DESC
+            """, (tuple(enterprise_names),), as_dict=True)
+
+            for comment in comments:
+                if comment.reference_name not in comments_map:
+                    comments_map[comment.reference_name] = comment.content
+
+        for row in data:
+            enterprise_name = row.get("enterprise_name")
+            row["Reason_for_Rejection"] = comments_map.get(enterprise_name, "-")
+            row["enterprise_name"] = row.get("enterprise_name")
+
+        return {
+            "data": data,
+            "total": total
+        }
+    except Exception as e:
+        frappe.log_error(f"Error fetching personal data: {str(e)}")
+        return {"data": [], "total": 0}
+    
+
+@frappe.whitelist()
+def export_personal_data_to_csv(start_date, end_date, user_email, region=None, municipality=None, based_on=None, based_list=None, said_emails=None):
+    try:
+        result = get_personal_data(
+            start_date=start_date,
+            end_date=end_date,
+            page=1,
+            records_per_page=1000000,  
+            municipality=municipality,
+            based_on=based_on,
+            based_list=based_list,
+            said_emails=said_emails
+        )
+
+        data = result.get("data", [])
+        if not data:
+            return {"csv_content": None}
+
+        output = StringIO()
+        writer = csv.writer(output, quoting=csv.QUOTE_MINIMAL)
+
+        headers = [
+            _("Enterprise"), _("Region"), _("Commune"), _("Name of SAID"), _("Section"), _("Plot"), _("NCC"),
+            _("Company Name or Surname and First Names"), _("Legal Status"),
+            _("Location / Geographical Address"), _("Activities"), _("Contact"), _("E-Mail"),
+            _("IDUFICI"), _("Date of Visit"), _("Reason for Rejection")
+        ]
+        writer.writerow(headers)
+
+        for row in data:
+            date_str = "-"
+            if row.get("Date"):
+                try:
+                    date_obj = datetime.strptime(str(row["Date"]), "%Y-%m-%d %H:%M:%S")
+                    date_str = date_obj.strftime("%d/%m/%Y")
+                except ValueError:
+                    pass
+
+            writer.writerow([
+                row.get("enterprise_name", "-"),
+                row.get("Region", "-"),
+                row.get("Commune", "-"),
+                row.get("NameofSAID", "-"),
+                row.get("Section", "-"),
+                row.get("Plot", "-"),
+                row.get("NCC", "-"),
+                row.get("Company_name", "-"),
+                row.get("Legal_Form", "-"),
+                row.get("Location", "-"),
+                row.get("Activities", "-"),
+                row.get("Telephone", "-"),
+                row.get("Email", "-"),
+                row.get("IDUFICI", "-"),
+                date_str,
+                row.get("Reason_for_Rejection", "-")
+            ])
+
+        csv_content = output.getvalue()
+        output.close()
+
+        return {"csv_content": csv_content}
+
+    except Exception as e:
+        frappe.log_error(f"Error exporting personal data to CSV: {str(e)}")
+        return {"csv_content": None}
+    
+
+@frappe.whitelist()
+def get_all_said_emails():
+    try:
+        said_emails = frappe.db.sql("""
+            SELECT DISTINCT said_cheif_email
+            FROM `tabEnterprise`
+            WHERE said_cheif_email IS NOT NULL
+            AND said_cheif_email != ''
+            ORDER BY said_cheif_email
+        """, as_list=True)
+
+        return [name[0] for name in said_emails]
+    except Exception as e:
+        frappe.log_error(f"Error fetching SAID mails: {str(e)}")
+        return []
     
