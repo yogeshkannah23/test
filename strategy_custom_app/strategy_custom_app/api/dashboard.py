@@ -279,29 +279,49 @@ def mobile_dashboard(user, start_date, end_date):
     result = {}
 
     enterprise_data = frappe.db.sql("""
-        SELECT name, cadastral_parent, creation
+        SELECT name, cadastral_parent
         FROM `tabEnterprise`
         WHERE DATE(creation) BETWEEN %s AND %s
     """, (start_date, end_date), as_list=True)
 
-    assigned_data = frappe.db.sql("""
-        SELECT tc.name, tc.region
-        FROM `tabCadastral Parcel` AS tc
-        JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-        WHERE te.email = %s
-        AND DATE(tc.creation) BETWEEN %s AND %s
-    """, (user, start_date, end_date), as_list=True)
+    enterprise_idn_data = frappe.db.sql("""
+        SELECT name, cadastral_parent
+        FROM `tabEnterprise Identification`
+        WHERE DATE(creation) BETWEEN %s AND %s
+    """, (start_date, end_date), as_list=True)                         
 
-    if not assigned_data:
+    parcels_in_range = frappe.db.sql("""
+        SELECT name
+        FROM `tabCadastral Parcel`
+        WHERE creation BETWEEN %s AND %s
+    """, (start_date, end_date), as_list=True)
+
+    email_parcels = frappe.db.sql("""
+        SELECT parent
+        FROM `tabCadastral Emails`
+        WHERE email = %s
+    """, (user,), as_list=True)
+
+    parcels_df = pd.DataFrame(parcels_in_range, columns=["parcel"])
+    email_df = pd.DataFrame(email_parcels, columns=["parcel"])
+
+    assigned_df = parcels_df[parcels_df["parcel"].isin(email_df["parcel"])].copy()
+
+    if assigned_df.empty:
         return {}
 
-    assigned_df = pd.DataFrame(assigned_data, columns=['parcel', 'region'])
-    enterprise_df = pd.DataFrame(enterprise_data, columns=['name', 'cadastral_parent', 'creation'])
+    enterprise_df = pd.DataFrame(enterprise_data, columns=['name', 'cadastral_parent'])
 
-    enterprise_df = enterprise_df.drop_duplicates()
+    idn_df = pd.DataFrame(enterprise_idn_data, columns=['name', 'cadastral_parent'])
+
+    visited_parcels = pd.concat([
+        enterprise_df[['cadastral_parent']],
+        idn_df[['cadastral_parent']]
+    ]).drop_duplicates()
+
     assigned_df = assigned_df.drop_duplicates()
 
-    assigned_df['visited'] = assigned_df['parcel'].isin(enterprise_df['cadastral_parent'])
+    assigned_df["visited"] = assigned_df["parcel"].isin(visited_parcels["cadastral_parent"])
 
     result['cp_assigned'] = assigned_df['parcel'].nunique()
     result['cp_visited'] = assigned_df[assigned_df['visited']]['parcel'].nunique()
@@ -312,10 +332,8 @@ def mobile_dashboard(user, start_date, end_date):
         right_on='parcel',
         how='inner'
     )
-
     # Total enterprises carried out
     result['enterprise_carried_out'] = merged_df['name'].nunique()
-
     # Total of investigations validated by SAID Chiefs
     result['enterprise_validated_by_saidchiefs'] = frappe.db.sql(f"""SELECT COUNT(*) as count FROM `tabEnterprise`
                   WHERE (investigator_email = '{user}' or investigator_agent_email = '{user}' or
