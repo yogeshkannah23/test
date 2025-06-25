@@ -334,7 +334,6 @@ def get_cadastral_parcels_by_user():
                 query_params[f"f_{key}"] = val
 
     where_clause = " AND ".join(where_clauses)
-    limit_clause = f"LIMIT {limit_start}, {limit_page_length}" if limit_page_length is not None else ""
 
     all_columns = frappe.db.get_table_columns("Cadastral Parcel")
     if fields == ["*"]:
@@ -347,7 +346,6 @@ def get_cadastral_parcels_by_user():
         FROM `tabCadastral Parcel`
         WHERE {where_clause}
         ORDER BY {order_by}
-        {limit_clause}
     """
 
     assigned_data = frappe.db.sql(parcel_query, query_params, as_list=True)
@@ -376,6 +374,12 @@ def get_cadastral_parcels_by_user():
     elif visited_flag == "false":
         assigned_df = assigned_df[assigned_df["__is_visited"] == False].copy()
 
+    # pagination
+    if limit_page_length is not None:
+        assigned_df = assigned_df.iloc[limit_start : limit_start + limit_page_length]
+    elif limit_start > 0:
+        assigned_df = assigned_df.iloc[limit_start:]
+   
     enterprise_counts_data = frappe.db.sql("""
         SELECT cadastral_parent, COUNT(*) AS enterprise_count
         FROM `tabEnterprise`
