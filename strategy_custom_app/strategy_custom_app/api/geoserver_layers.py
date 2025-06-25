@@ -60,8 +60,6 @@ def geospatial_data(lat, long):
         if layer:
             layer_part1, layer_part2 = layer.split(":")
             result.update(call_geoserver(bbox, layer_part1, layer, result['municipality']))
-        else:
-            result['error'] = "Municipality does not exist for the given coordinates."
     
     return result
 
@@ -110,7 +108,6 @@ def get_data_base_on_workspace(prop, municipality):
 def get_section(prop):
     return prop.get('NUMERO_SEC') or prop.get('NOM_SECTIO') or prop.get('SECTIONS')
 
-
 def get_cadastral(prop, code, num_parcel):
     code_val = prop.get(code)
     parcel_val = prop.get(num_parcel)
@@ -118,3 +115,4 @@ def get_cadastral(prop, code, num_parcel):
     if parcel_val and code_val:
         return f"{parcel_val} {code_val}"
     return parcel_val or code_val
+    

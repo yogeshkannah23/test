@@ -92,7 +92,7 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 				method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_all_region",
 				callback: function (r) {
 					let data = r.message
-                    let tablebody = '<option value="">' + __('Select Region') + '</option>';
+					let tablebody = '<option value=""></option>';
 
 					data.forEach(item => {
 						tablebody += `<option value="${item}">${item} </option>`
@@ -126,7 +126,7 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 				},
 				callback: function (r) {
 					let data = r.message
-                    let tablebody = '<option value="">' + __('Select Municipality') + '</option>';
+					let tablebody = '<option value=""></option>';
 
 					data.forEach(item => {
 						tablebody += `<option value="${item}">${item} </option>`
@@ -161,7 +161,7 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 					})
 					.get();
 
-					let tablebody = '<option value="">' + __('Select Section') + '</option>';
+					let tablebody = '<option value=""></option>';
 					if (selectedValues.length > 0) {
 						selectedValues.forEach(municipality => {
 							frappe.call({
@@ -211,7 +211,7 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 		
 		if (filterParcelElement){
 			$('#refreshParcelButton').click(function(){
-				let tablebody = '<option value="">' + __('Select Parcel') + '</option>';
+				let tablebody = '<option value=""></option>';
 				let selectedValues = $("#multiselect-sectIon-container .selected-item")
 						.map(function() {
 						  return $(this).find("a").data("value");
@@ -503,7 +503,7 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 			based_on = null,
 			based_list = null
 		  }) {
-			showSectionLoader();
+		
 			frappe.call({
 				method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_the_top_10",
 				args: {
@@ -538,7 +538,7 @@ frappe.pages['survey-dashboard'].on_page_load = function (wrapper) {
 					else {
 						root_element.querySelector("#data-table").innerHTML = `<tr><td class="text-center" colspan="5">Aucune donnée à afficher</td></tr>`;
 					}
-				hideSectionLoader();
+
 				}
 			});
 		}
