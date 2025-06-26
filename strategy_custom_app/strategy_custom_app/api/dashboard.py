@@ -291,7 +291,7 @@ def mobile_dashboard(user, start_date, end_date):
     """, (start_date, end_date), as_list=True)                         
 
     parcels_in_range = frappe.db.sql("""
-        SELECT name
+        SELECT name,is_absence_of_economic_activity
         FROM `tabCadastral Parcel`
         WHERE creation BETWEEN %s AND %s
     """, (start_date, end_date), as_list=True)
@@ -302,7 +302,7 @@ def mobile_dashboard(user, start_date, end_date):
         WHERE email = %s
     """, (user,), as_list=True)
 
-    parcels_df = pd.DataFrame(parcels_in_range, columns=["parcel"])
+    parcels_df = pd.DataFrame(parcels_in_range, columns=["parcel","is_absence"])
     email_df = pd.DataFrame(email_parcels, columns=["parcel"])
 
     assigned_df = parcels_df[parcels_df["parcel"].isin(email_df["parcel"])].copy()
@@ -321,8 +321,9 @@ def mobile_dashboard(user, start_date, end_date):
 
     assigned_df = assigned_df.drop_duplicates()
 
-    assigned_df["visited"] = assigned_df["parcel"].isin(visited_parcels["cadastral_parent"])
-
+    assigned_df["visited"] = (assigned_df["parcel"].isin(visited_parcels["cadastral_parent"])
+        | (assigned_df["is_absence"] == "Yes")
+    )
     result['cp_assigned'] = assigned_df['parcel'].nunique()
     result['cp_visited'] = assigned_df[assigned_df['visited']]['parcel'].nunique()
 

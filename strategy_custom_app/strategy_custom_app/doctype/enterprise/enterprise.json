@@ -56,6 +56,9 @@
   "cie_on_invoice",
   "sodeci_contract_no",
   "found_on_invoice",
+  "section_break_2inm",
+  "title_deed",
+  "to_specify",
   "occupation_type",
   "owner_section",
   "name_check",
@@ -897,12 +900,31 @@
    "label": "Longitude",
    "reqd": 1,
    "translatable": 1
+  },
+  {
+   "fieldname": "title_deed",
+   "fieldtype": "Select",
+   "label": "Title deed",
+   "options": "\nAttestation Villageoise\nLettre d\u2019Attribution\nArr\u00eat\u00e9 de Concession Provisoire (ACP)\nACD (Arr\u00eat\u00e9 de Concession D\u00e9finitive)\nCertificat de Propri\u00e9t\u00e9 Fonci\u00e8re (CPF)\nCertificat de mutation de la Propri\u00e9t\u00e9 Fonci\u00e8re (CMPF)\nAutre",
+   "translatable": 1
+  },
+  {
+   "fieldname": "to_specify",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "To specify",
+   "translatable": 1
+  },
+  {
+   "fieldname": "section_break_2inm",
+   "fieldtype": "Section Break",
+   "label": "Property Title"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-06-18 12:02:50.956644",
+ "modified": "2025-06-26 14:16:51.162029",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",

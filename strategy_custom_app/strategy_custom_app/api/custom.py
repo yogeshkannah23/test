@@ -166,31 +166,50 @@ def get_cadastral_parcel_user_seen_count(user):
         "not_seen": not_seen
     }
 
-
 @frappe.whitelist()
 def get_cadastral_parcel_user_activity(user):
-    conducted = frappe.db.sql("""
-        SELECT COUNT(*) FROM (
-            SELECT tc.name
-            FROM `tabEnterprise` AS tp
-            JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
-            JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-            WHERE te.email = %s
-        ) AS grouped_results
-    """, (user,))[0][0]
+    enterprise_data = frappe.db.sql("""
+        SELECT name, cadastral_parent FROM `tabEnterprise`
+    """, as_list=True)
 
+    enterprise_idn_data = frappe.db.sql("""
+        SELECT name, cadastral_parent FROM `tabEnterprise Identification`
+    """, as_list=True)
 
-    visited = frappe.db.sql("""
-        SELECT COUNT(*) FROM (
-            SELECT tc.name
-            FROM `tabEnterprise` AS tp
-            JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
-            JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-            WHERE te.email = %s
-            GROUP BY tc.name
-        ) AS visited_grouped
-    """, (user,))[0][0]
+    parcels_data = frappe.db.sql("""
+        SELECT name, is_absence_of_economic_activity FROM `tabCadastral Parcel`
+    """, as_list=True)
 
+    email_parcels = frappe.db.sql("""
+        SELECT parent FROM `tabCadastral Emails`
+        WHERE email = %s
+    """, (user,), as_list=True)
+
+    email_df = pd.DataFrame(email_parcels, columns=["parcel"])
+    enterprise_df = pd.DataFrame(enterprise_data, columns=["enterprise", "cadastral_parent"])
+    idn_df = pd.DataFrame(enterprise_idn_data, columns=["idn", "cadastral_parent"])
+    parcels_df = pd.DataFrame(parcels_data, columns=["parcel", "is_absence"])
+
+    assigned_df = parcels_df[parcels_df["parcel"].isin(email_df["parcel"])].copy()
+    if assigned_df.empty:
+        return {
+            "conducted": 0,
+            "visited": 0
+        }
+    
+    conducted = enterprise_df[enterprise_df["cadastral_parent"].isin(assigned_df["parcel"])].shape[0]
+
+    visited_parcels = pd.concat([
+        enterprise_df[["cadastral_parent"]],
+        idn_df[["cadastral_parent"]]
+    ]).drop_duplicates()
+
+    assigned_df["visited"] = (
+        assigned_df["parcel"].isin(visited_parcels["cadastral_parent"])
+        | (assigned_df["is_absence"] == "Yes")
+    )
+
+    visited = assigned_df[assigned_df["visited"]]["parcel"].nunique()
 
     return {
         "conducted": conducted,
@@ -212,7 +231,7 @@ def get_cadastral_visited_notvisited(user):
     """, as_list=True)
 
     parcels_data = frappe.db.sql("""
-        SELECT name, region
+        SELECT name, region, is_absence_of_economic_activity
         FROM `tabCadastral Parcel`
     """, as_list=True)
 
@@ -225,7 +244,7 @@ def get_cadastral_visited_notvisited(user):
     if not parcels_data or not assigned_parents:
         return {}
 
-    parcels_df = pd.DataFrame(parcels_data, columns=["parcel", "region"])
+    parcels_df = pd.DataFrame(parcels_data, columns=["parcel", "region", "is_absence"])
     assigned_parents_df = pd.DataFrame(assigned_parents, columns=["parcel"])
 
     assigned_df = parcels_df[parcels_df["parcel"].isin(assigned_parents_df["parcel"])].copy()
@@ -243,7 +262,9 @@ def get_cadastral_visited_notvisited(user):
 
     assigned_df = assigned_df.drop_duplicates()
 
-    assigned_df["visited"] = assigned_df["parcel"].isin(visited_parcels_df["cadastral_parent"])
+    assigned_df["visited"] = (assigned_df["parcel"].isin(visited_parcels_df["cadastral_parent"])
+        | (assigned_df["is_absence"] == "Yes")
+    )
 
     region_stats = (
         assigned_df.groupby("region")
@@ -367,8 +388,9 @@ def get_cadastral_parcels_by_user():
     """, as_list=True)
 
     visited_names = {row[0] for row in visited_from_enterprise + visited_from_identification if row[0]}
-    assigned_df["__is_visited"] = assigned_df["name"].isin(visited_names)
-
+    assigned_df["__is_visited"] = (assigned_df["name"].isin(visited_names) 
+        |(assigned_df["is_absence_of_economic_activity"] == "Yes")
+    )
     if visited_flag == "true":
         assigned_df = assigned_df[assigned_df["__is_visited"] == True].copy()
     elif visited_flag == "false":
