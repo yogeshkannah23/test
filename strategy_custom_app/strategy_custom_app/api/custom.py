@@ -401,4 +401,26 @@ def get_cadastral_parcels_by_user():
     assigned_df["enterprise_identification_count"] = assigned_df["enterprise_identification_count"].fillna(0).astype(int)
 
     assigned_df.drop(columns=["__is_visited"], inplace=True, errors="ignore")
+
+    # Fetch attachments for each cadastral parcel
+    if not assigned_df.empty:
+        file_data = frappe.db.sql("""
+        SELECT attached_to_name, file_url
+        FROM `tabFile`
+        WHERE attached_to_doctype = 'Cadastral Parcel'
+        AND attached_to_name IN %(names)s
+    """, {"names": tuple(assigned_df["name"].tolist())}, as_list=True)
+
+    if file_data:
+        file_df = pd.DataFrame(file_data, columns=["attached_to_name", "file_url"])
+        # Group file URLs as list per cadastral parcel
+        attachment_group = file_df.groupby("attached_to_name")["file_url"].apply(list).reset_index()
+        attachment_group.rename(columns={"attached_to_name": "name", "file_url": "attachments"}, inplace=True)
+        # Merge with main assigned_df
+        assigned_df = assigned_df.merge(attachment_group, on="name", how="left")
+        assigned_df["attachments"] = assigned_df["attachments"].apply(lambda x: x if isinstance(x, list) else [])
+    else:
+        assigned_df["attachments"] = [[] for _ in range(len(assigned_df))]
+
+
     return assigned_df.to_dict(orient="records")
