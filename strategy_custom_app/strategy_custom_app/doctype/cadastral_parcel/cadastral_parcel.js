@@ -76,26 +76,18 @@ frappe.ui.form.on("Cadastral Parcel", {
                 if (frm.fields_dict.attachments) {
                     if (files.length === 0) {
                         frm.fields_dict.attachments.$wrapper.html(`
-                            <p style="
-                                font-style: italic;
-                                font-size: 14px;
-                                color: #888;
-                                margin: 16px 0;
-                                padding: 10px;
-                                border: 1px dashed #ccc;
-                                border-radius: 4px;
-                                text-align: center;
-                            ">
+                            <p style="font-style: italic;font-size: 14px;color: #888;margin: 16px 0;padding: 10px;border: 1px dashed #ccc;border-radius: 4px;text-align: center;">
                                 ${__("No attachments available.")}
                             </p>
-                        `);                    } else {
+                        `);
+                    } else {
                         let photo_count = 0;
                         let video_count = 0;
         
                         const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp"];
                         const VIDEO_EXTENSIONS = ["mp4", "webm", "ogg"];
         
-                        let media_html = "";
+                        const media_items = [];
         
                         files.forEach(file => {
                             const file_url = file.file_url;
@@ -103,45 +95,63 @@ frappe.ui.form.on("Cadastral Parcel", {
         
                             if (IMAGE_EXTENSIONS.includes(ext)) {
                                 photo_count++;
-                                media_html += `
-                                    <div style="flex: 0 0 auto; margin-right: 16px;">
-                                        <a href="${file_url}" target="_blank">
-                                            <img src="${file_url}" style="width: 400px; height: 300px; object-fit: cover; border: 1px solid #ccc; border-radius: 4px;" />
-                                        </a>
-                                    </div>`;
+                                media_items.push(`
+                                    <a href="${file_url}" target="_blank">
+                                        <img src="${file_url}" style="width: 450px; height: 300px; object-fit: contain; border: 1px solid #ADD5C5; border-radius: 4px;" />
+                                    </a>
+                                `);
                             } else if (VIDEO_EXTENSIONS.includes(ext)) {
                                 video_count++;
-                                media_html += `
-                                    <div style="flex: 0 0 auto; margin-right: 16px;">
-                                        <a href="${file_url}" target="_blank">
-                                            <video controls style="width: 400px; height: 300px; object-fit: cover; border: 1px solid #ccc; border-radius: 4px;">
-                                                <source src="${file_url}" type="video/${ext}">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </a>
-                                    </div>`;
-                            }
-                             else {
-                                media_html += `<p><a href="${file_url}" target="_blank">${file.file_name}</a></p>`;
+                                media_items.push(`
+                                    <a href="${file_url}" target="_blank">
+                                        <video controls style="width: 450px; height: 300px; object-fit: contain; border: 1px solid #ADD5C5; border-radius: 4px;">
+                                            <source src="${file_url}" type="video/${ext}">
+                                            Your browser does not support the video tag.
+                                        </video>
+                                    </a>
+                                `);
+                            } else {
+                                media_items.push(`<p><a href="${file_url}" target="_blank">${file.file_name}</a></p>`);
                             }
                         });
-                    const countSummary = `
+        
+                        const countSummary = `
                             <p style="font-weight: 600; font-size: 16px;">
                                 ${photo_count} ${__("Photo(s)")}, ${video_count} ${__("Video(s)")}
                             </p><hr>
                         `;
-                    const dateInfo = `
-                        <div style="font-weight: 600; margin-bottom: 20px; margin-top: 20px; font-size: 16px; color: #555;">
-                            <strong>${__("Date of Creation")}:</strong> ${frappe.datetime.str_to_user(frm.doc.creation).split(" ")[0]}<br>
-                            <strong>${__("Date of Modification")}:</strong> ${frappe.datetime.str_to_user(frm.doc.modified).split(" ")[0]}
-                        </div>
-                    `;
-                        const wrapper_html = `
-                            ${countSummary}
-                            <div style="display: flex; overflow-x: auto; padding-bottom: 10px;">
-                                ${media_html}
+                        const dateInfo = `
+                            <div style="font-weight: 600; margin-bottom: 20px; margin-top: 20px; font-size: 16px; color: #555;">
+                                <strong>${__("Date of Creation")}:</strong> ${frappe.datetime.str_to_user(frm.doc.creation).split(" ")[0]}<br>
+                                <strong>${__("Date of Modification")}:</strong> ${frappe.datetime.str_to_user(frm.doc.modified).split(" ")[0]}
                             </div>
-                            ${dateInfo}
+                        `;
+        
+                        const wrapper_html = `
+                            <div style="border: 2px solid #ADD5C5; border-radius: 8px; padding: 20px; background-color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 20px;">
+                                ${countSummary}
+                                <div id="media-slider" style="position: relative; width: 450px; height: 300px; margin: auto; text-align: center;">
+                                    <div id="media-container">${media_items[0]}</div>
+                                    <button id="prev-media" style="color: #ADD5C5; position: absolute; left: -40px; top: 40%; transform: translateY(-50%); font-size: 20px; background: none; border: none; cursor: pointer; transition: color 0.3s;"onmouseover="this.style.color='#4CAF50';"onmouseout="this.style.color='#ADD5C5';">&#10094;
+                                    </button>
+                                    <button id="next-media" style="color: #ADD5C5; position: absolute; right: -40px; top: 40%; transform: translateY(-50%); font-size: 20px; background: none; border: none; cursor: pointer; transition: color 0.3s;"onmouseover="this.style.color='#4CAF50';"onmouseout="this.style.color='#ADD5C5';">&#10095;
+                                    </button>
+                                </div>
+                                ${dateInfo}
+                            </div>
+        
+                            <script>
+                                let currentIndex = 0;
+                                const mediaItems = ${JSON.stringify(media_items)};
+                                document.getElementById('prev-media').addEventListener('click', () => {
+                                    currentIndex = (currentIndex - 1 + mediaItems.length) % mediaItems.length;
+                                    document.getElementById('media-container').innerHTML = mediaItems[currentIndex];
+                                });
+                                document.getElementById('next-media').addEventListener('click', () => {
+                                    currentIndex = (currentIndex + 1) % mediaItems.length;
+                                    document.getElementById('media-container').innerHTML = mediaItems[currentIndex];
+                                });
+                            </script>
                         `;
         
                         frm.fields_dict.attachments.$wrapper.html(wrapper_html);
