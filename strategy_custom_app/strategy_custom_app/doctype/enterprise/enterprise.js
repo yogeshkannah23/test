@@ -326,10 +326,47 @@ frappe.ui.form.on("Enterprise", {
             }
         });
         
+    },
+    title_deed: function(frm) {
+        if (frm.doc.title_deed === "Autre") {
+            frm.set_df_property("to_specify", "hidden", 0);
+            frm.set_df_property("to_specify", "reqd", 1);
+        } else {
+            frm.set_df_property("to_specify", "hidden", 1);
+            frm.set_df_property("to_specify", "reqd", 0);
+        }
+    },
+
+    validate: function(frm) {
+        if (!frm.doc.title_deed) {
+            frappe.msgprint({
+                title: __('Validation Error'),
+                message: __('Specify the title of ownership'),
+                indicator: 'red'
+            });
+            frappe.validated = false;
+        }
+
+        if (frm.doc.title_deed === "Autre" && !frm.doc.to_specify) {
+            frappe.msgprint({
+                title: __('Validation Error'),
+                message: __('Please specify the title deed details'),
+                indicator: 'red'
+            });
+            frappe.validated = false;
+        }
+    },
+    are_you_the_owner: function(frm) {
+        if (frm.doc.are_you_the_owner === "Oui") {
+            frm.set_df_property("title_deed", "hidden", 0);
+            frm.set_df_property("title_deed", "reqd", 1);
+        } else {
+            frm.set_df_property("title_deed", "hidden", 1);
+            frm.set_df_property("title_deed", "reqd", 0);
+        }
     }
-    
-    
 });
+
 
 function map(){
     const map = cur_frm.get_field('surveys').map
