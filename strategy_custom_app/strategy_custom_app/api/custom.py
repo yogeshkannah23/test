@@ -180,17 +180,21 @@ def get_cadastral_parcel_user_activity(user):
         SELECT name, is_absence_of_economic_activity FROM `tabCadastral Parcel`
     """, as_list=True)
 
-    email_parcels = frappe.db.sql("""
-        SELECT parent FROM `tabCadastral Emails`
-        WHERE email = %s
-    """, (user,), as_list=True)
-
-    email_df = pd.DataFrame(email_parcels, columns=["parcel"])
     enterprise_df = pd.DataFrame(enterprise_data, columns=["enterprise", "cadastral_parent"])
     idn_df = pd.DataFrame(enterprise_idn_data, columns=["idn", "cadastral_parent"])
     parcels_df = pd.DataFrame(parcels_data, columns=["parcel", "is_absence"])
 
-    assigned_df = parcels_df[parcels_df["parcel"].isin(email_df["parcel"])].copy()
+    if user == "Administrator":
+        assigned_df = parcels_df.copy()
+    else:
+        email_parcels = frappe.db.sql("""
+            SELECT parent FROM `tabCadastral Emails`
+            WHERE email = %s
+        """, (user,), as_list=True)
+
+        email_df = pd.DataFrame(email_parcels, columns=["parcel"])
+        assigned_df = parcels_df[parcels_df["parcel"].isin(email_df["parcel"])].copy()
+
     if assigned_df.empty:
         return {
             "conducted": 0,
@@ -235,23 +239,29 @@ def get_cadastral_visited_notvisited(user):
         FROM `tabCadastral Parcel`
     """, as_list=True)
 
-    assigned_parents = frappe.db.sql("""
-        SELECT parent
-        FROM `tabCadastral Emails`
-        WHERE email = %s
-    """, (user,), as_list=True)
-
-    if not parcels_data or not assigned_parents:
+    if not parcels_data:
         return {}
 
     parcels_df = pd.DataFrame(parcels_data, columns=["parcel", "region", "is_absence"])
-    assigned_parents_df = pd.DataFrame(assigned_parents, columns=["parcel"])
 
-    assigned_df = parcels_df[parcels_df["parcel"].isin(assigned_parents_df["parcel"])].copy()
+    if user == "Administrator":
+        assigned_df = parcels_df.copy()
+    else:
+        assigned_parents = frappe.db.sql("""
+            SELECT parent
+            FROM `tabCadastral Emails`
+            WHERE email = %s
+        """, (user,), as_list=True)
 
-    if assigned_df.empty:
-        return {}
-    
+        if not assigned_parents:
+            return {}
+
+        assigned_parents_df = pd.DataFrame(assigned_parents, columns=["parcel"])
+        assigned_df = parcels_df[parcels_df["parcel"].isin(assigned_parents_df["parcel"])].copy()
+
+        if assigned_df.empty:
+            return {}
+
     enterprise_df = pd.DataFrame(enterprise_data, columns=["name", "cadastral_parent"])
     idn_df = pd.DataFrame(enterprise_idn_data, columns=["name", "cadastral_parent"])
 
@@ -331,13 +341,20 @@ def get_cadastral_parcels_by_user():
     if not user:
         return []
 
-    assigned_parcel_names_data = frappe.db.sql("""
-        SELECT parent FROM `tabCadastral Emails` WHERE email = %s
-    """, (user,), as_list=True)
+    if user == "Administrator":
+        assigned_parcel_names_data = frappe.db.sql("""
+            SELECT name FROM `tabCadastral Parcel`
+        """, as_list=True)
+    else:
+        assigned_parcel_names_data = frappe.db.sql("""
+            SELECT parent FROM `tabCadastral Emails` WHERE email = %s
+        """, (user,), as_list=True)
+
     assigned_parcel_names = [row[0] for row in assigned_parcel_names_data]
 
-    if not assigned_parcel_names:
+    if not assigned_parcel_names and user != "Administrator":
         return []
+
     
     where_clauses = ["name IN %(names)s"]
     query_params = {"names": tuple(assigned_parcel_names)}
