@@ -296,19 +296,28 @@ def mobile_dashboard(user, start_date, end_date):
         WHERE creation BETWEEN %s AND %s
     """, (start_date, end_date), as_list=True)
 
-    email_parcels = frappe.db.sql("""
-        SELECT parent
-        FROM `tabCadastral Emails`
-        WHERE email = %s
-    """, (user,), as_list=True)
-
-    parcels_df = pd.DataFrame(parcels_in_range, columns=["parcel","is_absence"])
-    email_df = pd.DataFrame(email_parcels, columns=["parcel"])
-
-    assigned_df = parcels_df[parcels_df["parcel"].isin(email_df["parcel"])].copy()
-
-    if assigned_df.empty:
+    if not parcels_in_range:
         return {}
+
+    parcels_df = pd.DataFrame(parcels_in_range, columns=["parcel", "is_absence"])
+
+    if user == "Administrator":
+        assigned_df = parcels_df.copy()
+    else:
+        email_parcels = frappe.db.sql("""
+            SELECT parent
+            FROM `tabCadastral Emails`
+            WHERE email = %s
+        """, (user,), as_list=True)
+
+        if not email_parcels:
+            return {}
+
+        email_df = pd.DataFrame(email_parcels, columns=["parcel"])
+        assigned_df = parcels_df[parcels_df["parcel"].isin(email_df["parcel"])].copy()
+
+        if assigned_df.empty:
+            return {}
 
     enterprise_df = pd.DataFrame(enterprise_data, columns=['name', 'cadastral_parent'])
 
@@ -335,12 +344,30 @@ def mobile_dashboard(user, start_date, end_date):
     )
     # Total enterprises carried out
     result['enterprise_carried_out'] = merged_df['name'].nunique()
-    # Total of investigations validated by SAID Chiefs
-    result['enterprise_validated_by_saidchiefs'] = frappe.db.sql(f"""SELECT COUNT(*) as count FROM `tabEnterprise`
-                  WHERE (investigator_email = '{user}' or investigator_agent_email = '{user}' or
-                  supervisor_email = '{user}' or said_cheif_email = '{user}')
-                  AND status = 'Submitted' AND DATE(creation) 
-                  BETWEEN '{start_date}' AND '{end_date}';""", as_dict=1)[0]['count']
+
+    if user == "Administrator":
+        validation_query = """
+            SELECT COUNT(*) as count FROM `tabEnterprise`
+            WHERE status = 'Submitted'
+            AND DATE(creation) BETWEEN %s AND %s
+        """
+        validation_count = frappe.db.sql(validation_query, (start_date, end_date), as_dict=1)[0]['count']
+    else:
+        validation_query = """
+            SELECT COUNT(*) as count FROM `tabEnterprise`
+            WHERE (investigator_email = %(user)s OR investigator_agent_email = %(user)s OR
+                   supervisor_email = %(user)s OR said_cheif_email = %(user)s)
+              AND status = 'Submitted'
+              AND DATE(creation) BETWEEN %(start_date)s AND %(end_date)s
+        """
+        validation_count = frappe.db.sql(validation_query, {
+            "user": user,
+            "start_date": start_date,
+            "end_date": end_date
+        }, as_dict=1)[0]['count']
+
+    result['enterprise_validated_by_saidchiefs'] = validation_count
+
     return result
 
 
