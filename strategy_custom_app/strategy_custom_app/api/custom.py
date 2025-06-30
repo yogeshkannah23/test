@@ -441,6 +441,7 @@ def get_cadastral_parcels_by_user():
 
     assigned_df.drop(columns=["__is_visited"], inplace=True, errors="ignore")
 
+    file_data = []
     # Fetch attachments for each cadastral parcel
     if not assigned_df.empty:
         file_data = frappe.db.sql("""
