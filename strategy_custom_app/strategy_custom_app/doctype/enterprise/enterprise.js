@@ -364,7 +364,21 @@ frappe.ui.form.on("Enterprise", {
             frm.set_df_property("title_deed", "hidden", 1);
             frm.set_df_property("title_deed", "reqd", 0);
         }
+    },
+    turnover: function(frm) {
+        const turnover_mapping = {
+            "De 0 à 5 000 000 (TC)": "10",     // Municipal Tax
+            "De 5 000 001 à 50 000 000 (TEE)": "7",     // State Tax on Entrepreneurs
+            "De 50 000 001 à 200 000 000 (RME)": "12",  // Micro-Enterprise Regime
+            "De 200 000 001 à 500 000 000 (RSI)": "13", // Simplified Real Tax
+            "À partir de 500 000 001 (RNI)": "14"       // Actual Normal Tax Rate
+        };  
+        const selected_turnover = frm.doc.turnover;
+        const tax_regime = turnover_mapping[selected_turnover] || "";
+    
+        frm.set_value("tax_regime", tax_regime);
     }
+    
 });
 
 

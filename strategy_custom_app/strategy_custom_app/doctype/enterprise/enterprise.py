@@ -18,6 +18,14 @@ GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
+TURNOVER_MAPPING = {
+    "De 0 à 5 000 000 (TC)": "10",     # Municipal Tax
+    "De 5 000 001 à 50 000 000 (TEE)": "7",     # State Tax on Entrepreneurs
+    "De 50 000 001 à 200 000 000 (RME)": "12",  # Micro-Enterprise Regime
+    "De 200 000 001 à 500 000 000 (RSI)": "13", # Simplified Real Tax
+    "À partir de 500 000 001 (RNI)": "14"       # Actual Normal Tax Rate
+}
+
 def get_permission_query_conditions(user):
     if user == 'Administrator' or ("Observer" in frappe.get_roles(frappe.session.user)) or ("Survey Admin" in frappe.get_roles(frappe.session.user)):
         return ""
@@ -39,6 +47,8 @@ class Enterprise(Document):
         self.validate_unique_land_identifier()
         # self.validate_phone_number_fields()
         self.update_workflow_details()
+        self.auto_set_tax_regime_based_on_turnover()
+
 
     def validate_duplicate_entry(self):
         if not self._doc_before_save:
@@ -130,6 +140,13 @@ class Enterprise(Document):
                 truncated_value = value[:20]
                 doc.unique_land_identifier_of_ivory_coast = truncated_value 
                 frappe.throw(_("Only 20 characters are allowed. The value has been truncated."))
+
+    def auto_set_tax_regime_based_on_turnover(self):
+        if self.turnover:
+            regime_id = TURNOVER_MAPPING.get(self.turnover)
+            if regime_id:
+                self.tax_regime = regime_id
+
 
     def get_emails(self, status):
         query = f"""SELECT DISTINCT email FROM `tabCadastral Emails` AS ts

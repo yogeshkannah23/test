@@ -318,8 +318,9 @@
   },
   {
    "fieldname": "turnover",
-   "fieldtype": "Currency",
-   "label": "Turnover"
+   "fieldtype": "Select",
+   "label": "Turnover",
+   "options": "\nDe 0 \u00e0 5 000 000 (TC)\nDe 5 000 001 \u00e0 50 000 000 (TEE)\nDe 50 000 001 \u00e0 200 000 000 (RME)\nDe 200 000 001 \u00e0 500 000 000 (RSI)\n\u00c0 partir de 500 000 001 (RNI)"
   },
   {
    "fieldname": "tax_regime",
@@ -909,9 +910,9 @@
    "translatable": 1
   },
   {
+   "depends_on": "eval:doc.title_deed == 'Autre'\n",
    "fieldname": "to_specify",
    "fieldtype": "Small Text",
-   "hidden": 1,
    "label": "To specify",
    "translatable": 1
   },
@@ -924,7 +925,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-06-26 14:16:51.162029",
+ "modified": "2025-06-30 10:25:50.730186",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
