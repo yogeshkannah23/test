@@ -97,14 +97,15 @@ def call_geoserver(bbox, workspace, layer_name, municipality):
     return result
 
 def get_data_base_on_workspace(prop, municipality):
-    geom_name, section_name, lots_name, ilots_name, num_parcel, code = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code'])
+    geom_name, section_name, lots_name, ilots_name, num_parcel, code, said = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code', 'said'])
 
     return {
         'cadastral_parcel': get_cadastral(prop, code, num_parcel),
         'lots': prop.get(lots_name) or '',
         'ilots': prop.get(ilots_name) or '',
         'section': prop.get(section_name) or '',
-        'cadastral_parcel_number': prop.get(num_parcel) or ''
+        'cadastral_parcel_number': prop.get(num_parcel) or '',
+        'said': prop.get(said) or ''
     }
 
 def get_section(prop):

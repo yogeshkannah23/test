@@ -103,7 +103,7 @@ def get_data_from_api(url):
         
 
 def get_request(region, data, municipality):
-    geom_name, section_name, lots_name, ilots_name, num_parcel, code, srs = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code', 'srs'])
+    geom_name, section_name, lots_name, ilots_name, num_parcel, code, srs, said_field = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code', 'srs','said'])
     coordinates = get_avreage_latitude(data, geom_name ,num_parcel, code, srs)
     if coordinates:
         longitude,latitude = coordinates[0],coordinates[1]
@@ -121,7 +121,8 @@ def get_request(region, data, municipality):
             "region": region,
             "municipality": municipality,
             "cadastral_parcel_number": check_field_data_is_not_nan(data, num_parcel),
-            "cadastral_parcel_address": ','.join(str(x) if x is not None else '' for x in get_address(latitude, longitude))
+            "cadastral_parcel_address": ','.join(str(x) if x is not None else '' for x in get_address(latitude, longitude)),
+            "said": check_field_data_is_not_nan(data, said_field) if said_field else ""
         }
 
 
