@@ -48,7 +48,7 @@ class Enterprise(Document):
         # self.validate_phone_number_fields()
         self.update_workflow_details()
         self.auto_set_tax_regime_based_on_turnover()
-
+        self.validate_ownership_fields()
 
     def validate_duplicate_entry(self):
         if not self._doc_before_save:
@@ -146,6 +146,16 @@ class Enterprise(Document):
             regime_id = TURNOVER_MAPPING.get(self.turnover)
             if regime_id:
                 self.tax_regime = regime_id
+
+    def validate_ownership_fields(self):
+        if self.are_you_the_owner == "Oui":
+            if not self.title_deed:
+                frappe.throw(_("Specify the title of ownership"))
+            if self.title_deed == "Autre" and not self.to_specify:
+                frappe.throw(_("Please specify the title deed details"))
+        else:
+            self.title_deed = None
+            self.to_specify = None
 
 
     def get_emails(self, status):
