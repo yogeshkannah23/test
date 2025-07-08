@@ -191,7 +191,10 @@ def fetch_cadastral_layers(lots):
 def bulk_update_multi_select(filters, sort_by, sort_order, start_plot_number, end_plot_number, said_chiefs=[], supervisors=[], investigators=[], plate_investigators=[]):
     cleaned_str = re.sub(r'\["Cadastral Parcel",', '[', filters)
     filters = json.loads(cleaned_str)
-    frappe_filters = {f[0]: f[2] for f in filters}
+    frappe_filters = {
+        f[0]: f[2] if f[1].lower() == '=' else [f[1].lower(), f[2]]
+        for f in filters
+    }
     doc_list = frappe.db.get_all(
         "Cadastral Parcel", 
         filters=frappe_filters, 
