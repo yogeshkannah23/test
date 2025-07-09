@@ -267,7 +267,7 @@
    "fieldname": "is_absence_of_economic_activity",
    "fieldtype": "Select",
    "label": "Economic Inactivity",
-   "options": "Yes\nNo"
+   "options": "No\nYes"
   },
   {
    "fieldname": "details",
@@ -296,7 +296,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-03 10:06:48.700256",
+ "modified": "2025-07-08 11:13:33.495374",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
