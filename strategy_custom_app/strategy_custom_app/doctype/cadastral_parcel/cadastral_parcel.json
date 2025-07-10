@@ -267,7 +267,7 @@
    "fieldname": "is_absence_of_economic_activity",
    "fieldtype": "Select",
    "label": "Economic Inactivity",
-   "options": "No\nYes"
+   "options": "\nNo\nYes"
   },
   {
    "fieldname": "details",
