@@ -384,7 +384,7 @@ def get_seen_parcel_count():
     
 
 @frappe.whitelist()
-def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=None, municipality=None, based_on=None, based_list=None, said_emails=None):
+def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=None, municipality=None, based_on=None, based_list=None, said_emails=None, said_names=None):
     try:
         offset = (int(page) - 1) * int(records_per_page)
 
@@ -411,6 +411,7 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=
                 tc.region AS Region,
                 tc.municipality AS Commune,
                 tp.said_cheif_name AS NameofSAID,
+                tc.said AS SAID,
                 tc.section AS Section,
                 tp.cadastral_parcel AS Plot,
                 tp.ncc_tan AS NCC,
@@ -457,6 +458,14 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=
                 placeholders = ','.join(['%s'] * len(said_emails))
                 conditions.append(f"tp.said_cheif_email IN ({placeholders})")
                 params.extend(said_emails)
+        if "said_names" in frappe.form_dict:
+            said_names = frappe.form_dict.get("said_names")
+            if isinstance(said_names, str):
+                said_names = json.loads(said_names)
+            if said_names:
+                placeholders = ','.join(['%s'] * len(said_names))
+                conditions.append(f"tc.said IN ({placeholders})")
+                params.extend(said_names)             
         if based_on=='section_based_list' and based_list:
             based_list=json.loads(based_list) if isinstance(based_list,str) else based_list
             m=[i.split(':')[0] for i in based_list if ':' in i]
@@ -515,7 +524,7 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=
     
 
 @frappe.whitelist()
-def export_personal_data_to_csv(start_date, end_date, user_email, region=None, municipality=None, based_on=None, based_list=None, said_emails=None):
+def export_personal_data_to_csv(start_date, end_date, user_email, region=None, municipality=None, based_on=None, based_list=None, said_emails=None, said_names=None):
     try:
         result = get_personal_data(
             start_date=start_date,
@@ -525,7 +534,8 @@ def export_personal_data_to_csv(start_date, end_date, user_email, region=None, m
             municipality=municipality,
             based_on=based_on,
             based_list=based_list,
-            said_emails=said_emails
+            said_emails=said_emails,
+            said_names=said_names
         )
 
         data = result.get("data", [])
@@ -536,7 +546,7 @@ def export_personal_data_to_csv(start_date, end_date, user_email, region=None, m
         writer = csv.writer(output, quoting=csv.QUOTE_MINIMAL)
 
         headers = [
-            _("Enterprise"), _("Region"), _("Commune"), _("Name of SAID"), _("Section"), _("Plot"), _("NCC"),
+            _("Enterprise"), _("Region"), _("Commune"), _("SAID"), _("Name of SAID"),  _("Section"), _("Plot"), _("NCC"),
             _("Company Name or Surname and First Names"), _("Legal Status"),
             _("Location / Geographical Address"), _("Activities"), _("Contact"), _("E-Mail"),
             _("IDUFICI"), _("Date of Visit"), _("Reason for Rejection")
@@ -556,6 +566,7 @@ def export_personal_data_to_csv(start_date, end_date, user_email, region=None, m
                 row.get("enterprise_name", "-"),
                 row.get("Region", "-"),
                 row.get("Commune", "-"),
+                row.get("SAID", "-"),
                 row.get("NameofSAID", "-"),
                 row.get("Section", "-"),
                 row.get("Plot", "-"),
@@ -596,4 +607,36 @@ def get_all_said_emails():
     except Exception as e:
         frappe.log_error(f"Error fetching SAID mails: {str(e)}")
         return []
+
+
+@frappe.whitelist()
+def get_all_said_names(region=None, municipality=None, section=None, parcel=None):
+    conditions = []
     
+    if region:
+        conditions.append(f"region = '{region}'")
+    if municipality:
+        municipality_list = frappe.parse_json(municipality)
+        if municipality_list:
+            municipality_clause = ', '.join([f"'{m}'" for m in municipality_list])
+            conditions.append(f"municipality IN ({municipality_clause})")
+    if section:
+        section_list = frappe.parse_json(section)
+        if section_list:
+            section_clause = ', '.join([f"'{s.split(':')[1]}'" if ':' in s else f"'{s}'" for s in section_list])
+            conditions.append(f"section IN ({section_clause})")
+    if parcel:
+        parcel_list = frappe.parse_json(parcel)
+        if parcel_list:
+            parcel_clause = ', '.join([f"'{p.split(':')[2]}'" if ':' in p else f"'{p}'" for p in parcel_list])
+            conditions.append(f"cadastral_parcel_number IN ({parcel_clause})")
+
+    where = " AND ".join(conditions)
+    query = f"""
+        SELECT DISTINCT said FROM `tabCadastral Parcel`
+        WHERE said IS NOT NULL AND said != ''
+        {f'AND {where}' if where else ''}
+        ORDER BY said
+    """
+    return [row[0] for row in frappe.db.sql(query, as_list=True)]
+
