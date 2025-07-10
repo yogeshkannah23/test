@@ -74,11 +74,20 @@
         <div class="h-100 d-flex align-items-center justify-content-center">
             <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
                 <label>{{ __("SAID") }}</label>
+                <div id="multiselect-said-name-container" class="selected-option"></div>
+                <div class="select-box select-box-said-name">
+                    <select id="multiSelectSaidName" class="form-control form-control-lg multiSelectTable filter-select-box">
+                        <option value="">{{ __("Select SAID") }}</option>                    
+                    </select>
+                </div>
+            </div>
+            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
+                <label>{{ __("SAID Email") }}</label>
                 <div id="multiselect-said-container" class="selected-option"></div>
                 <select id="multiSelectSaid" class="form-control form-control-lg multiSelectTable filter-select-box">
+                    <option value="">{{ __("Select Email of SAID") }}</option>  
                 </select>
             </div>
-            <div class="col-4 col-sm-4 col-lg-5"></div> 
         </div>
     </div>
 
@@ -111,6 +120,7 @@
                             <th>{{ __("ENTERPRISE") }}</th>
                             <th>{{ __("REGION") }}</th>
                             <th>{{ __("COMMUNE") }}</th>
+                            <th>{{ __("SAID") }}</th>
                             <th>{{ __("NAME OF SAID") }}</th>
                             <th>{{ __("SECTION") }}</th>
                             <th>{{ __("PLOT") }}</th>

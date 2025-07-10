@@ -54,6 +54,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
         root_element.querySelector("#filterRegion").addEventListener("change", function(event) {
             var region = this.value;
             fetchMunicipality(region);
+            let filters = getCurrentFilterValues();
+            fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
             fetchTableData(
                 root_element.querySelector("#start-date").value,
                 root_element.querySelector("#end-date").value,
@@ -65,6 +67,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
         root_element.querySelector("#multiSelectMunicpality").addEventListener("change", function(event) {
             var value = this.value;
             add_table_multiselection_function(value, "#multiSelectMunicpality", "#multiselect-municipality-container", fetchMunicipality);
+            let filters = getCurrentFilterValues();
+            fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
             fetchTableData(
                 root_element.querySelector("#start-date").value,
                 root_element.querySelector("#end-date").value,
@@ -76,6 +80,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
         root_element.querySelector("#multiSelectSection").addEventListener("change", function(event) {
             var value = this.value;
             add_table_multiselection_function(value, "#multiSelectSection", "#multiselect-section-container");
+            let filters = getCurrentFilterValues();
+            fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
             fetchTableData(
                 root_element.querySelector("#start-date").value,
                 root_element.querySelector("#end-date").value,
@@ -87,6 +93,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
         root_element.querySelector("#multiSelectParcel").addEventListener("change", function(event) {
             var value = this.value;
             add_table_multiselection_function(value, "#multiSelectParcel", "#multiselect-parcel-container");
+            let filters = getCurrentFilterValues();
+            fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
             fetchTableData(
                 root_element.querySelector("#start-date").value,
                 root_element.querySelector("#end-date").value,
@@ -104,6 +112,18 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 1
             );
         });
+
+        // Trigger when selecting multiselect SAID Name
+        root_element.querySelector("#multiSelectSaidName").addEventListener("change", function(event) {
+            var value = this.value;
+            add_table_multiselection_function(value, "#multiSelectSaidName", "#multiselect-said-name-container");
+            fetchTableData(
+                root_element.querySelector("#start-date").value,
+                root_element.querySelector("#end-date").value,
+                1
+            );
+        });
+
         // Trigger when clicking refresh section button
         $('#refreshSectionButton').click(function() {
             root_element.querySelectorAll('#refreshSectionButton').forEach(function(el) {
@@ -132,6 +152,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                                 tablebody += `<option value="${municipality}:${item}">${item}</option>`;
                             });
                             root_element.querySelector('#multiSelectSection').innerHTML = tablebody;
+                            let filters = getCurrentFilterValues();
+                            fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
                             root_element.querySelectorAll('#refreshSectionButton').forEach(function(el) {
                                 el.style.display = 'block';
                                 const loader = root_element.querySelector('.select-box-section .spinner-border');
@@ -179,6 +201,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                                 tablebody += `<option value="${municipality}:${section}:${item}">${item}</option>`;
                             });
                             root_element.querySelector('#multiSelectParcel').innerHTML = tablebody;
+                            let filters = getCurrentFilterValues();
+                            fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
                             root_element.querySelectorAll('#refreshParcelButton').forEach(function(el) {
                                 el.style.display = 'block';
                                 const loader = root_element.querySelector('.select-box-parcel .spinner-border');
@@ -229,7 +253,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             });
         }
 
-        // Fetch SAID names
+        // Fetch SAID emails
         function fetchSaidNames() {
             frappe.call({
                 method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_all_said_emails",
@@ -245,6 +269,44 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             }); 
         }
 
+        // Fetch SAID 
+        function fetchSaidNameList(region = null, municipality = [], section = [], parcel = []) {
+            frappe.call({
+                method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_all_said_names",
+                args: {
+                    region: region,
+                    municipality: municipality,
+                    section: section,
+                    parcel: parcel
+                },
+                callback: function(r) {
+                    let data = r.message || [];
+                    let tablebody = '<option value="">' + __('Select SAID') + '</option>';
+                    data.forEach(item => {
+                        tablebody += `<option value="${item}">${item}</option>`;
+                    });
+                    root_element.querySelector('#multiSelectSaidName').innerHTML = tablebody;
+                }
+            });
+        }
+
+        
+        //get current selected values
+        function getCurrentFilterValues() {
+            let region = root_element.querySelector("#filterRegion").value;
+            let municipality = $("#multiselect-municipality-container .selected-item a").map(function() {
+                return $(this).data("value");
+            }).get();
+            let section = $("#multiselect-section-container .selected-item a").map(function() {
+                return $(this).data("value");
+            }).get();
+            let parcel = $("#multiselect-parcel-container .selected-item a").map(function() {
+                return $(this).data("value");
+            }).get();
+        
+            return { region, municipality, section, parcel };
+        }
+            
 
         // Multi-select functionality
         function add_table_multiselection_function(selectedOption, select_id, id_where_the_muti_select_show, func = null) {
@@ -267,6 +329,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 let option = value.split(':').pop();
                 $(this).parent().remove();
                 $(select_id_name).append(`<option value='${value}'>${option}</option>`);
+                let filters = getCurrentFilterValues();
+                fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
                 if (select_id === '#multiSelectSaid') {
                     fetchTableData(
                         root_element.querySelector("#start-date").value,
@@ -315,6 +379,9 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             let selectedSaidValues = $("#multiselect-said-container .selected-item")
             .map(function() { return $(this).find("a").data("value"); })
             .get();
+            let selectedSaidNameValues = $("#multiselect-said-name-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
 
             let args = {
                 start_date: start_date,
@@ -337,6 +404,10 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             if (selectedSaidValues.length > 0) {
                 args.said_emails = selectedSaidValues;
             }
+            if (selectedSaidNameValues.length > 0) {
+                args.said_names = selectedSaidNameValues;
+            }
+            
 
             // Show loading spinner
             const button = $(this);
@@ -390,8 +461,12 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 .map(function() { return $(this).find("a").data("value"); })
                 .get();
             let selectedSaidValues = $("#multiselect-said-container .selected-item")
-            .map(function() { return $(this).find("a").data("value"); })
-            .get();
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+            let selectedSaidNameValues = $("#multiselect-said-name-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+                
             let region = root_element.querySelector("#filterRegion").value;
 
             let args = {
@@ -417,6 +492,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 args.said_emails= selectedSaidValues;
             }
 
+            if (selectedSaidNameValues.length > 0) {
+                args.said_names = selectedSaidNameValues;
+            }
+            
+
             showSectionLoader();
             frappe.call({
                 method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_personal_data",
@@ -433,6 +513,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                             let EP = item.enterprise_name || '-';
                             let region = item.Region || '-';
                             let commune = item.Commune || '-';
+                            let said = item.SAID || '-';
                             let nameofSAID = item.NameofSAID || '-';
                             let section = item.Section || '-';
                             let plot = item.Plot || '-';
@@ -450,6 +531,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                                 <td>${EP}</td>
                                 <td>${region}</td>
                                 <td>${commune}</td>
+                                <td>${said}</td>
                                 <td>${nameofSAID}</td>
                                 <td>${section}</td>
                                 <td>${plot}</td>
@@ -558,6 +640,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             fetchRegion();
             fetchSaidNames();
             setMonthStartEndDates();
+            let filters = getCurrentFilterValues();
+            fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
         }
 
         initial_trigger_function();
