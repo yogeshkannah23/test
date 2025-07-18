@@ -54,30 +54,42 @@ def geospatial_data(lat, long):
 
     bbox = f"{min_x},{min_y},{max_x},{max_y}"
     result = {}
-    result['address'], result['region']= get_address(lat, long)
-    region_municipality_map = {
-    'Abidjan': 'Marcory',
-    'Lagunes': 'Dabou',
-    'Comoé': 'Aboisso',
-    'Savanes': 'Korhogo'
-    }
-    result['municipality'] = region_municipality_map.get(result['region'])
-    if result['municipality']:
-        layer = frappe.db.get_value('Municipality', result['municipality'], 'geoserver_layer_name')
+    result['address'], result['region'], municipality= get_address(lat, long)
+    layer= None
+    if municipality:
+        layer = frappe.db.get_value('Municipality', municipality, 'geoserver_layer_name')
         if layer:
-            layer_part1, layer_part2 = layer.split(":")
-            result.update(call_geoserver(bbox, layer_part1, layer, result['municipality']))
-        else:
-            result['error'] = "Municipality does not exist for the given coordinates."
+            result['municipality'] = municipality
+
+    if not layer:
+        region_municipality_map = {
+        'Abidjan': 'Marcory',
+        'Lagunes': 'Dabou',
+        'Comoé': 'Aboisso',
+        'Savanes': 'Korhogo'
+        }
+        mapped_municipality = region_municipality_map.get(result['region'])
+        if mapped_municipality:
+            layer = frappe.db.get_value('Municipality', mapped_municipality, 'geoserver_layer_name')
+            if layer:
+                result['municipality'] = mapped_municipality
+
+    if layer:
+        layer_part1, layer_part2 = layer.split(":")
+        result.update(call_geoserver(bbox, layer_part1, layer, result['municipality']))
+    else:
+        result['error'] = "Municipality does not exist for the given coordinates."
     
     return result
 
 def get_address(lat, long):
     geolocator = Nominatim(user_agent="strategy", timeout=60)
-    location1 = geolocator.reverse((lat, long), exactly_one=True, zoom=5)
-    location2 = geolocator.reverse((lat, long), exactly_one=True)
-    state_detail = location1.raw.get('address',{})    
-    return location2.address, state_detail.get('state')
+    state_loc= geolocator.reverse((lat, long), exactly_one=True, zoom=5)
+    state_det=state_loc.raw.get('address',{})  
+    location = geolocator.reverse((lat, long), exactly_one=True)
+    address_detail = location.raw.get('address',{})    
+    return location.address, state_det.get('state'), address_detail.get('city') or address_detail.get('village') or address_detail.get('town')
+
 
 def call_geoserver(bbox, workspace, layer_name, municipality):
     url = f"{GEO_SERVER_URL}/geoserver/{workspace}/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&FORMAT=image%2Fpng&TRANSPARENT=true&QUERY_LAYERS={layer_name}&STYLES&LAYERS={layer_name}&exceptions=application%2Fvnd.ogc.se_inimage&INFO_FORMAT=application/json&FEATURE_COUNT=50&X=50&Y=50&SRS=EPSG%3A32630&WIDTH=101&HEIGHT=101&BBOX={bbox}"

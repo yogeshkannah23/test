@@ -111,6 +111,7 @@
   "additional_details_tab",
   "observations",
   "photos_and_documents",
+  "said",
   "column_break_rbcs",
   "cadastral_parent",
   "cadastral_parcel",
@@ -920,12 +921,17 @@
    "fieldname": "section_break_2inm",
    "fieldtype": "Section Break",
    "label": "Property Title"
+  },
+  {
+   "fieldname": "said",
+   "fieldtype": "Data",
+   "label": "SAID"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-07 10:52:46.591739",
+ "modified": "2025-07-11 11:21:39.566710",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
