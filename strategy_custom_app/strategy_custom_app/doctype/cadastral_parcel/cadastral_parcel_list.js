@@ -29,6 +29,12 @@ frappe.listview_settings['Cadastral Parcel'] = {
         }
 
         let filters = listview.filter_area.get();
+
+        let filter_map = {};
+        filters.forEach(filter => {
+            filter_map[filter[1]] = filter[2]; 
+        });
+
         frappe.call({
             method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcel_count',
             args: {'filters': filters},
@@ -46,58 +52,78 @@ frappe.listview_settings['Cadastral Parcel'] = {
                             let sort_order = listview.sort_order
 
                             if (filters.length > 0) {
-                                frappe.prompt([
-                                {
-                                    fieldname: "start_plot_number",
-                                    fieldtype: "Int",
-                                    label: __("Start Plot Number"),
-                                },
-                                {
-                                    fieldname: "total_number_parcel",
-                                    fieldtype: "Int",
-                                    label: __("Total Number Parcel"),
-                                    default: filtered_parcel_count
-                                },
-                                {
-                                    fieldname: "column_break_2",
-                                    fieldtype: "Column Break",
-                                },
-                                {
-                                    fieldname: "end_plot_number",
-                                    fieldtype: "Int",
-                                    label: __("End Plot Number"),
-                                },
-                                {
-                                    fieldname: "unassigned_parcel",
-                                    fieldtype: "Int",
-                                    label: __("Unassigned Parcel"),
-                                    default: unassigned_parcel_count
-                                },
-                                {
-                                    fieldname: "section_2",
-                                    fieldtype: "Section Break",
-                                },
-                                {
-                                    fieldtype: 'Table MultiSelect',
-                                    label: 'SAID Chiefs',
-                                    fieldname: 'said_chiefs',
-                                    options: "Cadastral Emails",
-                                }, {
-                                    fieldtype: 'Table MultiSelect',
-                                    label: 'Supervisors',
-                                    fieldname: 'supervisors',
-                                    options: "Cadastral Emails"
-                                }, {
-                                    fieldtype: 'Table MultiSelect',
-                                    label: 'Investigators',
-                                    fieldname: 'investigators',
-                                    options: "Cadastral Emails"
-                                }, {
-                                    fieldtype: 'Table MultiSelect',
-                                    label: 'Tax Agent Investigators',
-                                    fieldname: 'plate_investigators',
-                                    options: "Cadastral Emails"
-                                }], function(values) {
+                                let prompt_fields = [
+                                    {
+                                        fieldname: "section_break_1",
+                                        fieldtype: "Section Break"
+                                    },
+                                    {
+                                        fieldname: "start_plot_number",
+                                        fieldtype: "Int",
+                                        label: __("Start Plot Number"),
+                                    },
+                                    {
+                                        fieldname: "total_number_parcel",
+                                        fieldtype: "Int",
+                                        label: __("Total Number Parcel"),
+                                        default: filtered_parcel_count
+                                    },
+                                    {
+                                        fieldname: "column_break_2",
+                                        fieldtype: "Column Break",
+                                    },
+                                    {
+                                        fieldname: "end_plot_number",
+                                        fieldtype: "Int",
+                                        label: __("End Plot Number"),
+                                    },
+                                    {
+                                        fieldname: "unassigned_parcel",
+                                        fieldtype: "Int",
+                                        label: __("Unassigned Parcel"),
+                                        default: unassigned_parcel_count
+                                    },
+                                    {
+                                        fieldname: "section_2",
+                                        fieldtype: "Section Break",
+                                    },
+                                    {
+                                        fieldtype: 'Table MultiSelect',
+                                        label: 'SAID Chiefs',
+                                        fieldname: 'said_chiefs',
+                                        options: "Cadastral Emails",
+                                    },
+                                    {
+                                        fieldtype: 'Table MultiSelect',
+                                        label: 'Supervisors',
+                                        fieldname: 'supervisors',
+                                        options: "Cadastral Emails"
+                                    },
+                                    {
+                                        fieldtype: 'Table MultiSelect',
+                                        label: 'Investigators',
+                                        fieldname: 'investigators',
+                                        options: "Cadastral Emails"
+                                    },
+                                    {
+                                        fieldtype: 'Table MultiSelect',
+                                        label: 'Tax Agent Investigators',
+                                        fieldname: 'plate_investigators',
+                                        options: "Cadastral Emails"
+                                    }
+                                ];
+
+                                filters.forEach(filter => {
+                                    prompt_fields.unshift({
+                                        fieldname: filter[1],
+                                        fieldtype: "Data",
+                                        label: __(filter[1].charAt(0).toUpperCase() + filter[1].slice(1)), // Capitalize field name for label
+                                        default: filter[3] || "",
+                                        read_only: 1
+                                    });
+                                });
+
+                                frappe.prompt(prompt_fields, function(values) {
                                     let args = {
                                         filters: filters,
                                         sort_by: sort_by,

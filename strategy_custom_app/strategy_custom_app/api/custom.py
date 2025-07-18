@@ -33,6 +33,27 @@ def doctype(doctype, name=None, detail=None, files=None, fields=None, filters=No
 
 
 def create_document(doctype, detail, files):
+    if doctype == "Enterprise":
+        cadastral_parent = detail.get("cadastral_parent")
+        if cadastral_parent:
+            said = frappe.db.get_value("Cadastral Parcel", cadastral_parent, "said")
+            if said:
+                detail["said"] = said
+        if detail.get("identification_name"):
+            frappe.db.set_value(
+                "Enterprise Identification",
+                detail["identification_name"],
+                "converted_to_enterprise",
+                "Oui"
+            )
+
+    if doctype == "Enterprise Identification":
+        cadastral_parent = detail.get("cadastral_parent")
+        if cadastral_parent:
+            said = frappe.db.get_value("Cadastral Parcel", cadastral_parent, "said")
+            if said:
+                detail["said"] = said
+                
     doc = create_doc(doctype, detail)
     data = doc.as_dict()
     if files:
