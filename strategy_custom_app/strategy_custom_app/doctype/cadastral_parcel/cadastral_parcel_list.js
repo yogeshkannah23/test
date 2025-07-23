@@ -109,14 +109,14 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                     },
                                     {
                                         fieldtype: 'Table MultiSelect',
-                                        label: 'Investigators',
-                                        fieldname: 'investigators',
+                                        label: 'Tax Agent Investigators',
+                                        fieldname: 'plate_investigators',
                                         options: "Cadastral Emails"
                                     },
                                     {
                                         fieldtype: 'Table MultiSelect',
-                                        label: 'Tax Agent Investigators',
-                                        fieldname: 'plate_investigators',
+                                        label: 'Investigators',
+                                        fieldname: 'investigators',
                                         options: "Cadastral Emails"
                                     },
                                     {fieldtype: "Section Break"},
@@ -133,15 +133,11 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                         fieldname: "column_right",
                                         fieldtype: "Column Break"
                                     },
-                                    
 
                                     {
                                         fieldname: "column_small_gap",
                                         fieldtype: "Column Break"
-                                    },
-
-                                    {fieldtype: "Section Break"},
-                                    {fieldtype: "Column Break"},
+                                    }
                                     
                                 ];
                                 

@@ -46,51 +46,60 @@ def get_ilots_from_dict(ilots):
         ilots_dict = json.loads(ilots)
         return [l.get('option') for l in ilots_dict]
     return []
+        
+        
+def create_cadastral_docs(region, municipality, geo_data, section, lots=None, ilots=None, count=None, user=None):
+    section_name, lots_name, ilots_name, geom = frappe.db.get_value(
+        'Municipality', municipality, ['section', 'lots', 'ilots', 'geom'])
 
-def create_cadastral_docs(region, municipality, geo_data, section, lots=None, ilots=None, count=None):
-    
-    section_name, lots_name, ilots_name, geom = frappe.db.get_value('Municipality', municipality, ['section', 'lots', 'ilots', 'geom'])
     if section_name:
-        geo_data, count = get_count_cads_t(municipality, section, lots, ilots)
+        geo_data, total_available = get_count_cads_t(municipality, section, lots, ilots)
 
-        batch_size = 50 
-        total_docs = len(geo_data)
+        if count is not None:
+            geo_data = geo_data.iloc[:count]
+        else:
+            count = len(geo_data)
+
+        batch_size = 50
+        processed_count = 0
+
         frappe.publish_realtime(
-                    event='cadastral_create_progress',
-                    message={'count': 0, 'total': count},
-                    user=frappe.session.user
-                )
-        i = 0
+            event='cadastral_create_progress',
+            message={'count': 0, 'total': count},
+            user=user or frappe.session.user
+        )
 
-        for i in range(0, total_docs, batch_size):
+        for batch_start in range(0, count, batch_size):
+            batch_data = geo_data.iloc[batch_start:batch_start + batch_size]
+
             frappe.db.begin()
             try:
-                batch_data = geo_data.iloc[i:i + batch_size]
-                for index, data in batch_data.iterrows():
+                for idx, data in batch_data.iterrows():
                     try:
                         req = get_request(region, data, municipality)
                         if req:
                             doc = frappe.get_doc(req)
                             doc.insert()
-                            i = i+1
+                            processed_count += 1
                             frappe.publish_realtime(
                                 event='cadastral_create_progress',
-                                message={'count': i, 'total': count},
+                                message={'count': processed_count, 'total': count},
                                 user=frappe.session.user
                             )
                     except Exception as e:
                         frappe.log("Exception occured while creating a cadastral")
                 frappe.db.commit()
             except Exception as e:
-                frappe.db.rollback()  # Rollback in case of an error
+                frappe.db.rollback()
                 frappe.log_error(f"Bulk Update Failed: {str(e)}")
-                return False 
-        if count:
+                return False
+
+        if processed_count:
             frappe.msgprint(_("Successfully created the cadastrals"))
         else:
             frappe.msgprint(_("No matching cadastral records to create as they already exist."))
 
-        
+
 def get_data_from_api(url):
     try:
         response = requests.request("GET", url, auth=HTTPBasicAuth(GEO_SERVER_USERNAME, GEO_SERVER_PASSWORD))
