@@ -37,7 +37,7 @@ def get_permission_query_conditions(user):
 
 class CadastralParcel(Document):
     def validate(self):
-        if self.said_chiefs and self.plate_investigators and self.supervisors and self.investigators:
+        if self.said_chiefs or self.plate_investigators or self.supervisors or self.investigators:
             self.assigned = "Yes"
         else:
             self.assigned = "No"
