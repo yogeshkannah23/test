@@ -317,16 +317,50 @@ def get_count(municipality, section=None, lots=None, ilots=None):
 
 @frappe.whitelist()
 def create_cadastrals(region, municipality, section=None, lots=None, ilots=None, count=None):
-    frappe.enqueue('strategy_custom_app.strategy_custom_app.api.geoserver.get_geodata_cadastrals', 
-                        args={'region': region,
-                              'municipality': municipality,
-                              'section': section,
-                              'lots': lots,
-                              'ilots': ilots,
-                              'count': count},
-                        queue='long',
-                        timeout=600
-                        )
+    # Old Queue without split
+    # frappe.enqueue('strategy_custom_app.strategy_custom_app.api.geoserver.get_geodata_cadastrals', 
+    #                     args={'region': region,
+    #                           'municipality': municipality,
+    #                           'section': section,
+    #                           'lots': lots,
+    #                           'ilots': ilots,
+    #                           'count': count},
+    #                     queue='long',
+    #                     timeout=600
+    #                     )
+    try:
+        count = int(count) if count is not None else None
+    except (ValueError, TypeError):
+        count = None
+    BATCH_SIZE = 200
+    if count is None or count <= BATCH_SIZE:
+        frappe.enqueue('strategy_custom_app.strategy_custom_app.api.geoserver.get_geodata_cadastrals',
+                      args={
+                          'region': region,
+                          'municipality': municipality,
+                          'section': section,
+                          'lots': lots,
+                          'ilots': ilots,
+                          'count': count
+                      },
+                      queue='long',
+                      timeout=600)
+    
+    elif count >= BATCH_SIZE:
+        num_batches = (count + BATCH_SIZE - 1) // BATCH_SIZE  
+        for i in range(num_batches):
+            batch_count = min(BATCH_SIZE, count - i * BATCH_SIZE)
+            frappe.enqueue('strategy_custom_app.strategy_custom_app.api.geoserver.get_geodata_cadastrals',
+                         args={
+                             'region': region,
+                             'municipality': municipality,
+                             'section': section,
+                             'lots': lots,
+                             'ilots': ilots,
+                             'count': batch_count
+                         },
+                         queue='long',
+                         timeout=600)
     
 @frappe.whitelist()
 def get_parcel_count(filters):

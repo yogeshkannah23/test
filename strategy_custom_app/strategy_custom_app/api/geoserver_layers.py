@@ -54,12 +54,31 @@ def geospatial_data(lat, long):
 
     bbox = f"{min_x},{min_y},{max_x},{max_y}"
     result = {}
-    result['address'], result['region'], result['municipality'] = get_address(lat, long)
-    if result['municipality']:
-        layer = frappe.db.get_value('Municipality', result['municipality'], 'geoserver_layer_name')
+    result['address'], result['region'], municipality= get_address(lat, long)
+    layer= None
+    if municipality:
+        layer = frappe.db.get_value('Municipality', municipality, 'geoserver_layer_name')
         if layer:
-            layer_part1, layer_part2 = layer.split(":")
-            result.update(call_geoserver(bbox, layer_part1, layer, result['municipality']))
+            result['municipality'] = municipality
+
+    if not layer:
+        region_municipality_map = {
+        'Abidjan': 'Marcory',
+        'Lagunes': 'Dabou',
+        'Comoé': 'Aboisso',
+        'Savanes': 'Korhogo'
+        }
+        mapped_municipality = region_municipality_map.get(result['region'])
+        if mapped_municipality:
+            layer = frappe.db.get_value('Municipality', mapped_municipality, 'geoserver_layer_name')
+            if layer:
+                result['municipality'] = mapped_municipality
+
+    if layer:
+        layer_part1, layer_part2 = layer.split(":")
+        result.update(call_geoserver(bbox, layer_part1, layer, result['municipality']))
+    else:
+        result['error'] = "Municipality does not exist for the given coordinates."
     
     return result
 

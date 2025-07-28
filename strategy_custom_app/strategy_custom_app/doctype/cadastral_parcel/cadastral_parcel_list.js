@@ -29,111 +29,283 @@ frappe.listview_settings['Cadastral Parcel'] = {
         }
 
         let filters = listview.filter_area.get();
+
+        let filter_map = {};
+        filters.forEach(filter => {
+            filter_map[filter[1]] = filter[3]; 
+        });
+
         frappe.call({
             method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcel_count',
-            args: {'filters': filters},
+            args: { 'filters': filters },
             async: true,
-            callback: function(r) {
+            callback: function (r) {
                 if (r.message) {
-                    unassigned_parcel_count = r.message['unassigned_parcel_count']
-                    filtered_parcel_count = r.message['filter_parcel_count']
-
-                    if (frappe.user_roles && frappe.user_roles.includes('Survey Admin')){
-                        listview.page.add_menu_item(__('Mass assignment of investigations to a team'), function() {
+                    let unassigned_parcel_count = r.message['unassigned_parcel_count'];
+                    let filtered_parcel_count = r.message['filter_parcel_count'];
+        
+                    if (frappe.user_roles && frappe.user_roles.includes('Survey Admin')) {
+                        listview.page.add_menu_item(__('Mass assignment of investigations to a team'), function () {
                             let selected_docs = listview.get_checked_items();
-                            
-                            let sort_by = listview.sort_by
-                            let sort_order = listview.sort_order
+                            let sort_by = listview.sort_by;
+                            let sort_order = listview.sort_order;
+                            if (filters.length >= 0) {
+                                let prompt_fields = [
+                                    {
+                                        fieldname: "region",
+                                        fieldtype: "Link",
+                                        label: __("Region"),
+                                        options: "Region",
+                                        reqd: 1
+                                    },
+                                    {
+                                        fieldname: "municipality",
+                                        fieldtype: "Select",
+                                        label: __("Municipality"),
+                                        options: [],
+                                    },
+                                    {
+                                        fieldname: "section",
+                                        fieldtype: "Select",
+                                        label: __("Section"),
+                                        options: [],
+                                    },
+                                    {
+                                        fieldname: "total_number_parcel",
+                                        fieldtype: "Int",
+                                        label: __("Total Number Parcel"),
+                                        default: filtered_parcel_count,
+                                        read_only: 1
+                                    },
+                                    {
+                                        fieldname: "unassigned_parcel",
+                                        fieldtype: "Int",
+                                        label: __("Unassigned Parcel"),
+                                        default: unassigned_parcel_count,
+                                        read_only: 1
+                                    },
+                                    {
+                                        fieldname: "start_plot_number",
+                                        fieldtype: "Int",
+                                        label: __("Start Plot Number"),
+                                    },
+                                    {
+                                        fieldname: "end_plot_number",
+                                        fieldtype: "Int",
+                                        label: __("End Plot Number"),
+                                    },
+                                    {fieldtype: "Column Break"},
+                                    {
+                                        fieldtype: 'Table MultiSelect',
+                                        label: 'SAID Chiefs',
+                                        fieldname: 'said_chiefs',
+                                        options: "Cadastral Emails",
+                                    },
+                                    {
+                                        fieldtype: 'Table MultiSelect',
+                                        label: 'Supervisors',
+                                        fieldname: 'supervisors',
+                                        options: "Cadastral Emails"
+                                    },
+                                    {
+                                        fieldtype: 'Table MultiSelect',
+                                        label: 'Tax Agent Investigators',
+                                        fieldname: 'plate_investigators',
+                                        options: "Cadastral Emails"
+                                    },
+                                    {
+                                        fieldtype: 'Table MultiSelect',
+                                        label: 'Investigators',
+                                        fieldname: 'investigators',
+                                        options: "Cadastral Emails"
+                                    },
+                                    {fieldtype: "Section Break"},
+                                
+                                    {
+                                        fieldname: "column_small_gap",
+                                        fieldtype: "Column Break"
+                                    },
+                                    
+                                    {fieldtype: "Section Break"},
 
-                            if (filters.length > 0) {
-                                frappe.prompt([
-                                {
-                                    fieldname: "start_plot_number",
-                                    fieldtype: "Int",
-                                    label: __("Start Plot Number"),
-                                },
-                                {
-                                    fieldname: "total_number_parcel",
-                                    fieldtype: "Int",
-                                    label: __("Total Number Parcel"),
-                                    default: filtered_parcel_count
-                                },
-                                {
-                                    fieldname: "column_break_2",
-                                    fieldtype: "Column Break",
-                                },
-                                {
-                                    fieldname: "end_plot_number",
-                                    fieldtype: "Int",
-                                    label: __("End Plot Number"),
-                                },
-                                {
-                                    fieldname: "unassigned_parcel",
-                                    fieldtype: "Int",
-                                    label: __("Unassigned Parcel"),
-                                    default: unassigned_parcel_count
-                                },
-                                {
-                                    fieldname: "section_2",
-                                    fieldtype: "Section Break",
-                                },
-                                {
-                                    fieldtype: 'Table MultiSelect',
-                                    label: 'SAID Chiefs',
-                                    fieldname: 'said_chiefs',
-                                    options: "Cadastral Emails",
-                                }, {
-                                    fieldtype: 'Table MultiSelect',
-                                    label: 'Supervisors',
-                                    fieldname: 'supervisors',
-                                    options: "Cadastral Emails"
-                                }, {
-                                    fieldtype: 'Table MultiSelect',
-                                    label: 'Investigators',
-                                    fieldname: 'investigators',
-                                    options: "Cadastral Emails"
-                                }, {
-                                    fieldtype: 'Table MultiSelect',
-                                    label: 'Tax Agent Investigators',
-                                    fieldname: 'plate_investigators',
-                                    options: "Cadastral Emails"
-                                }], function(values) {
-                                    let args = {
-                                        filters: filters,
-                                        sort_by: sort_by,
-                                        sort_order: sort_order
-                                    };
-                                    if (values.start_plot_number){
-                                        args.start_plot_number = values.start_plot_number;
+
+                                    {
+                                        fieldname: "column_right",
+                                        fieldtype: "Column Break"
+                                    },
+
+                                    {
+                                        fieldname: "column_small_gap",
+                                        fieldtype: "Column Break"
                                     }
-                                    if (values.end_plot_number){
-                                        args.end_plot_number = values.end_plot_number;
+                                    
+                                ];
+                                
+                                
+        
+                                let dialog = new frappe.ui.Dialog({
+                                    title: __('Mass Assignment'),
+                                    fields: prompt_fields,
+                                    primary_action_label: __('Submit'),
+                                    primary_action(values) {
+                                        let updated_filters = [];
+                                    
+                                        if (values.region) {
+                                            updated_filters.push(["Cadastral Parcel", "region", "=", values.region]);
+                                        }
+                                        if (values.municipality) {
+                                            updated_filters.push(["Cadastral Parcel", "municipality", "=", values.municipality]);
+                                        }
+                                        if (values.section) {
+                                            updated_filters.push(["Cadastral Parcel", "section", "=", values.section]);
+                                        }
+                                    
+                                        let args = {
+                                            filters: updated_filters,
+                                            sort_by: sort_by,
+                                            sort_order: sort_order
+                                        };
+                                    
+                                        if (values.start_plot_number) {
+                                            args.start_plot_number = values.start_plot_number;
+                                        }
+                                        if (values.end_plot_number) {
+                                            args.end_plot_number = values.end_plot_number;
+                                        }
+                                        if (values.said_chiefs && values.said_chiefs.length > 0) {
+                                            args.said_chiefs = values.said_chiefs;
+                                        }
+                                        if (values.supervisors && values.supervisors.length > 0) {
+                                            args.supervisors = values.supervisors;
+                                        }
+                                        if (values.investigators && values.investigators.length > 0) {
+                                            args.investigators = values.investigators;
+                                        }
+                                        if (values.plate_investigators && values.plate_investigators.length > 0) {
+                                            args.plate_investigators = values.plate_investigators;
+                                        }
+                                    
+                                        frappe.call({
+                                            method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.bulk_update_multi_select',
+                                            args: args,
+                                            freeze: true,
+                                            callback: function (r) {
+                                                if (r.message) {
+                                                    listview.refresh();
+                                                    dialog.hide();
+                                                }
+                                            }
+                                        });
                                     }
-                                    if (values.said_chiefs && values.said_chiefs.length > 0) {
-                                        args.said_chiefs = values.said_chiefs;
+                                    
+                                });
+
+                                function refresh_parcel_counts() {
+                                    const region = dialog.get_value("region");
+                                    const municipality = dialog.get_value("municipality");
+                                    const section = dialog.get_value("section");
+                                    let updated_filters = [...filters];  
+
+                                    updated_filters = updated_filters.filter(f =>
+                                        !["region", "municipality", "section"].includes(f[1])
+                                    );
+                                
+                                    if (region) {
+                                        updated_filters.push(["Cadastral Parcel", "region", "=", region]);
+                                    }
+                                    if (municipality) {
+                                        updated_filters.push(["Cadastral Parcel", "municipality", "=", municipality]);
+                                    }
+                                    if (section) {
+                                        updated_filters.push(["Cadastral Parcel", "section", "=", section]);
                                     }
                                 
-                                    if (values.supervisors && values.supervisors.length > 0) {
-                                        args.supervisors = values.supervisors;
-                                    }
-                                
-                                    if (values.investigators && values.investigators.length > 0) {
-                                        args.investigators = values.investigators;
-                                    }
-                                
-                                    if (values.plate_investigators && values.plate_investigators.length > 0) {
-                                        args.plate_investigators = values.plate_investigators;
-                                    }
                                     frappe.call({
-                                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.bulk_update_multi_select',
-                                        args: args,
-                                        callback: function(r) {
+                                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcel_count',
+                                        args: { filters: updated_filters },
+                                        freeze: true,
+                                        callback: function (r) {
                                             if (r.message) {
-                                                listview.refresh();
+                                                dialog.set_value('unassigned_parcel', r.message.unassigned_parcel_count);
+                                                dialog.set_value('total_number_parcel', r.message.filter_parcel_count);
                                             }
                                         }
                                     });
+                                }
+                                   
+                                dialog.fields_dict.region.df.onchange = () => {
+                                    const region = dialog.get_value("region");
+                                    if (region) {
+                                        frappe.call({
+                                            method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_municipality_based_on_region",
+                                            args: { region },
+                                            freeze: true,
+                                            callback: function (r) {
+                                                if (r.message) {
+                                                    dialog.set_df_property("municipality", "options", r.message);
+                                                    dialog.refresh_field("municipality");
+                                                    refresh_parcel_counts();
+                                                }
+                                            }
+                                        });
+                                    }
+                                };
+        
+                                dialog.fields_dict.municipality.$wrapper.on('change', function () {
+                                    const municipality = dialog.get_value("municipality");
+                                    if (municipality) {
+                                        frappe.call({
+                                            method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_section_based_on_municipality",
+                                            args: { municipality },
+                                            freeze: true,
+                                            callback: function (r) {
+                                                if (r.message) {
+                                                    dialog.set_df_property("section", "options", r.message);
+                                                    dialog.fields_dict.section.refresh();
+                                                    refresh_parcel_counts();
+                                                }
+                                            }
+                                        });
+                                    }
                                 });
+
+                                dialog.fields_dict.section.df.onchange = () => {
+                                    refresh_parcel_counts();
+                                };
+                                const pre_region = filter_map["region"];
+                                const pre_municipality = filter_map["municipality"];
+                                const pre_section = filter_map["section"];
+        
+                                if (pre_region) dialog.set_value("region", pre_region);
+        
+                                if (pre_region && pre_municipality) {
+                                    frappe.call({
+                                        method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_municipality_based_on_region",
+                                        args: { region: pre_region },
+                                        callback: function (r1) {
+                                            if (r1.message) {
+                                                dialog.set_df_property("municipality", "options", r1.message);
+                                                dialog.set_value("municipality", pre_municipality);
+        
+                                                frappe.call({
+                                                    method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_section_based_on_municipality",
+                                                    args: { municipality: pre_municipality },
+                                                    callback: function (r2) {
+                                                        if (r2.message) {
+                                                            dialog.set_df_property("section", "options", r2.message);
+                                                            dialog.fields_dict.section.refresh();
+                                                            if (pre_section && r2.message.includes(pre_section)) {
+                                                                dialog.set_value("section", pre_section);
+                                                            }
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    });
+                                }
+        
+                                dialog.show();        
                             } else {
                                 frappe.msgprint(__('Please select the appropriate filter to update.'));
                             }
