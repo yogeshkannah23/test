@@ -310,6 +310,249 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                 frappe.msgprint(__('Please select the appropriate filter to update.'));
                             }
                         });
+                        listview.page.add_menu_item(__('Mass unassignment of investigations to a user'), function () {
+                            let dialog = new frappe.ui.Dialog({
+                                title: __('Mass Unassignment'),
+                                fields: [
+                                    {
+                                        fieldname: "region",
+                                        fieldtype: "Link",
+                                        label: __("Region"),
+                                        options: "Region",
+                                        onchange: function () {
+                                            const region = dialog.get_value("region");
+                                            console.log("Region filter changed to:", region, "at", new Date().toISOString());
+                                            if (region) {
+                                                frappe.call({
+                                                    method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_municipality_based_on_region",
+                                                    freeze: true,
+                                                    args: { region },
+                                                    callback: function (r) {
+                                                        if (r.message) {
+                                                            dialog.set_df_property("municipality", "options", r.message);
+                                                            dialog.set_value("municipality", "");
+                                                            dialog.set_df_property("section", "options", []);
+                                                            dialog.set_value("section", "");
+                                                        }
+                                                        refreshParcels();
+                                                    }
+                                                });
+                                            } else {
+                                                dialog.set_df_property("municipality", "options", []);
+                                                dialog.set_value("municipality", "");
+                                                dialog.set_df_property("section", "options", []);
+                                                dialog.set_value("section", "");
+                                                refreshParcels();
+                                            }
+                                        }
+                                    },
+                                    {
+                                        fieldname: "municipality",
+                                        fieldtype: "Select",
+                                        label: __("Municipality"),
+                                        options: [],
+                                        onchange: function () {
+                                            const municipality = dialog.get_value("municipality");
+                                            console.log("Municipality filter changed to:", municipality, "at", new Date().toISOString());
+                                            if (municipality) {
+                                                frappe.call({
+                                                    method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_section_based_on_municipality",
+                                                    freeze: true,
+                                                    args: { municipality },
+                                                    callback: function (r) {
+                                                        if (r.message) {
+                                                            dialog.set_df_property("section", "options", r.message);
+                                                            dialog.set_value("section", "");
+                                                        }
+                                                        refreshParcels();
+                                                    }
+                                                });
+                                            } else {
+                                                dialog.set_df_property("section", "options", []);
+                                                dialog.set_value("section", "");
+                                                refreshParcels();
+                                            }
+                                        }
+                                    },
+                                    {
+                                        fieldname: "section",
+                                        fieldtype: "Select",
+                                        label: __("Section"),
+                                        options: [],
+                                        onchange: function () {
+                                            console.log("Section filter changed to:", dialog.get_value("section"), "at", new Date().toISOString());
+                                            refreshParcels();
+                                        }
+                                    },
+                                    {
+                                        fieldname: "user",
+                                        label: __("User"),
+                                        fieldtype: "Link",
+                                        options: "User",
+                                        reqd: 1,
+                                        onchange: function () {
+                                            let user = dialog.get_value("user");
+                                        
+                                            if (!user) {
+                                                const placeholder = "<p>Select a user to load parcels.</p>";
+                                                dialog.set_df_property("parcel_html", "options", placeholder);
+                                                $(dialog.$wrapper).find('[data-fieldname="parcel_html"]').html(placeholder);
+                                                console.log("User cleared, parcel list reset");
+                                                return;
+                                            }
+                                        
+                                            refreshParcels();
+                                        }
+                                        
+                                    },
+                                    {
+                                        fieldtype: "Button",
+                                        fieldname: "clear_filters",
+                                        label: __("Clear Filters"),
+                                        click: function () {
+                                            dialog.set_value("region", "");
+                                            dialog.set_value("municipality", "");
+                                            dialog.set_value("section", "");
+                                            dialog.set_value("user", "");
+                                            
+                                    
+                                            dialog.set_df_property("municipality", "options", []);
+                                            dialog.set_df_property("section", "options", []);
+                                    
+                                            dialog.set_df_property("parcel_html", "options", "<p>Select a user to load parcels.</p>");
+                                            $(dialog.$wrapper).find('[data-fieldname="parcel_html"]').html("<p>Select a user to load parcels.</p>");
+                                    
+                                            console.log("Filters cleared at", new Date().toISOString());
+                                        }
+                                    },
+                                    {
+                                        fieldname: "parcel_html",
+                                        fieldtype: "HTML",
+                                        label: __("Parcels"),
+                                        options: "<p>Select a user to load parcels.</p>"
+                                    }
+                                    
+                                ],
+                                primary_action_label: __('Unassign'),
+                                primary_action() {
+                                    let selected = [];
+                                    let checkboxes = $(dialog.wrapper).find(".parcel-checkbox:checked");
+                                    checkboxes.each(function () {
+                                        selected.push($(this).val());
+                                    });
+                        
+                                    if (selected.length === 0) {
+                                        frappe.msgprint("Please select at least one parcel.");
+                                        return;
+                                    }
+                        
+                                    dialog.hide();
+                        
+                                    frappe.show_progress('Unassigning Parcels', 0, 100, 'Unassigning selected parcels...');
+                        
+                                    frappe.call({
+                                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.mass_unassign_parcels',
+                                        args: {
+                                            user: dialog.get_value("user"),
+                                            parcels: selected
+                                        },
+                                        freeze: true,
+                                        freeze_message: __("Unassigning parcels..."),
+                                        callback: function () {
+                                            frappe.realtime.on("unassign_progress", function (data) {
+                                                if (!data || !data.count || !data.total) return;
+                        
+                                                const progress = (data.count / data.total) * 100;
+                                                frappe.show_progress('Unassigning Parcels', progress, 100, `${data.count} of ${data.total}`);
+                        
+                                                if (progress >= 100) {
+                                                    frappe.hide_progress();
+                                                    frappe.show_alert({ message: __("Parcels unassigned successfully."), indicator: "green" });
+                                                    listview.refresh();
+                                                }
+                                            });
+                                        }
+                                    });
+                                }
+                            });
+                            function refreshParcels() {
+                                const user = dialog.get_value("user");
+                                const region = dialog.get_value("region") || null;
+                                const municipality = dialog.get_value("municipality") || null;
+                                const section = dialog.get_value("section") || null;
+                            
+                                if (!user) {
+                                    const placeholder = "<p style='padding: 8px;'>Select a user to load parcels.</p>";
+                                    dialog.set_df_property("parcel_html", "options", placeholder);
+                                    $(dialog.$wrapper).find('[data-fieldname="parcel_html"]').html(placeholder);
+                                    return;
+                                }
+                            
+                                frappe.call({
+                                    method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_user_parcel_map',
+                                    args: { user, region, municipality, section },
+                                    freeze: true,
+                                    freeze_message: __("Loading parcels assigned to user..."),
+                                    callback: function (r) {
+                                        if (!dialog.get_value("user")) {
+                                            console.log("User cleared after fetch. Skipping parcel rendering.");
+                                            return;
+                                        }
+                            
+                                        const parcels = r.message || [];
+                            
+                                        if (parcels.length === 0) {
+                                            const html = "<p style='padding: 8px;'>No parcels assigned to this user with current filters.</p>";
+                                            dialog.set_df_property("parcel_html", "options", html);
+                                            $(dialog.$wrapper).find('[data-fieldname="parcel_html"]').html(html);
+                                            return;
+                                        }
+                            
+                                        let html = `
+                                        <div style="padding: 5px;">
+                                            <div style="margin-bottom: 8px; font-weight: 500;">
+                                                Total Assigned Parcels: ${parcels.length}
+                                            </div>
+                                            <div class="checkbox" style="margin-bottom: 10px;">
+                                                <label style="font-weight: 600;">
+                                                    <input type="checkbox" id="select-all-parcels" style="margin-right: 6px;">Select All
+                                                </label>
+                                            </div>
+                                            <div style="max-height: 250px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; padding: 8px; background-color: #f9f9f9;">
+                                    `;
+                                    
+                                        parcels.forEach(parcel => {
+                                            html += `
+                                                <div class="checkbox" style="margin-bottom: 6px; padding: 4px 6px; border-bottom: 1px solid #eee;">
+                                                    <label style="display: flex; align-items: center;">
+                                                        <input type="checkbox" class="parcel-checkbox" value="${parcel.name}" style="margin-right: 8px;">
+                                                        <span>${parcel.name}</span>
+                                                    </label>
+                                                </div>
+                                            `;
+                                        });
+                            
+                                        html += `</div></div>`;
+                            
+                                        dialog.set_df_property("parcel_html", "options", html);
+                                        $(dialog.$wrapper).find('[data-fieldname="parcel_html"]').html(html);
+                            
+                                        setTimeout(() => {
+                                            const wrapper = $(dialog.$wrapper);
+                                            wrapper.off('change.parcelCheckboxes');
+                                            wrapper.on('change.parcelCheckboxes', '#select-all-parcels', function () {
+                                                const checked = $(this).is(':checked');
+                                                wrapper.find('.parcel-checkbox').prop('checked', checked);
+                                            });
+                                        }, 100);
+                                    }
+                                });
+                            }
+                        
+                            dialog.show();                            
+                        });
+                        
+                        
                     }
                 }
             }
