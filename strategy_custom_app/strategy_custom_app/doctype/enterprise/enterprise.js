@@ -326,6 +326,31 @@ frappe.ui.form.on("Enterprise", {
             }
         });
         
+    },
+
+    turnover: function(frm) {
+        const turnover = frm.doc.turnover;
+
+        if (turnover == null) {
+            frm.set_value("tax_regime", "");
+            return;
+        }
+
+        let tax_regime_id = "";
+
+        if (turnover >= 0 && turnover <= 5000000) {
+            tax_regime_id = "10"; // Municipal Tax
+        } else if (turnover >= 5000001 && turnover <= 50000000) {
+            tax_regime_id = "7";  // State entrepreneur tax
+        } else if (turnover >= 50000001 && turnover <= 200000000) {
+            tax_regime_id = "12"; // Micro-enterprise regime
+        } else if (turnover >= 200000001 && turnover <= 500000000) {
+            tax_regime_id = "13"; // Simplified Real Tax
+        } else if (turnover >= 500000001) {
+            tax_regime_id = "14"; // Actual Normal Tax Rate
+        }
+
+        frm.set_value("tax_regime", tax_regime_id);
     }
     
     

@@ -131,6 +131,24 @@ class Enterprise(Document):
                 doc.unique_land_identifier_of_ivory_coast = truncated_value 
                 frappe.throw(_("Only 20 characters are allowed. The value has been truncated."))
 
+    def auto_set_tax_regime_based_on_turnover(self):
+        turnover = self.turnover
+
+        if turnover is None:
+            self.tax_regime = ""
+            return
+
+        if 0 <= turnover <= 5000000:
+            self.tax_regime = "10"  # Municipal Tax
+        elif 5000001 <= turnover <= 50000000:
+            self.tax_regime = "7"   # State entrepreneur tax
+        elif 50000001 <= turnover <= 200000000:
+            self.tax_regime = "12"  # Micro-enterprise regime
+        elif 200000001 <= turnover <= 500000000:
+            self.tax_regime = "13"  # Simplified Real Tax
+        elif turnover >= 500000001:
+            self.tax_regime = "14"  # Actual Normal Tax Rate           
+
     def get_emails(self, status):
         query = f"""SELECT DISTINCT email FROM `tabCadastral Emails` AS ts
             WHERE parentfield IN ({status}) AND ts.parent = '{self.cadastral_parent}'"""
