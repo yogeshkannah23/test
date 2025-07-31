@@ -394,7 +394,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                             let user = dialog.get_value("user");
                                         
                                             if (!user) {
-                                                const placeholder = "<p>Select a user to load parcels.</p>";
+                                                const placeholder = `<p>${__("Select a user to load parcels.")}</p>`;
                                                 dialog.set_df_property("parcel_html", "options", placeholder);
                                                 $(dialog.$wrapper).find('[data-fieldname="parcel_html"]').html(placeholder);
                                                 console.log("User cleared, parcel list reset");
@@ -419,8 +419,8 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                             dialog.set_df_property("municipality", "options", []);
                                             dialog.set_df_property("section", "options", []);
                                     
-                                            dialog.set_df_property("parcel_html", "options", "<p>Select a user to load parcels.</p>");
-                                            $(dialog.$wrapper).find('[data-fieldname="parcel_html"]').html("<p>Select a user to load parcels.</p>");
+                                            dialog.set_df_property("parcel_html", "options", `<p>${__("Select a user to load parcels.")}</p>`);
+                                            $(dialog.$wrapper).find('[data-fieldname="parcel_html"]').html(`<p>${__("Select a user to load parcels.")}</p>`);
                                     
                                             console.log("Filters cleared at", new Date().toISOString());
                                         }
@@ -429,7 +429,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                         fieldname: "parcel_html",
                                         fieldtype: "HTML",
                                         label: __("Parcels"),
-                                        options: "<p>Select a user to load parcels.</p>"
+                                        options: `<p>${__("Select a user to load parcels.")}</p>`
                                     }
                                     
                                 ],
@@ -442,13 +442,13 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                     });
                         
                                     if (selected.length === 0) {
-                                        frappe.msgprint("Please select at least one parcel.");
+                                        frappe.msgprint(__("Please select at least one parcel."));
                                         return;
                                     }
                         
                                     dialog.hide();
                         
-                                    frappe.show_progress('Unassigning Parcels', 0, 100, 'Unassigning selected parcels...');
+                                    frappe.show_progress(__('Unassigning Parcels'), 0, 100, __('Unassigning selected parcels...'));
                         
                                     frappe.call({
                                         method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.mass_unassign_parcels',
@@ -463,7 +463,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                                 if (!data || !data.count || !data.total) return;
                         
                                                 const progress = (data.count / data.total) * 100;
-                                                frappe.show_progress('Unassigning Parcels', progress, 100, `${data.count} of ${data.total}`);
+                                                frappe.show_progress(__('Unassigning Parcels'), progress, 100, __("{0} of {1}", [data.count, data.total]));
                         
                                                 if (progress >= 100) {
                                                     frappe.hide_progress();
@@ -482,7 +482,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                 const section = dialog.get_value("section") || null;
                             
                                 if (!user) {
-                                    const placeholder = "<p style='padding: 8px;'>Select a user to load parcels.</p>";
+                                    const placeholder = `<p style='padding: 8px;'>${__("Select a user to load parcels.")}</p>`;
                                     dialog.set_df_property("parcel_html", "options", placeholder);
                                     $(dialog.$wrapper).find('[data-fieldname="parcel_html"]').html(placeholder);
                                     return;
@@ -502,7 +502,7 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                         const parcels = r.message || [];
                             
                                         if (parcels.length === 0) {
-                                            const html = "<p style='padding: 8px;'>No parcels assigned to this user with current filters.</p>";
+                                            const html = `<p style='padding: 8px;'>${__("No parcels assigned to this user with current filters.")}</p>`;
                                             dialog.set_df_property("parcel_html", "options", html);
                                             $(dialog.$wrapper).find('[data-fieldname="parcel_html"]').html(html);
                                             return;
@@ -511,11 +511,11 @@ frappe.listview_settings['Cadastral Parcel'] = {
                                         let html = `
                                         <div style="padding: 5px;">
                                             <div style="margin-bottom: 8px; font-weight: 500;">
-                                                Total Assigned Parcels: ${parcels.length}
+                                            ${__("Total Assigned Parcels")}: ${parcels.length}
                                             </div>
                                             <div class="checkbox" style="margin-bottom: 10px;">
                                                 <label style="font-weight: 600;">
-                                                    <input type="checkbox" id="select-all-parcels" style="margin-right: 6px;">Select All
+                                                    <input type="checkbox" id="select-all-parcels" style="margin-right: 6px;">${__("Select All")}
                                                 </label>
                                             </div>
                                             <div style="max-height: 250px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; padding: 8px; background-color: #f9f9f9;">
