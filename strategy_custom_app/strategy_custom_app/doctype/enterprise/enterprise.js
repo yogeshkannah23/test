@@ -373,9 +373,9 @@ frappe.ui.form.on("Enterprise", {
     },
 
     turnover: function(frm) {
-        const turnover = frm.doc.turnover;
+        const turnover = parseInt(frm.doc.turnover, 10);
 
-        if (turnover == null) {
+        if (isNaN(turnover)) {
             frm.set_value("tax_regime", "");
             return;
         }

@@ -318,10 +318,9 @@
    "label": "Number Of Employees"
   },
   {
-  "fieldname": "turnover",
-  "fieldtype": "Select",
-  "label": "Turnover",
-  "options": "\nDe 0 \u00e0 5 000 000 (TC)\nDe 5 000 001 \u00e0 50 000 000 (TEE)\nDe 50 000 001 \u00e0 200 000 000 (RME)\nDe 200 000 001 \u00e0 500 000 000 (RSI)\n\u00c0 partir de 500 000 001 (RNI)"
+   "fieldname": "turnover",
+   "fieldtype": "Data",
+   "label": "Turnover"
   },
   {
    "fieldname": "tax_regime",
@@ -931,7 +930,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-01 14:11:08.781273",
+ "modified": "2025-08-01 15:34:12.910206",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
