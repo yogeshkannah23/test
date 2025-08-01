@@ -385,3 +385,78 @@ def get_parcel_count(filters):
         'unassigned_parcel_count': unassigned_parcel_count,
         'filter_parcel_count': filter_parcel_count
     }
+
+
+
+@frappe.whitelist()
+def get_user_parcel_map(user, region=None, municipality=None, section=None):
+    conditions = ["ce.email = %s"]
+    values = [user]
+
+    if region:
+        conditions.append("cp.region = %s")
+        values.append(region)
+    if municipality:
+        conditions.append("cp.municipality = %s")
+        values.append(municipality)
+    if section:
+        conditions.append("cp.section = %s")
+        values.append(section)
+
+    where_clause = " AND ".join(conditions)
+
+    parcels = frappe.db.sql(f"""
+        SELECT DISTINCT
+            cp.name AS name,
+            cp.cadastral_parcel AS display
+        FROM `tabCadastral Parcel` cp
+        JOIN `tabCadastral Emails` ce ON ce.parent = cp.name
+        WHERE {where_clause}
+    """, values, as_dict=True)
+
+    return parcels
+
+
+@frappe.whitelist()
+def mass_unassign_parcels(user, parcels):
+    if isinstance(parcels, str):
+        parcels = json.loads(parcels)
+
+    frappe.enqueue(
+        method="strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.process_unassign",
+        queue="long",
+        timeout=6200,
+        job_name=f"Unassign parcels for {user}",
+        user=user,
+        parcels=parcels,
+    )
+    return True
+
+
+def process_unassign(user, parcels):
+    child_fields = ["investigators", "plate_investigators", "said_chiefs", "supervisors"]
+
+    for idx, parcel_name in enumerate(parcels):
+        doc = frappe.get_doc("Cadastral Parcel", parcel_name)
+        updated = False
+
+        for fieldname in child_fields:
+            if hasattr(doc, fieldname):
+                rows = doc.get(fieldname)
+                new_rows = [row for row in rows if row.email != user]
+                if len(new_rows) < len(rows):
+                    doc.set(fieldname, new_rows)
+                    updated = True
+
+        if updated:
+            doc.save(ignore_permissions=True)
+
+        frappe.publish_realtime(
+            "unassign_progress",
+            {
+                "count": idx + 1,
+                "total": len(parcels)
+            },
+            user=frappe.session.user
+        )
+    frappe.db.commit()
