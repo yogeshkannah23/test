@@ -318,9 +318,10 @@
    "label": "Number Of Employees"
   },
   {
-   "fieldname": "turnover",
-   "fieldtype": "Float",
-   "label": "Turnover"
+  "fieldname": "turnover",
+  "fieldtype": "Select",
+  "label": "Turnover",
+  "options": "\nDe 0 \u00e0 5 000 000 (TC)\nDe 5 000 001 \u00e0 50 000 000 (TEE)\nDe 50 000 001 \u00e0 200 000 000 (RME)\nDe 200 000 001 \u00e0 500 000 000 (RSI)\n\u00c0 partir de 500 000 001 (RNI)"
   },
   {
    "fieldname": "tax_regime",
