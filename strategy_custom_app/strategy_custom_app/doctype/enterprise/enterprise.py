@@ -18,13 +18,6 @@ GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
-TURNOVER_MAPPING = {
-    "De 0 à 5 000 000 (TC)": "10",     # Municipal Tax
-    "De 5 000 001 à 50 000 000 (TEE)": "7",     # State Tax on Entrepreneurs
-    "De 50 000 001 à 200 000 000 (RME)": "12",  # Micro-Enterprise Regime
-    "De 200 000 001 à 500 000 000 (RSI)": "13", # Simplified Real Tax
-    "À partir de 500 000 001 (RNI)": "14"       # Actual Normal Tax Rate
-}
 
 def get_permission_query_conditions(user):
     if user == 'Administrator' or ("Observer" in frappe.get_roles(frappe.session.user)) or ("Survey Admin" in frappe.get_roles(frappe.session.user)):
@@ -47,7 +40,6 @@ class Enterprise(Document):
         self.validate_unique_land_identifier()
         # self.validate_phone_number_fields()
         self.update_workflow_details()
-        self.auto_set_tax_regime_based_on_turnover()
         self.validate_ownership_fields()
 
     def validate_duplicate_entry(self):
@@ -144,25 +136,6 @@ class Enterprise(Document):
                 truncated_value = value[:20]
                 doc.unique_land_identifier_of_ivory_coast = truncated_value 
                 frappe.throw(_("Only 20 characters are allowed. The value has been truncated."))
-
-
-    def auto_set_tax_regime_based_on_turnover(self):
-        turnover = self.turnover
-
-        if turnover is None:
-            self.tax_regime = ""
-            return
-
-        if 0 <= turnover <= 5000000:
-            self.tax_regime = "10"  # Municipal Tax
-        elif 5000001 <= turnover <= 50000000:
-            self.tax_regime = "7"   # State entrepreneur tax
-        elif 50000001 <= turnover <= 200000000:
-            self.tax_regime = "12"  # Micro-enterprise regime
-        elif 200000001 <= turnover <= 500000000:
-            self.tax_regime = "13"  # Simplified Real Tax
-        elif turnover >= 500000001:
-            self.tax_regime = "14"  # Actual Normal Tax Rate
 
 
     def validate_ownership_fields(self):
