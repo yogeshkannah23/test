@@ -341,7 +341,9 @@ def create_cadastrals(region, municipality, section=None, lots=None, ilots=None,
                           'section': section,
                           'lots': lots,
                           'ilots': ilots,
-                          'count': count
+                          'count': count,
+                          'batch_index': 1,
+                          'total_batches': 1
                       },
                       queue='long',
                       timeout=600)
@@ -357,7 +359,9 @@ def create_cadastrals(region, municipality, section=None, lots=None, ilots=None,
                              'section': section,
                              'lots': lots,
                              'ilots': ilots,
-                             'count': batch_count
+                             'count': batch_count,
+                             'batch_index': i+1,
+                             'total_batches':num_batches
                          },
                          queue='long',
                          timeout=600)
