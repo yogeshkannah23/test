@@ -25,11 +25,13 @@ def get_geodata_cadastrals(args):
     lots = args['lots']
     ilots = args['ilots']
     count = args['count']
+    batch_index = args.get('batch_index')
+    total_batches = args.get('total_batches')
 
     url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        create_cadastral_docs(region, municipality, response, section, lots, ilots, count)
+        create_cadastral_docs(region, municipality, response, section, lots, ilots, count,batch_index=batch_index, total_batches=total_batches)
         
 
 def get_layer_name(municipality):
@@ -48,7 +50,7 @@ def get_ilots_from_dict(ilots):
     return []
         
         
-def create_cadastral_docs(region, municipality, geo_data, section, lots=None, ilots=None, count=None, user=None):
+def create_cadastral_docs(region, municipality, geo_data, section, lots=None, ilots=None, count=None, user=None,batch_index=1, total_batches=1):
     section_name, lots_name, ilots_name, geom = frappe.db.get_value(
         'Municipality', municipality, ['section', 'lots', 'ilots', 'geom'])
 
@@ -65,7 +67,7 @@ def create_cadastral_docs(region, municipality, geo_data, section, lots=None, il
 
         frappe.publish_realtime(
             event='cadastral_create_progress',
-            message={'count': 0, 'total': count},
+            message={'count': 0,'total': count,'stage': _(f"Stage {batch_index}/{total_batches}")},
             user=user or frappe.session.user
         )
 
@@ -83,7 +85,7 @@ def create_cadastral_docs(region, municipality, geo_data, section, lots=None, il
                             processed_count += 1
                             frappe.publish_realtime(
                                 event='cadastral_create_progress',
-                                message={'count': processed_count, 'total': count},
+                                message={'count': processed_count, 'total': count,'stage': _(f"Stage {batch_index}/{total_batches}")},
                                 user=frappe.session.user
                             )
                     except Exception as e:
