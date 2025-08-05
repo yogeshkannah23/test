@@ -35,6 +35,7 @@
   "door_number",
   "section_break_vg1b",
   "type_of_occupied_premises",
+  "to_be_specified",
   "building_section",
   "building_number",
   "column_break_5ktd",
@@ -207,7 +208,7 @@
    "fieldname": "type_of_occupied_premises",
    "fieldtype": "Select",
    "label": "Type of occupied premises",
-   "options": "\nImmeuble\nVilla\nUsine",
+   "options": "\nImmeuble\nVilla\nUsine\nAutre",
    "read_only_depends_on": "eval: doc.type_of_land !== 'B\u00e2ti'"
   },
   {
@@ -372,12 +373,19 @@
    "fieldtype": "Select",
    "label": "Converted to control of Enterprise",
    "options": "Non\nOui"
+  },
+  {
+   "depends_on": "eval:doc.type_of_occupied_premises === 'Autre'",
+   "fieldname": "to_be_specified",
+   "fieldtype": "Small Text",
+   "label": "To be specified",
+   "mandatory_depends_on": "eval:doc.type_of_occupied_premises === 'Autre'"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-17 10:37:15.792767",
+ "modified": "2025-08-05 08:08:27.073753",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise Identification",
