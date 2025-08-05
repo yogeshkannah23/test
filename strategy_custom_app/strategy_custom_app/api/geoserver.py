@@ -67,7 +67,7 @@ def create_cadastral_docs(region, municipality, geo_data, section, lots=None, il
 
         frappe.publish_realtime(
             event='cadastral_create_progress',
-            message={'count': 0,'total': count,'stage': _(f"Stage {batch_index}/{total_batches}")},
+            message={'count': processed_count, 'total': count, 'batch_index': batch_index,'total_batches': total_batches},
             user=user or frappe.session.user
         )
 
@@ -85,7 +85,7 @@ def create_cadastral_docs(region, municipality, geo_data, section, lots=None, il
                             processed_count += 1
                             frappe.publish_realtime(
                                 event='cadastral_create_progress',
-                                message={'count': processed_count, 'total': count,'stage': _(f"Stage {batch_index}/{total_batches}")},
+                                message={'count': processed_count, 'total': count, 'batch_index': batch_index,'total_batches': total_batches},
                                 user=frappe.session.user
                             )
                     except Exception as e:
