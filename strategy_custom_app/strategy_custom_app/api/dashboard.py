@@ -293,7 +293,7 @@ def mobile_dashboard(user, start_date, end_date):
     parcels_in_range = frappe.db.sql("""
         SELECT name,is_absence_of_economic_activity
         FROM `tabCadastral Parcel`
-        WHERE creation BETWEEN %s AND %s
+        WHERE DATE(creation) BETWEEN %s AND %s
     """, (start_date, end_date), as_list=True)
 
     if not parcels_in_range:
