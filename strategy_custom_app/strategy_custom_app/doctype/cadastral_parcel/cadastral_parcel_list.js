@@ -814,7 +814,9 @@ function add_custom_button_for_create_cadastrals(listview){
 frappe.realtime.on('cadastral_create_progress', function(data) {
     if (check_admin_user){
         const progressPercent = (data.count / data.total) * 100;
-        frappe.show_progress(__('Creating Cadastral Records..'), progressPercent, 100, `${data.count} of ${data.total}`);
+        const stageText = __('Stage') + ` ${data.batch_index}/${data.total_batches}`;
+        const progressTitle = `${__('Creating Cadastral Records..')}<br>${stageText}`;
+        frappe.show_progress(progressTitle, progressPercent, 100, `${data.count} of ${data.total}`);
 
         if (progressPercent === 100) {
             frappe.hide_progress();
