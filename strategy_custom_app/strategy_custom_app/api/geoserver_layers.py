@@ -86,7 +86,7 @@ def get_address(lat, long):
     geolocator = Nominatim(user_agent="strategy", timeout=60)
     location = geolocator.reverse((lat, long), exactly_one=True)
     address_details = location.raw.get('address', {})
-    return location.address, address_details.get('state'), address_details.get('city') or address_details.get('town') or address_details.get('village')
+    return location.address, address_details.get('state') or '', address_details.get('city') or address_details.get('town') or address_details.get('village') or ''
 
 def call_geoserver(bbox, workspace, layer_name, municipality):
     url = f"{GEO_SERVER_URL}/geoserver/{workspace}/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&FORMAT=image%2Fpng&TRANSPARENT=true&QUERY_LAYERS={layer_name}&STYLES&LAYERS={layer_name}&exceptions=application%2Fvnd.ogc.se_inimage&INFO_FORMAT=application/json&FEATURE_COUNT=50&X=50&Y=50&SRS=EPSG%3A32630&WIDTH=101&HEIGHT=101&BBOX={bbox}"
