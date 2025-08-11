@@ -11,14 +11,16 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
         // Pagination variables
         let current_page = 1;
         const records_per_page = 10;
+        let summary_current_page = 1;
+        const summary_records_per_page = 10;
 
         // Date formatting helper function
         function formatDateToDDMMYYYY(dateStr) {
             if (!dateStr) return '-';
             const date = new Date(dateStr);
-            if (isNaN(date.getTime())) return '-'; // Handle invalid dates
+            if (isNaN(date.getTime())) return '-';
             const day = String(date.getDate()).padStart(2, '0');
-            const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+            const month = String(date.getMonth() + 1).padStart(2, '0');
             const year = date.getFullYear();
             return `${day}/${month}/${year}`;
         }
@@ -37,6 +39,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             root_element.querySelector('#end-date').value = formatDate(end_date);
 
             fetchTableData(formatDate(start_date), formatDate(end_date), current_page);
+            fetchSummaryTableData(formatDate(start_date), formatDate(end_date), summary_current_page);
         }
 
         // Trigger when updating start-date or end-date
@@ -46,6 +49,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 let end_date = root_element.querySelector("#end-date").value;
                 if (start_date && end_date) {
                     fetchTableData(start_date, end_date, 1);
+                    fetchSummaryTableData(start_date, end_date, 1);
                 }
             });
         });
@@ -57,6 +61,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             let filters = getCurrentFilterValues();
             fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
             fetchTableData(
+                root_element.querySelector("#start-date").value,
+                root_element.querySelector("#end-date").value,
+                1
+            );
+            fetchSummaryTableData(
                 root_element.querySelector("#start-date").value,
                 root_element.querySelector("#end-date").value,
                 1
@@ -74,6 +83,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 root_element.querySelector("#end-date").value,
                 1
             );
+            fetchSummaryTableData(
+                root_element.querySelector("#start-date").value,
+                root_element.querySelector("#end-date").value,
+                1
+            );
         });
 
         // Trigger when selecting multiselect Section
@@ -83,6 +97,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             let filters = getCurrentFilterValues();
             fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
             fetchTableData(
+                root_element.querySelector("#start-date").value,
+                root_element.querySelector("#end-date").value,
+                1
+            );
+            fetchSummaryTableData(
                 root_element.querySelector("#start-date").value,
                 root_element.querySelector("#end-date").value,
                 1
@@ -100,6 +119,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 root_element.querySelector("#end-date").value,
                 1
             );
+            fetchSummaryTableData(
+                root_element.querySelector("#start-date").value,
+                root_element.querySelector("#end-date").value,
+                1
+            );
         });
 
         // Trigger when selecting multiselect SAID
@@ -111,6 +135,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 root_element.querySelector("#end-date").value,
                 1
             );
+            fetchSummaryTableData(
+                root_element.querySelector("#start-date").value,
+                root_element.querySelector("#end-date").value,
+                1
+            );
         });
 
         // Trigger when selecting multiselect SAID Name
@@ -118,6 +147,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             var value = this.value;
             add_table_multiselection_function(value, "#multiSelectSaidName", "#multiselect-said-name-container");
             fetchTableData(
+                root_element.querySelector("#start-date").value,
+                root_element.querySelector("#end-date").value,
+                1
+            );
+            fetchSummaryTableData(
                 root_element.querySelector("#start-date").value,
                 root_element.querySelector("#end-date").value,
                 1
@@ -140,8 +174,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 .map(function() { return $(this).find("a").data("value"); })
                 .get();
 
-                let tablebody = '<option value="">' + __('Select Section') + '</option>';
-                if (selectedValues.length > 0) {
+            let tablebody = '<option value="">' + __('Select Section') + '</option>';
+            if (selectedValues.length > 0) {
                 selectedValues.forEach(municipality => {
                     frappe.call({
                         method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_section_based_on_municipality',
@@ -159,6 +193,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                                 const loader = root_element.querySelector('.select-box-section .spinner-border');
                                 if (loader) loader.remove();
                             });
+                            fetchSummaryTableData(
+                                root_element.querySelector("#start-date").value,
+                                root_element.querySelector("#end-date").value,
+                                1
+                            );
                         }
                     });
                 });
@@ -169,6 +208,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                     const loader = root_element.querySelector('.select-box-section .spinner-border');
                     if (loader) loader.remove();
                 });
+                fetchSummaryTableData(
+                    root_element.querySelector("#start-date").value,
+                    root_element.querySelector("#end-date").value,
+                    1
+                );
             }
         });
 
@@ -208,6 +252,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                                 const loader = root_element.querySelector('.select-box-parcel .spinner-border');
                                 if (loader) loader.remove();
                             });
+                            fetchSummaryTableData(
+                                root_element.querySelector("#start-date").value,
+                                root_element.querySelector("#end-date").value,
+                                1
+                            );
                         }
                     });
                 });
@@ -218,6 +267,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                     const loader = root_element.querySelector('.select-box-parcel .spinner-border');
                     if (loader) loader.remove();
                 });
+                fetchSummaryTableData(
+                    root_element.querySelector("#start-date").value,
+                    root_element.querySelector("#end-date").value,
+                    1
+                );
             }
         });
 
@@ -290,8 +344,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             });
         }
 
-        
-        //get current selected values
+        // Get current selected values
         function getCurrentFilterValues() {
             let region = root_element.querySelector("#filterRegion").value;
             let municipality = $("#multiselect-municipality-container .selected-item a").map(function() {
@@ -303,10 +356,15 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             let parcel = $("#multiselect-parcel-container .selected-item a").map(function() {
                 return $(this).data("value");
             }).get();
-        
-            return { region, municipality, section, parcel };
+            let said_emails = $("#multiselect-said-container .selected-item a").map(function() {
+                return $(this).data("value");
+            }).get();
+            let said_names = $("#multiselect-said-name-container .selected-item a").map(function() {
+                return $(this).data("value");
+            }).get();
+
+            return { region, municipality, section, parcel, said_emails, said_names };
         }
-            
 
         // Multi-select functionality
         function add_table_multiselection_function(selectedOption, select_id, id_where_the_muti_select_show, func = null) {
@@ -319,6 +377,20 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 );
                 root_element.querySelector(select_id).value = '';
                 if (func) func(selectedOption);
+
+                // If it's SAID Name dropdown, refresh table immediately on add
+                if (select_id === '#multiSelectSaidName') {
+                    fetchTableData(
+                        root_element.querySelector("#start-date").value,
+                        root_element.querySelector("#end-date").value,
+                        1
+                    );
+                    fetchSummaryTableData(
+                        root_element.querySelector("#start-date").value,
+                        root_element.querySelector("#end-date").value,
+                        1
+                    );
+                }
             }
 
             $(root_element).off("click", ".remove-item").on("click", ".remove-item", function(e) {
@@ -331,8 +403,15 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 $(select_id_name).append(`<option value='${value}'>${option}</option>`);
                 let filters = getCurrentFilterValues();
                 fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
-                if (select_id === '#multiSelectSaid') {
+
+                // If it's SAID Name dropdown, refresh table immediately on remove
+                if (select_id_name === '#multiSelectSaidName') {
                     fetchTableData(
+                        root_element.querySelector("#start-date").value,
+                        root_element.querySelector("#end-date").value,
+                        1
+                    );
+                    fetchSummaryTableData(
                         root_element.querySelector("#start-date").value,
                         root_element.querySelector("#end-date").value,
                         1
@@ -343,13 +422,11 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
 
         // Apply filter
         $("#applyFilter").click(function() {
-            fetchTableData(
-                root_element.querySelector("#start-date").value,
-                root_element.querySelector("#end-date").value,
-                1
-            );
+            let start_date = root_element.querySelector("#start-date").value;
+            let end_date = root_element.querySelector("#end-date").value;
+            fetchTableData(start_date, end_date, 1);
+            fetchSummaryTableData(start_date, end_date, 1);
         });
-
 
         // Reset filter
         $("#resetFilter").click(function() {
@@ -361,7 +438,6 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             fetchSaidNames();
             setMonthStartEndDates();
         });
-
 
         $("#exportCsvBtn").click(function() {
             let start_date = root_element.querySelector("#start-date").value;
@@ -377,8 +453,8 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 .map(function() { return $(this).find("a").data("value"); })
                 .get();
             let selectedSaidValues = $("#multiselect-said-container .selected-item")
-            .map(function() { return $(this).find("a").data("value"); })
-            .get();
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
             let selectedSaidNameValues = $("#multiselect-said-name-container .selected-item")
                 .map(function() { return $(this).find("a").data("value"); })
                 .get();
@@ -418,12 +494,10 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 method: "strategy_custom_app.strategy_custom_app.api.dashboard.export_personal_data_to_csv",
                 args: args,
                 callback: function(r) {
-                    // Remove loading spinner
                     button.prop('disabled', false);
                     button.find('.spinner-border').remove();
 
                     if (r.message && r.message.csv_content) {
-                        // Create a Blob for the CSV
                         const blob = new Blob([r.message.csv_content], { type: 'text/csv;charset=utf-8;' });
                         const link = document.createElement("a");
                         const url = URL.createObjectURL(blob);
@@ -439,14 +513,12 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                     }
                 },
                 error: function() {
-                    // Remove loading spinner on error
                     button.prop('disabled', false);
                     button.find('.spinner-border').remove();
                     frappe.msgprint(__("An error occurred while exporting the data."));
                 }
             });
         });
-
 
         // Fetch table data with pagination
         function fetchTableData(start_date, end_date, page) {
@@ -474,28 +546,9 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                 end_date: end_date,
                 page: page,
                 records_per_page: records_per_page,
-                user_email: frappe.session.user
+                user_email: frappe.session.user,
+                said_names: selectedSaidNameValues
             };
-
-            if (selectedParcelValues.length > 0) {
-                args.based_on = 'parcel_based_list';
-                args.based_list = selectedParcelValues;
-            } else if (selectedSectionValues.length > 0) {
-                args.based_on = 'section_based_list';
-                args.based_list = selectedSectionValues;
-            } else if (selectedMunicipalityValues.length > 0) {
-                args.municipality = selectedMunicipalityValues[0];
-            } else if (region) {
-                args.region = region;
-            }
-            if (selectedSaidValues.length > 0) {
-                args.said_emails= selectedSaidValues;
-            }
-
-            if (selectedSaidNameValues.length > 0) {
-                args.said_names = selectedSaidNameValues;
-            }
-            
 
             showSectionLoader();
             frappe.call({
@@ -509,7 +562,6 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
 
                     if (data.length) {
                         data.forEach(item => {
-                            // Replace null or empty values with "-"
                             let EP = item.enterprise_name || '-';
                             let region = item.Region || '-';
                             let commune = item.Commune || '-';
@@ -539,7 +591,7 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                                 <td>${company_name}</td>
                                 <td>${legal_form}</td>
                                 <td class="address-column">${location}</td>
-                                <td class = "activities-column">${activities}</td>
+                                <td class="activities-column">${activities}</td>
                                 <td>${telephone}</td>
                                 <td>${email}</td>
                                 <td>${idufici}</td>
@@ -553,35 +605,27 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
 
                     root_element.querySelector("#data-table").innerHTML = tableBody;
 
-                    // Render pagination controls
                     let total_pages = Math.ceil(total_records / records_per_page);
                     let pagination = '';
                     if (total_pages > 1) {
                         pagination += `<nav><ul class="pagination justify-content-center">`;
-                    
-                        // Previous
                         pagination += `
                             <li class="page-item ${current_page === 1 ? 'disabled' : ''}">
                                 <a class="page-link" href="#" data-page="${current_page - 1}">&laquo; ${__('Previous')}</a>
                             </li>`;
-                    
-                        // Page numbers logic with ellipsis
                         const delta = 2;
                         let range = [];
                         for (let i = Math.max(2, current_page - delta); i <= Math.min(total_pages - 1, current_page + delta); i++) {
                             range.push(i);
                         }
-                    
                         if (current_page - delta > 2) {
                             range.unshift("...");
                         }
                         if (current_page + delta < total_pages - 1) {
                             range.push("...");
                         }
-                    
                         range.unshift(1);
                         if (total_pages > 1) range.push(total_pages);
-                    
                         for (let i of range) {
                             if (i === "...") {
                                 pagination += `<li class="page-item disabled"><span class="page-link">…</span></li>`;
@@ -592,26 +636,21 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                                     </li>`;
                             }
                         }
-                    
-                        // Next
                         pagination += `
                             <li class="page-item ${current_page === total_pages ? 'disabled' : ''}">
                                 <a class="page-link" href="#" data-page="${current_page + 1}">${__('Next')} &raquo;</a>
                             </li>
                         </ul></nav>`;
-                    
-                        // Show results summary
                         const showing_from = (current_page - 1) * records_per_page + 1;
                         const showing_to = Math.min(current_page * records_per_page, total_records);
                         pagination += `
                         <div class="text-muted text-center" style="margin-top: -15px;">
                             ${__('Showing {0}–{1} of {2} results', [showing_from, showing_to, total_records])}
-                        </div>`;                    
+                        </div>`;
                     }
-                    
+
                     root_element.querySelector("#pagination").innerHTML = pagination;
-                    
-                    // Re-attach event handlers
+
                     root_element.querySelectorAll('.page-link').forEach(link => {
                         link.addEventListener('click', function(e) {
                             e.preventDefault();
@@ -621,10 +660,202 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
                             }
                         });
                     });
-                    
                 }
             });
         }
+
+        // Fetch summary table data with pagination
+        function fetchSummaryTableData(start_date, end_date, page) {
+            summary_current_page = page;
+            let selectedParcelValues = $("#multiselect-parcel-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+            let selectedSectionValues = $("#multiselect-section-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+            let selectedMunicipalityValues = $("#multiselect-municipality-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+            let selectedSaidValues = $("#multiselect-said-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+            let selectedSaidNameValues = $("#multiselect-said-name-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+            let region = root_element.querySelector("#filterRegion").value;
+
+            let args = {
+                start_date: start_date,
+                end_date: end_date,
+                page: page,
+                records_per_page: summary_records_per_page,
+                user_email: frappe.session.user,
+                region: region,
+                municipality: selectedMunicipalityValues,
+                section: selectedSectionValues,
+                parcel: selectedParcelValues,
+                said_emails: selectedSaidValues,
+                // said_names: selectedSaidNameValues
+            };
+
+            showSummarySectionLoader();
+            frappe.call({
+                method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_summary_data",
+                args: args,
+                callback: function(r) {
+                    hideSummarySectionLoader();
+                    let data = r.message.data;
+                    let total_records = r.message.total;
+                    let tableBody = '';
+
+                    if (data.length) {
+                        data.forEach(item => {
+                            tableBody += `<tr>
+                            <td>${item.region || '-'}</td>
+                            <td>${item.municipality || '-'}</td>
+                            <td>${item.said || '-'}</td>
+                            <td>${item.total_sections || 0}</td>
+                            <td>${item.assigned_sections || 0}</td>
+                            <td>${item.total_parcels || 0}</td>
+                            <td>${item.assigned_parcels || 0}</td>
+                            <td>${item.visited || 0}</td>
+                            <td>${item.not_visited || 0}</td>
+                            <td>${item.visits_completed || 0}</td>
+                            <td>${item.conducted || 0}</td>
+                            <td>${item.enterprises_without_ncc || 0}</td>
+                            </tr>`;
+                        });
+                    } else {
+                        tableBody = `<tr><td class="text-center" colspan="12">Aucune donnée à afficher</td></tr>`;
+                    }
+
+                    root_element.querySelector("#summary-table").innerHTML = tableBody;
+
+                    let total_pages = Math.ceil(total_records / summary_records_per_page);
+                    let pagination = '';
+                    if (total_pages > 1) {
+                        pagination += `<nav><ul class="pagination justify-content-center">`;
+                        pagination += `
+                            <li class="page-item ${summary_current_page === 1 ? 'disabled' : ''}">
+                                <a class="page-link" href="#" data-page="${summary_current_page - 1}">&laquo; ${__('Previous')}</a>
+                            </li>`;
+                        const delta = 2;
+                        let range = [];
+                        for (let i = Math.max(2, summary_current_page - delta); i <= Math.min(total_pages - 1, summary_current_page + delta); i++) {
+                            range.push(i);
+                        }
+                        if (summary_current_page - delta > 2) {
+                            range.unshift("...");
+                        }
+                        if (summary_current_page + delta < total_pages - 1) {
+                            range.push("...");
+                        }
+                        range.unshift(1);
+                        if (total_pages > 1) range.push(total_pages);
+                        for (let i of range) {
+                            if (i === "...") {
+                                pagination += `<li class="page-item disabled"><span class="page-link">…</span></li>`;
+                            } else {
+                                pagination += `
+                                    <li class="page-item ${i === summary_current_page ? 'active' : ''}">
+                                        <a class="page-link" href="#" data-page="${i}">${i}</a>
+                                    </li>`;
+                            }
+                        }
+                        pagination += `
+                            <li class="page-item ${summary_current_page === total_pages ? 'disabled' : ''}">
+                                <a class="page-link" href="#" data-page="${summary_current_page + 1}">${__('Next')} &raquo;</a>
+                            </li>
+                        </ul></nav>`;
+                        const showing_from = (summary_current_page - 1) * summary_records_per_page + 1;
+                        const showing_to = Math.min(summary_current_page * summary_records_per_page, total_records);
+                        pagination += `
+                        <div class="text-muted text-center" style="margin-top: -15px;">
+                            ${__('Showing {0}–{1} of {2} results', [showing_from, showing_to, total_records])}
+                        </div>`;
+                    }
+
+                    root_element.querySelector("#summary-pagination").innerHTML = pagination;
+
+                    root_element.querySelectorAll('#summary-pagination .page-link').forEach(link => {
+                        link.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            let new_page = parseInt(this.getAttribute('data-page'));
+                            if (!isNaN(new_page) && new_page !== summary_current_page && new_page > 0 && new_page <= total_pages) {
+                                fetchSummaryTableData(start_date, end_date, new_page);
+                            }
+                        });
+                    });
+                }
+            });
+        }
+
+        // Export summary table to CSV
+        $("#exportSummaryCsvBtn").click(function() {
+            const button = $(this);
+            button.prop('disabled', true);
+            button.append('<span class="spinner-border spinner-border-sm ml-2" role="status" aria-hidden="true"></span>');
+
+            let start_date = root_element.querySelector("#start-date").value;
+            let end_date = root_element.querySelector("#end-date").value;
+            let region = root_element.querySelector("#filterRegion").value;
+            let selectedMunicipalityValues = $("#multiselect-municipality-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+            let selectedSectionValues = $("#multiselect-section-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+            let selectedParcelValues = $("#multiselect-parcel-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+            let selectedSaidValues = $("#multiselect-said-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+            let selectedSaidNameValues = $("#multiselect-said-name-container .selected-item")
+                .map(function() { return $(this).find("a").data("value"); })
+                .get();
+
+            let args = {
+                start_date: start_date,
+                end_date: end_date,
+                user_email: frappe.session.user,
+                region: region,
+                municipality: selectedMunicipalityValues,
+                section: selectedSectionValues,
+                parcel: selectedParcelValues,
+                said_emails: selectedSaidValues,
+                said_names: selectedSaidNameValues
+            };
+
+            frappe.call({
+                method: "strategy_custom_app.strategy_custom_app.api.dashboard.export_summary_data_to_csv",
+                args: args,
+                callback: function(r) {
+                    button.prop('disabled', false);
+                    button.find('.spinner-border').remove();
+
+                    if (r.message && r.message.csv_content) {
+                        const blob = new Blob([r.message.csv_content], { type: 'text/csv;charset=utf-8;' });
+                        const link = document.createElement("a");
+                        const url = URL.createObjectURL(blob);
+                        link.setAttribute("href", url);
+                        link.setAttribute("download", `summary_data_${start_date}_to_${end_date}.csv`);
+                        link.style.visibility = 'hidden';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(url);
+                    } else {
+                        frappe.msgprint(__("No data available to export."));
+                    }
+                },
+                error: function() {
+                    button.prop('disabled', false);
+                    button.find('.spinner-border').remove();
+                    frappe.msgprint(__("An error occurred while exporting the summary data."));
+                }
+            });
+        });
 
         // Show and hide loader
         function showSectionLoader() {
@@ -635,6 +866,15 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             root_element.querySelector('#dataSection .section-loader').classList.add('hidden');
         }
 
+        // Show and hide loader for summary table
+        function showSummarySectionLoader() {
+            root_element.querySelector('#summarySection .section-loader').classList.remove('hidden');
+        }
+
+        function hideSummarySectionLoader() {
+            root_element.querySelector('#summarySection .section-loader').classList.add('hidden');
+        }
+
         // Initial trigger
         function initial_trigger_function() {
             fetchRegion();
@@ -642,7 +882,35 @@ frappe.pages['personal-data-dashboard'].on_page_load = function(wrapper) {
             setMonthStartEndDates();
             let filters = getCurrentFilterValues();
             fetchSaidNameList(filters.region, filters.municipality, filters.section, filters.parcel);
+            fetchSummaryTableData(
+                root_element.querySelector("#start-date").value,
+                root_element.querySelector("#end-date").value,
+                1
+            );
         }
+
+        function updatePersonalDataHeading() {
+            const selectedItems = Array.from(
+                root_element.querySelectorAll('#multiselect-said-name-container .selected-item')
+            ).map(item => item.textContent.replace(/\s*x$/, '').trim());
+        
+            const subtitleEl = root_element.querySelector('#selected-said-names');
+        
+            if (selectedItems.length > 0) {
+                subtitleEl.textContent = selectedItems.join(", ");
+            } else {
+                subtitleEl.textContent = "";
+            }
+        }
+
+        root_element.querySelector("#multiSelectSaidName")
+            .addEventListener("change", updatePersonalDataHeading);
+
+        root_element.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-item")) {
+                setTimeout(updatePersonalDataHeading, 0);
+            }
+        });
 
         initial_trigger_function();
     }

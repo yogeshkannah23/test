@@ -1,5 +1,5 @@
 <div class="container mt-4">
-    <h2 class="text-center" style="margin-bottom: 60px;">{{__("Personal Data Dashboard")}}</h2>
+    <h2 class="text-center" style="margin-bottom: 60px;">{{__("Synthetic Data Dashboard")}}</h2>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <div class="row">
         <!-- Date filter -->
@@ -73,15 +73,6 @@
     <div class="row">
         <div class="h-100 d-flex align-items-center justify-content-center">
             <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
-                <label>{{ __("SAID") }}</label>
-                <div id="multiselect-said-name-container" class="selected-option"></div>
-                <div class="select-box select-box-said-name">
-                    <select id="multiSelectSaidName" class="form-control form-control-lg multiSelectTable filter-select-box">
-                        <option value="">{{ __("Select SAID") }}</option>                    
-                    </select>
-                </div>
-            </div>
-            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
                 <label>{{ __("SAID Email") }}</label>
                 <div id="multiselect-said-container" class="selected-option"></div>
                 <select id="multiSelectSaid" class="form-control form-control-lg multiSelectTable filter-select-box">
@@ -95,8 +86,70 @@
         <button id="applyFilter" class="filter-btn apply-filter">{{ __("Apply Filter") }}</button>
         <button id="resetFilter" class="filter-btn">{{ __("Reset Filter") }}</button>
     </div>
+    <div id="summarySection" class="row mt-4">
+        <div class="col-12">
+            <div class="section-loader hidden">
+                <div class="loader-dialog">
+                    <p class="loader-text">Please wait...</p>
+                    <div class="spinner"></div>
+                    <p class="loader-subtext">Preparing the synthetic data...</p>
+                    <div class="loader-logos">
+                        <img src="https://portail.groupstrategy7.com/files/logo-1.png" alt="Logo 1">
+                        <img src="https://portail.groupstrategy7.com/files/logo-2.png" alt="Logo 2">
+                        <img src="https://portail.groupstrategy7.com/files/logo-3.png" alt="Logo 3">
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="custom-header">
+                        <tr>                            
+                            <th>{{ __("REGION") }}</th>
+                            <th>{{ __("MUNICIPALITY") }}</th>
+                            <th>{{ __("SAID") }}</th>
+                            <th>{{ __("TOTAL NUMBER OF SECTIONS") }}</th>
+                            <th>{{ __("TOTAL NUMBER OF SECTIONS ASSIGNED") }}</th>
+                            <th>{{ __("TOTAL NUMBER OF PARCELS") }}</th>
+                            <th>{{ __("TOTAL NUMBER OF PARCELS ASSIGNED ") }}</th>
+                            <th>{{ __("NUMBER OF PARCELS VISITED") }}</th>
+                            <th>{{ __("NUMBER OF PARCELS REMAINING TO VISIT") }}</th>
+                            <th>{{ __("NUMBER OF VISITS COMPLETED") }}</th>
+                            <th>{{ __("NUMBER OF ENTERPRISES IDENTIFIED") }}</th>
+                            <th>{{ __("NUMBER OF ENTERPRISES WITHOUT NCC") }}</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summary-table"></tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-3" id="summary-pagination">
+                <div id="summary-result-info" class="text-muted"></div>
+                <ul class="pagination mb-0" id="summary-pagination-controls"></ul>
+            </div>
+            <div class="export-to-csv d-flex justify-content-end mt-2">
+                <button id="exportSummaryCsvBtn" class="btn export-csv-btn" title="Export summary data to CSV">
+                    <i class="fas fa-download"></i> {{ __("Export Summary to CSV") }}
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
+        <label>{{ __("SAID") }}</label>
+        <div id="multiselect-said-name-container" class="selected-option"></div>
+        <div class="select-box select-box-said-name">
+            <select id="multiSelectSaidName" class="form-control form-control-lg multiSelectTable filter-select-box">
+                <option value="">{{ __("Select SAID") }}</option>                    
+            </select>
+        </div>
+    </div>
 
     <div id="dataSection" class="row mt-4">
+        <div class="col-12">
+            <h2 id="personal-data-dashboard" class="text-center" style="margin-bottom: 24px;">
+                Personal Data Dashboard
+            </h2>
+            <p id="selected-said-names" class="text-center" style="font-size: 20px; font-weight: 400; margin-bottom: 24px;"></p>            
+        </div>
+        <br>
         <div class="col-12">
             <div class="section-loader">
                 <div class="loader-dialog">
