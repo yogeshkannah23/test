@@ -441,23 +441,11 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=
         if is_admin:
             params = [start_date, end_date]
         else:
-            query += " AND tp.cadastral_parent IN %s"
-            params = [start_date, end_date, tuple(allowed_parents)]
-
-        if region:
-            conditions.append("tc.region = %s")
-            params.append(region)
-        if municipality:
-            conditions.append("tc.municipality = %s")
-            params.append(municipality)
-        if "said_emails" in frappe.form_dict:
-            said_emails = frappe.form_dict.get("said_emails")
-            if isinstance(said_emails, str):
-                said_emails = json.loads(said_emails)
-            if said_emails:
-                placeholders = ','.join(['%s'] * len(said_emails))
-                conditions.append(f"tp.said_cheif_email IN ({placeholders})")
-                params.extend(said_emails)
+            params = [start_date, end_date]
+            placeholders = ', '.join(['%s'] * len(allowed_parents))
+            query += f" tp.cadastral_parent IN ({placeholders})"
+            params.extend(allowed_parents)
+            
         if "said_names" in frappe.form_dict:
             said_names = frappe.form_dict.get("said_names")
             if isinstance(said_names, str):
@@ -466,21 +454,6 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=
                 placeholders = ','.join(['%s'] * len(said_names))
                 conditions.append(f"tc.said IN ({placeholders})")
                 params.extend(said_names)             
-        if based_on=='section_based_list' and based_list:
-            based_list=json.loads(based_list) if isinstance(based_list,str) else based_list
-            m=[i.split(':')[0] for i in based_list if ':' in i]
-            s=[i.split(':')[1] for i in based_list if ':' in i]
-            if m:conditions.append(f"tc.municipality IN ({','.join(['%s']*len(m))})");params.extend(m)
-            if s:conditions.append(f"tc.section IN ({','.join(['%s']*len(s))})");params.extend(s)
-
-        elif based_on=='parcel_based_list' and based_list:
-            based_list=json.loads(based_list) if isinstance(based_list,str) else based_list
-            m=[i.split(':')[0] for i in based_list if len(i.split(':'))>=3]
-            s=[i.split(':')[1] for i in based_list if len(i.split(':'))>=3]
-            p=[i.split(':')[2] for i in based_list if len(i.split(':'))>=3]
-            if m:conditions.append(f"tc.municipality IN ({','.join(['%s']*len(m))})");params.extend(m)
-            if s:conditions.append(f"tc.section IN ({','.join(['%s']*len(s))})");params.extend(s)
-            if p:conditions.append(f"tc.cadastral_parcel_number IN ({','.join(['%s']*len(p))})");params.extend(p)
 
         if conditions:
             query += " AND " + " AND ".join(conditions)
@@ -640,3 +613,442 @@ def get_all_said_names(region=None, municipality=None, section=None, parcel=None
     """
     return [row[0] for row in frappe.db.sql(query, as_list=True)]
 
+
+@frappe.whitelist()
+def get_summary_data(page=1, records_per_page=10, user_email=None, start_date=None, end_date=None, region=None, municipality=None, section=None, parcel=None, said_emails=None, said_names=None):
+    try:
+        offset = (int(page) - 1) * int(records_per_page)
+
+        # User role check
+        user_doc = frappe.get_doc("User", user_email)
+        current_email = user_doc.name
+        is_admin = (
+            current_email == 'Administrator' or
+            frappe.db.exists("Has Role", {"parent": current_email, "role": "Survey Admin"})
+        )
+
+        # Allowed parents for non-admins
+        allowed_parents = None if is_admin else [
+            row.parent for row in frappe.db.sql("""
+                SELECT DISTINCT parent
+                FROM `tabCadastral Emails`
+                WHERE email = %s
+            """, (current_email,), as_dict=True)
+        ]
+
+        if not allowed_parents and not is_admin:
+            return {"data": [], "total": 0}
+
+        # Base query for regions
+        query_regions = """
+            SELECT DISTINCT tc.region
+            FROM `tabCadastral Parcel` AS tc
+            WHERE tc.region IS NOT NULL AND tc.region != ''
+        """
+        params = []
+        conditions = []
+
+        # --- Initial filters ---
+        if region:
+            conditions.append("tc.region = %s")
+            params.append(region)
+
+        if municipality and municipality != '[]':
+            cond, vals = prepare_in_condition("tc.municipality", municipality)
+            if cond:
+                conditions.append(cond)
+                params.extend(vals)
+
+        if section and section != '[]':
+            sec_list = json.loads(section)
+            section_values = [s.split(':')[-1] for s in sec_list]
+            if section_values:
+                cond, vals = prepare_in_condition("tc.section", section_values)
+                conditions.append(cond)
+                params.extend(vals)
+
+        if parcel and parcel != '[]':
+            parcel_list = json.loads(parcel)
+            parcel_values = [p.split(':')[-1] for p in parcel_list]
+            if parcel_values:
+                cond, vals = prepare_in_condition("tc.cadastral_parcel_number", parcel_values)
+                conditions.append(cond)
+                params.extend(vals)
+
+        if not is_admin and allowed_parents and allowed_parents != '[]':
+            placeholders = ', '.join(['%s'] * len(allowed_parents))
+            conditions.append(f"tc.name IN ({placeholders})")
+            params.extend(allowed_parents)
+
+        if conditions:
+            query_regions += " AND " + " AND ".join(conditions)
+
+        regions = frappe.db.sql(query_regions, params, as_dict=True)
+        data = []
+
+        # --- Process each region ---
+        for region_row in regions:
+            region_val = region_row.region
+
+            # --- Empty SAIDs query ---
+            empty_said_query = """
+                SELECT DISTINCT tc.municipality
+                FROM `tabCadastral Parcel` AS tc
+                WHERE tc.region = %s
+                  AND (tc.said IS NULL OR tc.said = '')
+                  AND tc.municipality IS NOT NULL AND tc.municipality != ''
+            """
+            empty_said_params = [region_val]
+
+            if municipality and municipality != '[]':
+                cond, vals = prepare_in_condition("AND tc.municipality", municipality)
+                if cond:
+                    empty_said_query+= cond
+                    empty_said_params.extend(vals)
+        
+            if section and section != '[]':
+                sec_list = json.loads(section)
+                sec_vals = [s.split(':')[-1] for s in sec_list]
+                if sec_vals:
+                    cond, vals = prepare_in_condition(" AND tc.section", sec_vals)
+                    empty_said_query += cond
+                    empty_said_params.extend(vals)
+
+            if parcel and parcel != '[]':
+                parcel_list = json.loads(parcel)
+                par_vals = [p.split(':')[-1] for p in parcel_list]
+                if par_vals:
+                    cond, vals = prepare_in_condition(" AND tc.cadastral_parcel_number", par_vals)
+                    empty_said_query += cond
+                    empty_said_params.extend(vals)
+
+            if not is_admin and allowed_parents and allowed_parents != '[]':
+                placeholders = ', '.join(['%s'] * len(allowed_parents))
+                empty_said_query += f" AND tc.name IN ({placeholders})"
+                empty_said_params.extend(allowed_parents)
+
+            municipalities = frappe.db.sql(empty_said_query, empty_said_params, as_dict=True)
+
+            for mun_row in municipalities:
+                mun_val = mun_row.municipality
+                condition = "tc.region = %s AND (tc.said IS NULL OR tc.said = '') AND tc.municipality = %s"
+                params_combo = [region_val, mun_val]
+
+                if section and section != '[]':
+                    sec_list = json.loads(section)
+                    sec_vals = [s.split(':')[-1] for s in sec_list]
+                    if sec_vals:
+                        cond, vals = prepare_in_condition(" AND tc.section", sec_vals)
+                        condition += cond
+                        params_combo.extend(vals)
+
+                if parcel and parcel != '[]':
+                    parcel_list = json.loads(parcel)
+                    par_vals = [p.split(':')[-1] for p in parcel_list]
+                    if par_vals:
+                        cond, vals = prepare_in_condition(" AND tc.cadastral_parcel_number", par_vals)
+                        condition += cond
+                        params_combo.extend(vals)
+
+                if not is_admin and allowed_parents and allowed_parents != '[]':
+                    placeholders = ', '.join(['%s'] * len(allowed_parents))
+                    condition += f" AND tc.name IN ({placeholders})"
+                    params_combo.extend(allowed_parents)
+
+                data.append(get_row_data(condition, params_combo, region_val, mun_val, "-",
+                                         start_date, end_date, said_emails, said_names))
+
+            # --- Non-empty SAIDs query ---
+            said_query = """
+                SELECT DISTINCT tc.said, tc.municipality
+                FROM `tabCadastral Parcel` AS tc
+                WHERE tc.region = %s AND tc.said IS NOT NULL AND tc.said != ''
+            """
+            said_params = [region_val]
+
+            if municipality and municipality != '[]':
+                cond, vals = prepare_in_condition("AND tc.municipality", municipality)
+                if cond:
+                    said_query+= cond
+                    said_params.extend(vals)
+
+            if section and section != '[]':
+                sec_list = json.loads(section)
+                sec_vals = [s.split(':')[-1] for s in sec_list]
+                if sec_vals:
+                    cond, vals = prepare_in_condition(" AND tc.section", sec_vals)
+                    said_query += cond
+                    said_params.extend(vals)
+
+            if parcel and parcel != '[]':
+                parcel_list = json.loads(parcel)
+                par_vals = [p.split(':')[-1] for p in parcel_list]
+                if par_vals:
+                    cond, vals = prepare_in_condition(" AND tc.cadastral_parcel_number", par_vals)
+                    said_query += cond
+                    said_params.extend(vals)
+
+            if not is_admin and allowed_parents and allowed_parents != '[]':
+                placeholders = ', '.join(['%s'] * len(allowed_parents))
+                said_query += f" AND tc.name IN ({placeholders})"
+                said_params.extend(allowed_parents)
+
+            saids = frappe.db.sql(said_query, said_params, as_dict=True)
+
+            for said_row in saids:
+                said_val = said_row.said
+                mun_val = said_row.municipality or "-"
+                condition = "tc.region = %s AND tc.said = %s"
+                params_combo = [region_val, said_val]
+
+                if mun_val and mun_val != '[]':
+                    cond, vals = prepare_in_condition("AND tc.municipality", mun_val)
+                    if cond:
+                        condition+= cond
+                        params_combo.extend(vals)
+
+                if section and section != '[]':
+                    sec_list = json.loads(section)
+                    sec_vals = [s.split(':')[-1] for s in sec_list]
+                    if sec_vals:
+                        cond, vals = prepare_in_condition(" AND tc.section", sec_vals)
+                        condition += cond
+                        params_combo.extend(vals)
+
+                if parcel and parcel != '[]':
+                    parcel_list = json.loads(parcel)
+                    par_vals = [p.split(':')[-1] for p in parcel_list]
+                    if par_vals:
+                        cond, vals = prepare_in_condition(" AND tc.cadastral_parcel_number", par_vals)
+                        condition += cond
+                        params_combo.extend(vals)
+
+                if not is_admin and allowed_parents and allowed_parents != '[]':
+                    placeholders = ', '.join(['%s'] * len(allowed_parents))
+                    condition += f" AND tc.name IN ({placeholders})"
+                    params_combo.extend(allowed_parents)
+
+                data.append(get_row_data(condition, params_combo, region_val, mun_val, said_val,
+                                         start_date, end_date, said_emails, said_names))
+
+        # Pagination
+        total_rows = len(data)
+        data = data[offset:offset + int(records_per_page)]
+
+        return {"data": data, "total": total_rows}
+
+    except Exception as e:
+        frappe.log_error(f"Error fetching summary data: {str(e)}")
+        return {"data": [], "total": 0}
+
+def get_row_data(condition, params_combo, region, municipality, said,
+                 start_date=None, end_date=None, said_emails=None, said_names=None):
+    # Build additional conditions
+    extra_conditions = []
+    extra_params = []
+
+    # Date filter (on Cadastral Parcel creation)
+    if start_date:
+        extra_conditions.append("DATE(tc.creation) >= %s")
+        extra_params.append(start_date)
+    if end_date:
+        extra_conditions.append("DATE(tc.creation) <= %s")
+        extra_params.append(end_date)
+
+    # SAID name filter
+    if said_names and said_names != '[]':
+        extra_conditions.append("tc.said IN %s")
+        extra_params.append(tuple(said_names))
+
+    # SAID email filter via Cadastral Emails child doctype
+    email_list = json.loads(said_emails) if said_emails and said_emails != '[]' else []
+    if email_list:
+        placeholders = ', '.join(['%s'] * len(email_list))
+        subquery = f"""
+            tc.name IN (
+                SELECT parent
+                FROM `tabCadastral Emails`
+                WHERE parentfield = 'said_chiefs' AND email IN ({placeholders})
+            )
+        """
+        extra_conditions.append(subquery)
+        extra_params.extend(email_list)
+
+    # Combine base + extra filters
+    final_condition = condition
+    final_params = params_combo[:]
+    if extra_conditions:
+        final_condition += " AND " + " AND ".join(extra_conditions)
+        final_params.extend(extra_params)
+
+    # All queries now use final_condition & final_params
+    total_sections = frappe.db.sql(f"""
+        SELECT COUNT(DISTINCT tc.section) AS total_sections
+        FROM `tabCadastral Parcel` tc
+        WHERE {final_condition}
+    """, final_params, as_dict=True)[0].total_sections or 0
+
+    assigned_sections = len(frappe.db.sql(f"""
+        SELECT tc.section
+        FROM `tabCadastral Parcel` tc
+        WHERE {final_condition}
+        GROUP BY tc.section
+        HAVING COUNT(*) = COUNT(CASE WHEN tc.assigned = 'Yes' THEN 1 END)
+    """, final_params, as_dict=True))
+
+    total_parcels = frappe.db.sql(f"""
+        SELECT COUNT(DISTINCT tc.name) AS total_parcels
+        FROM `tabCadastral Parcel` tc
+        WHERE {final_condition}
+    """, final_params, as_dict=True)[0].total_parcels or 0
+
+    assigned_parcels = frappe.db.sql(f"""
+        SELECT COUNT(DISTINCT tc.name) AS assigned_parcels
+        FROM `tabCadastral Parcel` tc
+        WHERE {final_condition} AND tc.assigned = 'Yes'
+    """, final_params, as_dict=True)[0].assigned_parcels or 0
+
+    visited = frappe.db.sql(f"""
+        SELECT COUNT(DISTINCT tc.name) AS visited
+        FROM `tabCadastral Parcel` tc
+        LEFT JOIN `tabEnterprise` te ON te.cadastral_parent = tc.name
+        LEFT JOIN `tabEnterprise Identification` tei ON tei.cadastral_parent = tc.name
+        WHERE {final_condition}
+        AND (
+            tc.name IN (SELECT cadastral_parent FROM `tabEnterprise` WHERE {final_condition})
+            OR tc.name IN (SELECT cadastral_parent FROM `tabEnterprise Identification` WHERE {final_condition})
+            OR tc.is_absence_of_economic_activity = 'Yes'
+        )
+    """, final_params * 3, as_dict=True)[0].visited or 0
+
+    conducted = frappe.db.sql(f"""
+        SELECT COUNT(DISTINCT te.cadastral_parent) AS conducted
+        FROM `tabEnterprise` te
+        WHERE te.cadastral_parent IN (
+            SELECT tc.name
+            FROM `tabCadastral Parcel` tc
+            WHERE {final_condition}
+        )
+    """, final_params, as_dict=True)[0].conducted or 0
+
+    visits_completed = frappe.db.sql(f"""
+        SELECT (
+            (SELECT COUNT(DISTINCT te.cadastral_parent)
+             FROM `tabEnterprise` te
+             WHERE te.cadastral_parent IN (
+                 SELECT tc.name FROM `tabCadastral Parcel` tc WHERE {final_condition}
+             )) +
+            (SELECT COUNT(DISTINCT tei.cadastral_parent)
+             FROM `tabEnterprise Identification` tei
+             WHERE tei.cadastral_parent IN (
+                 SELECT tc.name FROM `tabCadastral Parcel` tc WHERE {final_condition}
+             )) +
+            (SELECT COUNT(DISTINCT tc.name)
+             FROM `tabCadastral Parcel` tc
+             WHERE {final_condition} AND tc.is_absence_of_economic_activity = 'Yes')
+        ) AS visits_completed
+    """, final_params * 3, as_dict=True)[0].visits_completed or 0
+
+    enterprises_without_ncc = frappe.db.sql(f"""
+        SELECT COUNT(DISTINCT te.cadastral_parent) AS enterprises_without_ncc
+        FROM `tabEnterprise` te
+        WHERE te.cadastral_parent IN (
+            SELECT tc.name
+            FROM `tabCadastral Parcel` tc
+            WHERE {final_condition}
+        )
+        AND te.ncc_taxpayer_account_number IN ('NCC inexistant', 'NCC oublié')
+    """, final_params, as_dict=True)[0].enterprises_without_ncc or 0
+
+    not_visited = total_parcels - visited
+
+    return {
+        "said": said or "-",
+        "region": region or "-",
+        "municipality": municipality or "-",
+        "total_sections": total_sections,
+        "assigned_sections": assigned_sections,
+        "total_parcels": total_parcels,
+        "assigned_parcels": assigned_parcels,
+        "visited": visited,
+        "not_visited": not_visited,
+        "conducted": conducted,
+        "visits_completed": visits_completed,
+        "enterprises_without_ncc": enterprises_without_ncc
+    }
+
+
+
+@frappe.whitelist()
+def export_summary_data_to_csv(user_email, start_date=None, end_date=None, region=None, municipality=None, section=None, parcel=None, said_emails=None, said_names=None):
+    try:
+        result = get_summary_data(
+            page=1,
+            records_per_page=1000000,
+            user_email=user_email,
+            start_date=start_date,
+            end_date=end_date,
+            region=region,
+            municipality=municipality,
+            section=section,
+            parcel=parcel,
+            said_emails=said_emails,
+            said_names=said_names
+        )
+
+        data = result.get("data", [])
+        if not data:
+            return {"csv_content": None}
+
+        output = StringIO()
+        writer = csv.writer(output, quoting=csv.QUOTE_MINIMAL)
+
+        headers = [
+            _("REGION"), _("MUNICIPALITY"), _("SAID"),
+            _("TOTAL NUMBER OF SECTIONS"), _("TOTAL NUMBER OF SECTIONS ASSIGNED"),
+            _("TOTAL NUMBER OF PARCELS"), _("TOTAL NUMBER OF PARCELS ASSIGNED"),
+            _("NUMBER OF PARCELS VISITED"), _("NUMBER OF PARCELS REMAINING TO VISIT"),
+            _("NUMBER OF VISITS COMPLETED"), _("NUMBER OF ENTERPRISES IDENTIFIED"),
+            _("NUMBER OF ENTERPRISES WITHOUT NCC")
+        ]
+        writer.writerow(headers)
+
+        for row in data:
+            writer.writerow([
+                row.get("region", "-"),
+                row.get("municipality", "-"),
+                row.get("said", "-"),
+                row.get("total_sections", 0),
+                row.get("assigned_sections", 0),
+                row.get("total_parcels", 0),
+                row.get("assigned_parcels", 0),
+                row.get("visited", 0),
+                row.get("not_visited", 0),
+                row.get("conducted", 0),
+                row.get("visits_completed", 0),
+                row.get("enterprises_without_ncc", 0)
+            ])
+
+        csv_content = output.getvalue()
+        output.close()
+
+        return {"csv_content": csv_content}
+    except Exception as e:
+        frappe.log_error(f"Error exporting summary data to CSV: {str(e)}")
+        return {"csv_content": None}
+    
+    
+def prepare_in_condition(field_name, value):
+    if not value or value in ('[]', []):
+        return None, []
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except json.JSONDecodeError:
+            value = [value] 
+    value = [v for v in value if v]
+    if not value:
+        return None, []
+    placeholders = ', '.join(['%s'] * len(value))
+    condition = f"{field_name} IN ({placeholders})"
+    return condition, value

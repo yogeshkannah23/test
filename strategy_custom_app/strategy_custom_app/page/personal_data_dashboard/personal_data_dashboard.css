@@ -159,8 +159,8 @@ input[type="date"],
     display: none;
 }
 
-
-#dataSection .table-responsive {
+#dataSection .table-responsive,
+#summarySection .table-responsive {
     max-height: 500px;
     overflow-y: auto;
     background-color: #fff;
@@ -185,8 +185,10 @@ input[type="date"],
     padding: 10px;
 }
 
-.table td.address-column {
-    white-space: pre-wrap !important;
+.table td.address-column,
+.table td.activities-column,
+#summarySection .table th,
+#summarySection .table td  {
     word-break: break-word;
     overflow: visible;
     text-overflow: unset;
