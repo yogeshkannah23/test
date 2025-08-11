@@ -384,7 +384,7 @@ def get_seen_parcel_count():
     
 
 @frappe.whitelist()
-def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=None, municipality=None, based_on=None, based_list=None, said_emails=None, said_names=None):
+def get_personal_data(page=1, records_per_page=10, region=None, municipality=None, based_on=None, based_list=None, said_emails=None, said_names=None):
     try:
         offset = (int(page) - 1) * int(records_per_page)
 
@@ -432,18 +432,14 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=
                 `tabEnterprise Main Activity` AS ma ON ma.name = tp.main_activity
             LEFT JOIN 
                 `tabEnterprise Legal Form` AS lf ON lf.name = tp.legal_form
-            WHERE 
-                tp.date_and_time_of_the_inspection BETWEEN %s AND %s
+            WHERE 1=1
         """
 
-        conditions = []
+        params = []
 
-        if is_admin:
-            params = [start_date, end_date]
-        else:
-            params = [start_date, end_date]
+        if not is_admin:
             placeholders = ', '.join(['%s'] * len(allowed_parents))
-            query += f" tp.cadastral_parent IN ({placeholders})"
+            query += f" AND tp.cadastral_parent IN ({placeholders})"
             params.extend(allowed_parents)
             
         if "said_names" in frappe.form_dict:
@@ -452,11 +448,8 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=
                 said_names = json.loads(said_names)
             if said_names:
                 placeholders = ','.join(['%s'] * len(said_names))
-                conditions.append(f"tc.said IN ({placeholders})")
+                query += f" AND tc.said IN ({placeholders})"
                 params.extend(said_names)             
-
-        if conditions:
-            query += " AND " + " AND ".join(conditions)
 
         count_query = f"SELECT COUNT(*) as total FROM ({query}) as subquery"
         total = frappe.db.sql(count_query, params, as_dict=True)[0].total
@@ -485,25 +478,20 @@ def get_personal_data(start_date, end_date, page=1, records_per_page=10, region=
         for row in data:
             enterprise_name = row.get("enterprise_name")
             row["Reason_for_Rejection"] = comments_map.get(enterprise_name, "-")
-            row["enterprise_name"] = row.get("enterprise_name")
 
-        return {
-            "data": data,
-            "total": total
-        }
+        return {"data": data, "total": total}
+
     except Exception as e:
         frappe.log_error(f"Error fetching personal data: {str(e)}")
         return {"data": [], "total": 0}
-    
+
 
 @frappe.whitelist()
-def export_personal_data_to_csv(start_date, end_date, user_email, region=None, municipality=None, based_on=None, based_list=None, said_emails=None, said_names=None):
+def export_personal_data_to_csv(user_email, region=None, municipality=None, based_on=None, based_list=None, said_emails=None, said_names=None):
     try:
         result = get_personal_data(
-            start_date=start_date,
-            end_date=end_date,
             page=1,
-            records_per_page=1000000,  
+            records_per_page=10000000,
             municipality=municipality,
             based_on=based_on,
             based_list=based_list,
@@ -519,7 +507,7 @@ def export_personal_data_to_csv(start_date, end_date, user_email, region=None, m
         writer = csv.writer(output, quoting=csv.QUOTE_MINIMAL)
 
         headers = [
-            _("Enterprise"), _("Region"), _("Commune"), _("SAID"), _("Name of SAID"),  _("Section"), _("Plot"), _("NCC"),
+            _("Enterprise"), _("Region"), _("Commune"), _("SAID"), _("Name of SAID"), _("Section"), _("Plot"), _("NCC"),
             _("Company Name or Surname and First Names"), _("Legal Status"),
             _("Location / Geographical Address"), _("Activities"), _("Contact"), _("E-Mail"),
             _("IDUFICI"), _("Date of Visit"), _("Reason for Rejection")
@@ -557,7 +545,6 @@ def export_personal_data_to_csv(start_date, end_date, user_email, region=None, m
 
         csv_content = output.getvalue()
         output.close()
-
         return {"csv_content": csv_content}
 
     except Exception as e:
