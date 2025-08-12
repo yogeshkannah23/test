@@ -178,9 +178,9 @@ input[type="date"],
 .table th,
 .table td {
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 400px;
+    overflow: visible;
+    text-overflow: unset;
+    max-width: none;
     font-size: 14px;
     padding: 10px;
 }
@@ -189,13 +189,14 @@ input[type="date"],
 .table td.activities-column,
 #summarySection .table th,
 #summarySection .table td  {
+    white-space: normal !important;
     word-break: break-word;
     overflow: visible;
     text-overflow: unset;
 }
 
 .activities-column {
-    max-width: 400px; 
+    max-width: 800px; 
     min-width: 200px;
 }
 
@@ -239,6 +240,10 @@ input[type="date"],
     background-color: burlywood;
     color: #333;               
     font-weight: bold;
+    white-space: normal !important;
+    word-break: break-word;
+    vertical-align: middle;
+    padding: 10px;
 }
 
 /* Export CSV button */
@@ -349,4 +354,31 @@ input[type="date"],
       transform: rotate(1turn);
     }
   }
-  
+  .table {
+    table-layout: auto !important; /* allow columns to size naturally */
+    width: 100%;
+}
+
+.table th {
+    white-space: nowrap;           /* keep header text on one line */
+    min-width: 120px;               /* adjust to fit your longest label */
+    background-color: burlywood;
+    font-weight: bold;
+    text-align: center;
+}
+
+.table td {
+    white-space: normal;            /* let data wrap naturally */
+    word-break: break-word;
+}
+
+.table-responsive {
+    overflow-x: auto;               /* horizontal scroll if needed */
+}
+
+.table th,
+.table td {
+    min-width: 200px; /* force more space for each column */
+    max-width: 600px; /* optional upper bound */
+    white-space: nowrap;
+}

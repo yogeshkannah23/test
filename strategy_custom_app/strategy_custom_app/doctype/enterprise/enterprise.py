@@ -44,15 +44,11 @@ class Enterprise(Document):
 
     def validate_duplicate_entry(self):
         if not self._doc_before_save:
-            base_name = self.name_or_business_name.strip()
-
-            count = frappe.db.count('Enterprise', {
-                'cadastral_parent': self.cadastral_parent,
-                'name_or_business_name': ['like', f"{base_name}_%"]
-            })
-
-            suffix = count + 1
-            self.name_or_business_name = f"{base_name}_{suffix}"
+            enterprises = frappe.db.sql(f""" SELECT name_or_business_name
+                                            from tabEnterprise te 
+                                            where te.cadastral_parent = '{self.cadastral_parent }' and te.name_or_business_name = '{self.name_or_business_name}' """)
+            if enterprises:
+                frappe.throw(_("The 'Name or Business Name' already exists for this enterprise under the given cadastral parcel"))
 
     def on_update(self):
         self.mail_notification()
