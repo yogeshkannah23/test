@@ -556,14 +556,15 @@ def export_personal_data_to_csv(user_email, region=None, municipality=None, base
 def get_all_said_emails():
     try:
         said_emails = frappe.db.sql("""
-            SELECT DISTINCT said_cheif_email
-            FROM `tabEnterprise`
-            WHERE said_cheif_email IS NOT NULL
-            AND said_cheif_email != ''
-            ORDER BY said_cheif_email
+            SELECT DISTINCT email
+            FROM `tabCadastral Emails`
+            WHERE parentfield = 'said_chiefs'
+            AND email IS NOT NULL
+            AND email != ''
+            ORDER BY email
         """, as_list=True)
 
-        return [name[0] for name in said_emails]
+        return [row[0] for row in said_emails]
     except Exception as e:
         frappe.log_error(f"Error fetching SAID mails: {str(e)}")
         return []
