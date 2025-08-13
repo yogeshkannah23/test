@@ -491,7 +491,7 @@ def export_personal_data_to_csv(user_email, region=None, municipality=None, base
     try:
         result = get_personal_data(
             page=1,
-            records_per_page=10000000,
+            records_per_page=1000000000000,
             municipality=municipality,
             based_on=based_on,
             based_list=based_list,
@@ -972,7 +972,7 @@ def export_summary_data_to_csv(user_email, start_date=None, end_date=None, regio
     try:
         result = get_summary_data(
             page=1,
-            records_per_page=1000000,
+            records_per_page=1000000000000,
             user_email=user_email,
             start_date=start_date,
             end_date=end_date,
