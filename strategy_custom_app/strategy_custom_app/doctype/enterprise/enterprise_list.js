@@ -7,7 +7,7 @@ frappe.listview_settings['Enterprise'] = {
 }
 
 function add_custom_button_for_export_enterprise(listview) {
-    listview.page.add_inner_button(__('Export GeoJSON Data'), function() {
+    listview.page.add_inner_button(__('Export'), function() {
         let filters = listview.filter_area.get();  
 
         frappe.call({
