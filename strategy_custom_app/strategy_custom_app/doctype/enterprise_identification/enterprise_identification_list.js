@@ -1,6 +1,6 @@
 frappe.listview_settings['Enterprise Identification'] = {
     onload(listview) {
-        listview.page.add_button(__('Export GeoJSON Data'), function() {
+        listview.page.add_button(__('Export'), function() {
             let filters = listview.filter_area.get(); 
 
             frappe.call({
