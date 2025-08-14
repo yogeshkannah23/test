@@ -300,3 +300,49 @@ def get_translated_text(fields):
     [f.update({'translate': translated_label_dict.get(f.get('label'))}) for f in fields]
     
     return fields
+
+
+@frappe.whitelist()
+def export_enterprise_geojson(filters=None):
+    if filters:
+        filters = json.loads(filters) if isinstance(filters, str) else filters
+    else:
+        filters = []
+
+    enterprises = frappe.get_all("Enterprise", fields=["*"], filters=filters)
+
+    if not enterprises:
+        return None
+
+    features = []
+    for e in enterprises:
+        try:
+            geom = json.loads(e.geometry) if e.get("geometry") else None
+        except Exception:
+            geom = None
+
+        if not geom and e.get("longitude") and e.get("latitude"):
+            geom = {
+                "type": "Point",
+                "coordinates": [e.longitude, e.latitude]
+            }
+            
+        features.append({
+            "type": "Feature",
+            "properties": {k: v for k, v in e.items() if k != "geometry"},
+            "geometry": geom
+        })
+
+    geojson = {
+        "type": "FeatureCollection",
+        "name": "Enterprise Data",
+        "crs": {
+            "type": "name",
+            "properties": {
+                "name": "urn:ogc:def:crs:OGC:1.3:CRS84"  # WGS 84
+            }
+        },
+        "features": features
+    }
+
+    return geojson
