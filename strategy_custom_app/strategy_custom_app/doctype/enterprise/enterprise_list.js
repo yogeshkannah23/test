@@ -1,13 +1,13 @@
 
 frappe.listview_settings['Enterprise'] = {
-     onload(listview) {
-          add_custom_button_for_export_enterprise(listview)
-          hide_menu()
-     }
+    onload(listview) {
+        add_menu_item_for_export_enterprise(listview);
+        hide_menu();
+    }
 }
 
-function add_custom_button_for_export_enterprise(listview) {
-    listview.page.add_inner_button(__('Export'), function() {
+function add_menu_item_for_export_enterprise(listview) {
+    listview.page.add_menu_item(__('Export Enterprise GeoJSON'), function() {
         let filters = listview.filter_area.get();  
 
         frappe.call({
