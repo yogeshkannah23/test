@@ -810,7 +810,7 @@ function add_custom_button_for_create_cadastrals(listview){
             dialog.show();
         });
 
-        listview.page.add_button(__('Export Visited Parcels'), () => {
+        listview.page.add_button(__('Export'), () => {
             frappe.call({
                 method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.export_visited_parcels_geojson",
                 args: {},
