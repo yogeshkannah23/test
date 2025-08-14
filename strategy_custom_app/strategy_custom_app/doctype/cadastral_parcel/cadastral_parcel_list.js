@@ -809,7 +809,33 @@ function add_custom_button_for_create_cadastrals(listview){
             });
             dialog.show();
         });
+
+        listview.page.add_button(__('Export'), () => {
+            frappe.call({
+                method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.export_visited_parcels_geojson",
+                args: {},
+                freeze: true,
+                callback: function (r) {
+                    if (r.message) {
+                        const blob = new Blob([JSON.stringify(r.message, null, 2)], { type: "application/geo+json" });
+                        const url = URL.createObjectURL(blob);
+        
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = "visited_parcels.geojson";
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+        
+                        URL.revokeObjectURL(url);
+                    } else {
+                        frappe.msgprint(__('No visited parcels found.'));
+                    }
+                }
+            });
+        });
     }
+  
 }
 
 frappe.realtime.on('cadastral_create_progress', function(data) {
