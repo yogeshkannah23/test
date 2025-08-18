@@ -48,7 +48,7 @@ class Enterprise(Document):
                                             from tabEnterprise te 
                                             where te.cadastral_parent = '{self.cadastral_parent }' and te.name_or_business_name = '{self.name_or_business_name}' """)
             if enterprises:
-                frappe.throw(_("The 'Name or Business Name' already exists for this enterprise under the given cadastral parcel"))
+                frappe.throw(_("The 'Name or Business Name' already exists for this enterprise under the cadastral parcel {0}").format(self.cadastral_parent))
 
     def on_update(self):
         self.mail_notification()
