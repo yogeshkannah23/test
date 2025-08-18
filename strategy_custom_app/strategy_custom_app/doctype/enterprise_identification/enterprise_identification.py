@@ -50,7 +50,8 @@ class EnterpriseIdentification(Document):
 			""")
 
 			if enterprises_identification:
-				frappe.throw(_("The 'Name or Trade Name' already exists for this enterprise identification under the given cadastral parcel."))
+				frappe.throw(_("The 'Name or Trade Name' already exists for this enterprise identification under the cadastral parcel {0}").format(self.cadastral_parent))
+
 
 
 @frappe.whitelist()
