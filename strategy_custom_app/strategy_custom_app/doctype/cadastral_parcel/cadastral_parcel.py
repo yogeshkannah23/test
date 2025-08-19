@@ -37,7 +37,7 @@ def get_permission_query_conditions(user):
 
 class CadastralParcel(Document):
     def validate(self):
-        if self.said_chiefs and self.plate_investigators and self.supervisors and self.investigators:
+        if self.said_chiefs or self.plate_investigators or self.supervisors or self.investigators:
             self.assigned = "Yes"
         else:
             self.assigned = "No"
@@ -464,3 +464,63 @@ def process_unassign(user, parcels):
             user=frappe.session.user
         )
     frappe.db.commit()
+
+
+@frappe.whitelist()
+def export_visited_parcels_geojson():
+    # Step 1: Get all parcels
+    parcels = frappe.db.sql("""
+        SELECT *
+        FROM `tabCadastral Parcel`
+    """, as_dict=True)
+
+    if not parcels:
+        return None
+
+    # Step 2: Get visited sources
+    enterprise = frappe.get_all("Enterprise", fields=["cadastral_parent"])
+    idn = frappe.get_all("Enterprise Identification", fields=["cadastral_parent"])
+
+    visited_ids = set([e.cadastral_parent for e in enterprise] + [i.cadastral_parent for i in idn])
+
+    visited_features = []
+    for p in parcels:
+        is_visited = (
+            p.name in visited_ids
+            or p.is_absence_of_economic_activity == "Yes"
+        )
+        if not is_visited:
+            continue
+
+        # Step 3: Geometry handling
+        geom = None
+
+        if p.get("longitude") and p.get("latitude"):
+            geom = {
+                "type": "Point",
+                "coordinates": [p.longitude, p.latitude]
+            }
+
+        # Step 4: Build Feature
+        feature = {
+            "type": "Feature",
+            "properties": {k: v for k, v in p.items() if k != "geometry"},
+            "geometry": geom
+        }
+        visited_features.append(feature)
+
+    # Step 5: Build final GeoJSON with CRS and name
+    geojson = {
+        "type": "FeatureCollection",
+        "name": "visited_parcels_gjson",
+        "crs": {
+            "type": "name",
+            "properties": {
+                "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+            }
+        },
+        "features": visited_features
+    }
+
+    # Step 6: Return as downloadable file
+    return geojson

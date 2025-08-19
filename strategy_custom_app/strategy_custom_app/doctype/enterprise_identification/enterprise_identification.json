@@ -17,6 +17,7 @@
   "section_break_ouwb",
   "section",
   "ilot",
+  "said",
   "column_break_nejy",
   "lot",
   "cadastral_parcel_number",
@@ -34,6 +35,7 @@
   "door_number",
   "section_break_vg1b",
   "type_of_occupied_premises",
+  "to_be_specified",
   "building_section",
   "building_number",
   "column_break_5ktd",
@@ -60,7 +62,9 @@
   "survey_admin_check_completed_time",
   "column_break_24nr",
   "survey_admin_email",
-  "survey_admin_name"
+  "survey_admin_name",
+  "converted_to_control_of_enterprise_tab",
+  "converted_to_enterprise"
  ],
  "fields": [
   {
@@ -204,7 +208,7 @@
    "fieldname": "type_of_occupied_premises",
    "fieldtype": "Select",
    "label": "Type of occupied premises",
-   "options": "\nImmeuble\nVilla\nUsine",
+   "options": "\nImmeuble\nVilla\nUsine\nAutre",
    "read_only_depends_on": "eval: doc.type_of_land !== 'B\u00e2ti'"
   },
   {
@@ -353,11 +357,35 @@
    "fieldtype": "Select",
    "label": "Status",
    "options": "Pending Verification\nSubmitted\nCancelled"
+  },
+  {
+   "depends_on": "eval:doc.type_of_occupied_premises === 'Autre'",
+   "fieldname": "to_be_specified",
+   "fieldtype": "Small Text",
+   "label": "To be specified",
+   "mandatory_depends_on": "eval:doc.type_of_occupied_premises === 'Autre'"
+  },
+  {
+   "fieldname": "converted_to_control_of_enterprise_tab",
+   "fieldtype": "Tab Break",
+   "label": "Converted to Control of Enterprise"
+  },
+  {
+   "fieldname": "converted_to_enterprise",
+   "fieldtype": "Select",
+   "label": "Converted to control of Enterprise",
+   "options": "Non\nOui"
+  },
+  {
+   "fieldname": "said",
+   "fieldtype": "Data",
+   "label": "SAID"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-13 11:39:17.743427",
+ "modified": "2025-08-18 13:42:52.367122",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise Identification",
@@ -377,6 +405,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

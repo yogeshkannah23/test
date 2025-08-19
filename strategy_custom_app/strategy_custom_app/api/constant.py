@@ -58,7 +58,18 @@ def create_doc(doctype, detail):
             detail = frappe.parse_json(detail)
 
         doc = frappe.get_doc({"doctype": doctype, **detail})
-        doc.insert()
+
+        if doctype == "Enterprise" and not doc.get("company_address"):
+            df = doc.meta.get_field("company_address")
+            if df:
+                original_reqd = df.reqd
+                df.reqd = 0
+                doc.insert()
+                df.reqd = original_reqd
+            else:
+                doc.insert()
+        else:
+            doc.insert()
         frappe.db.commit()
         return doc
     except InvalidPhoneNumberError as e:

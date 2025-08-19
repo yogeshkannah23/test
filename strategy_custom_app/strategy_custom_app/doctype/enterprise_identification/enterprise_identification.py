@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+import json
 from frappe.model.document import Document
 from frappe import _
 
@@ -49,5 +50,48 @@ class EnterpriseIdentification(Document):
 			""")
 
 			if enterprises_identification:
-				frappe.throw(_("The 'Name or Trade Name' already exists for this enterprise identification under the given cadastral parcel."))
+				frappe.throw(_("The 'Name or Trade Name' already exists for this enterprise identification under the cadastral parcel {0}").format(self.cadastral_parent))
 
+
+@frappe.whitelist()
+def export_enterprise_identification_geojson(filters=None):
+    if filters:
+        filters = json.loads(filters) if isinstance(filters, str) else filters
+    else:
+        filters = []
+
+    records = frappe.get_all("Enterprise Identification", fields=["*"], filters=filters)
+    if not records:
+        return None
+
+    features = []
+    for r in records:
+        try:
+            geom = json.loads(r.geometry) if r.get("geometry") else None
+        except Exception:
+            geom = None
+
+        if not geom and r.get("longitude") and r.get("latitude"):
+            geom = {
+                "type": "Point",
+                "coordinates": [r.longitude, r.latitude]
+            }
+
+        features.append({
+            "type": "Feature",
+            "properties": {k: v for k, v in r.items() if k != "geometry"},
+            "geometry": geom
+        })
+
+    geojson = {
+        "type": "FeatureCollection",
+        "name": "Enterprise Identification Data",
+        "crs": {
+            "type": "name",
+            "properties": {
+                "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+            }
+        },
+        "features": features
+    }
+    return geojson

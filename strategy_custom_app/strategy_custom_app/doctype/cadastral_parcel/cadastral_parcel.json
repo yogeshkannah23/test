@@ -11,6 +11,7 @@
   "section_break_bgwy",
   "section",
   "ilots",
+  "said",
   "column_break_otzm",
   "lots",
   "cadastral_parcel",
@@ -41,7 +42,12 @@
   "column_break_ptvg",
   "add_a_company_identification",
   "section_break_bvzn",
-  "enterprises"
+  "enterprises",
+  "absence_of_economic_activity",
+  "is_absence_of_economic_activity",
+  "details",
+  "column_break_fcnh",
+  "attachments"
  ],
  "fields": [
   {
@@ -251,11 +257,49 @@
   {
    "fieldname": "column_break_ptvg",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "said",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "SAID",
+   "read_only_depends_on": "eval:doc.said"
+  },
+  {
+   "fieldname": "absence_of_economic_activity",
+   "fieldtype": "Section Break",
+   "label": "Absence of economic activity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_absence_of_economic_activity",
+   "fieldtype": "Select",
+   "label": "Economic Inactivity",
+   "options": "\nNo\nYes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Small Text",
+   "label": "Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_fcnh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.is_absence_of_economic_activity=='Yes'",
+   "fieldname": "attachments",
+   "fieldtype": "HTML",
+   "label": "Attachments",
+   "options": "\n",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-04-22 14:25:27.037097",
+ "modified": "2025-08-18 12:52:01.717994",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
@@ -285,6 +329,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [

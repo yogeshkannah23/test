@@ -39,6 +39,7 @@ class Enterprise(Document):
         self.validate_unique_land_identifier()
         # self.validate_phone_number_fields()
         self.update_workflow_details()
+        self.validate_ownership_fields()
 
     def validate_duplicate_entry(self):
         if not self._doc_before_save:
@@ -46,7 +47,7 @@ class Enterprise(Document):
                                             from tabEnterprise te 
                                             where te.cadastral_parent = '{self.cadastral_parent }' and te.name_or_business_name = '{self.name_or_business_name}' """)
             if enterprises:
-                frappe.throw(_("The 'Name or Business Name' already exists for this enterprise under the given cadastral parcel"))
+                frappe.throw(_("The 'Name or Business Name' already exists for this enterprise under the cadastral parcel {0}").format(self.cadastral_parent))
        
     def on_update(self):
         self.mail_notification()
@@ -130,6 +131,18 @@ class Enterprise(Document):
                 truncated_value = value[:20]
                 doc.unique_land_identifier_of_ivory_coast = truncated_value 
                 frappe.throw(_("Only 20 characters are allowed. The value has been truncated."))
+
+
+    def validate_ownership_fields(self):
+        if self.are_you_the_owner == "Oui":
+            if not self.title_deed:
+                frappe.throw(_("Specify the title of ownership"))
+            if self.title_deed == "Autre" and not self.to_specify:
+                frappe.throw(_("Please specify the title deed details"))
+        else:
+            self.title_deed = None
+            self.to_specify = None
+
 
     def get_emails(self, status):
         query = f"""SELECT DISTINCT email FROM `tabCadastral Emails` AS ts
@@ -300,3 +313,49 @@ def get_translated_text(fields):
     [f.update({'translate': translated_label_dict.get(f.get('label'))}) for f in fields]
     
     return fields
+
+
+@frappe.whitelist()
+def export_enterprise_geojson(filters=None):
+    if filters:
+        filters = json.loads(filters) if isinstance(filters, str) else filters
+    else:
+        filters = []
+
+    enterprises = frappe.get_all("Enterprise", fields=["*"], filters=filters)
+
+    if not enterprises:
+        return None
+
+    features = []
+    for e in enterprises:
+        try:
+            geom = json.loads(e.geometry) if e.get("geometry") else None
+        except Exception:
+            geom = None
+
+        if not geom and e.get("longitude") and e.get("latitude"):
+            geom = {
+                "type": "Point",
+                "coordinates": [e.longitude, e.latitude]
+            }
+            
+        features.append({
+            "type": "Feature",
+            "properties": {k: v for k, v in e.items() if k != "geometry"},
+            "geometry": geom
+        })
+
+    geojson = {
+        "type": "FeatureCollection",
+        "name": "Enterprise Data",
+        "crs": {
+            "type": "name",
+            "properties": {
+                "name": "urn:ogc:def:crs:OGC:1.3:CRS84"  # WGS 84
+            }
+        },
+        "features": features
+    }
+
+    return geojson

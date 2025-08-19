@@ -4,6 +4,8 @@ from .constant import upload_multiple_files, save_file, create_doc, get_file, up
 
 from datetime import datetime, timezone
 import pytz
+import pandas as pd
+
 logger = frappe.logger(with_more_info=True)
 
 @frappe.whitelist()
@@ -167,28 +169,300 @@ def get_cadastral_parcel_user_seen_count(user):
 
 @frappe.whitelist()
 def get_cadastral_parcel_user_activity(user):
-    conducted = frappe.db.sql("""
-        SELECT COUNT(*) FROM (
-            SELECT tc.name
-            FROM `tabEnterprise` AS tp
-            JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
-            JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-            WHERE te.email = %s
-        ) AS grouped_results
-    """, (user,))[0][0]
+    enterprise_data = frappe.db.sql("""
+        SELECT name, cadastral_parent FROM `tabEnterprise`
+    """, as_list=True)
 
-    visited = frappe.db.sql("""
-        SELECT COUNT(*) FROM (
-            SELECT tc.name
-            FROM `tabEnterprise` AS tp
-            JOIN `tabCadastral Parcel` AS tc ON tp.cadastral_parent = tc.name
-            JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-            WHERE te.email = %s
-            GROUP BY tc.name
-        ) AS visited_grouped
-    """, (user,))[0][0]
+    enterprise_idn_data = frappe.db.sql("""
+        SELECT name, cadastral_parent FROM `tabEnterprise Identification`
+    """, as_list=True)
+
+    parcels_data = frappe.db.sql("""
+        SELECT name, is_absence_of_economic_activity FROM `tabCadastral Parcel`
+    """, as_list=True)
+
+    enterprise_df = pd.DataFrame(enterprise_data, columns=["enterprise", "cadastral_parent"])
+    idn_df = pd.DataFrame(enterprise_idn_data, columns=["idn", "cadastral_parent"])
+    parcels_df = pd.DataFrame(parcels_data, columns=["parcel", "is_absence"])
+
+    if user == "Administrator":
+        assigned_df = parcels_df.copy()
+    else:
+        email_parcels = frappe.db.sql("""
+            SELECT parent FROM `tabCadastral Emails`
+            WHERE email = %s
+        """, (user,), as_list=True)
+
+        email_df = pd.DataFrame(email_parcels, columns=["parcel"])
+        assigned_df = parcels_df[parcels_df["parcel"].isin(email_df["parcel"])].copy()
+
+    if assigned_df.empty:
+        return {
+            "conducted": 0,
+            "visited": 0
+        }
+    
+    conducted = enterprise_df[enterprise_df["cadastral_parent"].isin(assigned_df["parcel"])].shape[0]
+
+    visited_parcels = pd.concat([
+        enterprise_df[["cadastral_parent"]],
+        idn_df[["cadastral_parent"]]
+    ]).drop_duplicates()
+
+    assigned_df["visited"] = (
+        assigned_df["parcel"].isin(visited_parcels["cadastral_parent"])
+        | (assigned_df["is_absence"] == "Yes")
+    )
+
+    visited = assigned_df[assigned_df["visited"]]["parcel"].nunique()
 
     return {
         "conducted": conducted,
         "visited": visited
     }
+
+
+@frappe.whitelist()
+def get_cadastral_visited_notvisited(user):
+    result = {}
+    enterprise_data=frappe.db.sql("""
+        SELECT name,cadastral_parent
+        FROM `tabEnterprise`
+        """,  as_list=True)
+    
+    enterprise_idn_data = frappe.db.sql("""
+        SELECT name, cadastral_parent
+        FROM `tabEnterprise Identification`
+    """, as_list=True)
+
+    parcels_data = frappe.db.sql("""
+        SELECT name, region, is_absence_of_economic_activity
+        FROM `tabCadastral Parcel`
+    """, as_list=True)
+
+    if not parcels_data:
+        return {}
+
+    parcels_df = pd.DataFrame(parcels_data, columns=["parcel", "region", "is_absence"])
+
+    if user == "Administrator":
+        assigned_df = parcels_df.copy()
+    else:
+        assigned_parents = frappe.db.sql("""
+            SELECT parent
+            FROM `tabCadastral Emails`
+            WHERE email = %s
+        """, (user,), as_list=True)
+
+        if not assigned_parents:
+            return {}
+
+        assigned_parents_df = pd.DataFrame(assigned_parents, columns=["parcel"])
+        assigned_df = parcels_df[parcels_df["parcel"].isin(assigned_parents_df["parcel"])].copy()
+
+        if assigned_df.empty:
+            return {}
+
+    enterprise_df = pd.DataFrame(enterprise_data, columns=["name", "cadastral_parent"])
+    idn_df = pd.DataFrame(enterprise_idn_data, columns=["name", "cadastral_parent"])
+
+    visited_parcels_df = pd.concat([
+        enterprise_df[["cadastral_parent"]],
+        idn_df[["cadastral_parent"]]
+    ]).drop_duplicates()
+
+    assigned_df = assigned_df.drop_duplicates()
+
+    assigned_df["visited"] = (assigned_df["parcel"].isin(visited_parcels_df["cadastral_parent"])
+        | (assigned_df["is_absence"] == "Yes")
+    )
+
+    region_stats = (
+        assigned_df.groupby("region")
+        .agg(
+            total=("parcel", "nunique"),
+            visited=("visited", "sum")
+        )
+        .reset_index()
+    )
+    region_stats["not_visited"] = region_stats["total"] - region_stats["visited"]
+
+    for _, row in region_stats.iterrows():
+        result[row["region"]] = {
+            "total": int(row["total"]),
+            "visited": int(row["visited"]),
+            "not_visited": int(row["not_visited"])
+        }
+    return result
+
+
+@frappe.whitelist()
+def get_cadastral_parcels_by_user():
+    args = frappe.local.form_dict
+
+    limit_start = args.get("limit_start", 0)
+    try:
+        limit_start = int(limit_start)
+    except ValueError:
+        limit_start = 0
+
+    limit_page_length = args.get("limit_page_length")
+    if limit_page_length == "*":
+        limit_page_length = None  
+    else:
+        try:
+            limit_page_length = int(limit_page_length)
+        except (ValueError, TypeError):
+            limit_page_length = 5 
+
+    order_by = args.get("order_by", "creation desc")
+
+    filters = args.get("filters")
+    if filters:
+        try:
+            filters = json.loads(filters)
+        except Exception:
+            filters = None
+    else:
+        filters = {}
+
+    fields = args.get("fields")
+    if fields:
+        try:
+            fields = json.loads(fields) if isinstance(fields, str) else fields
+        except Exception:
+            fields = ["*"]
+    else:
+        fields = ["*"]
+
+    user = args.get("user")
+    visited_flag = args.get("visited", "").lower()
+    region = args.get("region")
+
+    if not user:
+        return []
+
+    if user == "Administrator":
+        assigned_parcel_names_data = frappe.db.sql("""
+            SELECT name FROM `tabCadastral Parcel`
+        """, as_list=True)
+    else:
+        assigned_parcel_names_data = frappe.db.sql("""
+            SELECT parent FROM `tabCadastral Emails` WHERE email = %s
+        """, (user,), as_list=True)
+
+    assigned_parcel_names = [row[0] for row in assigned_parcel_names_data]
+
+    if not assigned_parcel_names and user != "Administrator":
+        return []
+
+    
+    where_clauses = ["name IN %(names)s"]
+    query_params = {"names": tuple(assigned_parcel_names)}
+
+    if filters:
+        if isinstance(filters, list):
+            for i, f in enumerate(filters):
+                if isinstance(f, list) and len(f) == 3:
+                    field, operator, value = f
+                    where_clauses.append(f"{field} {operator} %(f{i})s")
+                    query_params[f"f{i}"] = value
+        elif isinstance(filters, dict):
+            for key, val in filters.items():
+                where_clauses.append(f"{key} = %(f_{key})s")
+                query_params[f"f_{key}"] = val
+
+    where_clause = " AND ".join(where_clauses)
+
+    all_columns = frappe.db.get_table_columns("Cadastral Parcel")
+    if fields == ["*"]:
+        select_fields = "*"
+    else:
+        select_fields = ", ".join([f for f in fields if f in all_columns])
+
+    parcel_query = f"""
+        SELECT {select_fields}
+        FROM `tabCadastral Parcel`
+        WHERE {where_clause}
+        ORDER BY {order_by}
+    """
+
+    assigned_data = frappe.db.sql(parcel_query, query_params, as_list=True)
+    if not assigned_data:
+        return []
+
+    result_columns = fields if fields != ["*"] else all_columns
+    assigned_df = pd.DataFrame(assigned_data, columns=result_columns)
+
+    if region and "region" in assigned_df.columns:
+        assigned_df = assigned_df[assigned_df["region"] == region].copy()
+
+    visited_from_enterprise = frappe.db.sql("""
+        SELECT DISTINCT cadastral_parent FROM `tabEnterprise`
+    """, as_list=True)
+
+    visited_from_identification = frappe.db.sql("""
+        SELECT DISTINCT cadastral_parent FROM `tabEnterprise Identification`
+    """, as_list=True)
+
+    visited_names = {row[0] for row in visited_from_enterprise + visited_from_identification if row[0]}
+    assigned_df["__is_visited"] = (assigned_df["name"].isin(visited_names) 
+        |(assigned_df["is_absence_of_economic_activity"] == "Yes")
+    )
+    if visited_flag == "true":
+        assigned_df = assigned_df[assigned_df["__is_visited"] == True].copy()
+    elif visited_flag == "false":
+        assigned_df = assigned_df[assigned_df["__is_visited"] == False].copy()
+
+    # pagination
+    if limit_page_length is not None:
+        assigned_df = assigned_df.iloc[limit_start : limit_start + limit_page_length]
+    elif limit_start > 0:
+        assigned_df = assigned_df.iloc[limit_start:]
+   
+    enterprise_counts_data = frappe.db.sql("""
+        SELECT cadastral_parent, COUNT(*) AS enterprise_count
+        FROM `tabEnterprise`
+        GROUP BY cadastral_parent
+    """, as_list=True)
+    enterprise_counts_df = pd.DataFrame(enterprise_counts_data, columns=["name", "enterprise_count"])
+
+    enterprise_id_counts_data = frappe.db.sql("""
+        SELECT cadastral_parent, COUNT(*) AS enterprise_identification_count
+        FROM `tabEnterprise Identification`
+        GROUP BY cadastral_parent
+    """, as_list=True)
+    enterprise_id_counts_df = pd.DataFrame(enterprise_id_counts_data, columns=["name", "enterprise_identification_count"])
+
+    assigned_df = assigned_df.merge(enterprise_counts_df, on="name", how="left")
+    assigned_df = assigned_df.merge(enterprise_id_counts_df, on="name", how="left")
+
+    assigned_df["enterprise_count"] = assigned_df["enterprise_count"].fillna(0).astype(int)
+    assigned_df["enterprise_identification_count"] = assigned_df["enterprise_identification_count"].fillna(0).astype(int)
+
+    assigned_df.drop(columns=["__is_visited"], inplace=True, errors="ignore")
+
+    file_data = []
+    # Fetch attachments for each cadastral parcel
+    if not assigned_df.empty:
+        file_data = frappe.db.sql("""
+        SELECT attached_to_name, file_url
+        FROM `tabFile`
+        WHERE attached_to_doctype = 'Cadastral Parcel'
+        AND attached_to_name IN %(names)s
+    """, {"names": tuple(assigned_df["name"].tolist())}, as_list=True)
+
+    if file_data:
+        file_df = pd.DataFrame(file_data, columns=["attached_to_name", "file_url"])
+        # Group file URLs as list per cadastral parcel
+        attachment_group = file_df.groupby("attached_to_name")["file_url"].apply(list).reset_index()
+        attachment_group.rename(columns={"attached_to_name": "name", "file_url": "attachments"}, inplace=True)
+        # Merge with main assigned_df
+        assigned_df = assigned_df.merge(attachment_group, on="name", how="left")
+        assigned_df["attachments"] = assigned_df["attachments"].apply(lambda x: x if isinstance(x, list) else [])
+    else:
+        assigned_df["attachments"] = [[] for _ in range(len(assigned_df))]
+
+
+    return assigned_df.to_dict(orient="records")
+
