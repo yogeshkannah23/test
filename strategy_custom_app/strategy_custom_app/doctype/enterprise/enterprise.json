@@ -7,6 +7,9 @@
  "engine": "InnoDB",
  "field_order": [
   "taxpayer_identification_tab",
+  "company_address",
+  "latitude",
+  "longitude",
   "taxpayer_type",
   "date_and_time_of_the_inspection",
   "name_or_business_name",
@@ -901,12 +904,30 @@
    "fieldname": "said",
    "fieldtype": "Data",
    "label": "SAID"
+  },
+  {
+   "fieldname": "company_address",
+   "fieldtype": "Small Text",
+   "label": "Company Address",
+   "translatable": 1
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Data",
+   "label": "Latitude",
+   "translatable": 1
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Data",
+   "label": "Longitude",
+   "translatable": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-19 11:08:58.980258",
+ "modified": "2025-08-19 11:57:43.316682",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
