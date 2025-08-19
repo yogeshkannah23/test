@@ -287,14 +287,6 @@ frappe.ui.form.on("Enterprise", {
     //     render_fields(frm)
     // },
     
-    are_you_the_owner:function(frm){
-        if(frm.doc.are_you_the_owner === 'Oui'){
-            frm.toggle_reqd('annual_rental_value', false);
-            frm.set_value('annual_rental_value', 0);
-        }else{
-            frm.toggle_reqd('annual_rental_value', true);
-        }
-    },
     taxpayer_type: function(frm) {
         if (frm.doc.taxpayer_type === "Personne physique") {
             frm.set_value('legal_form', "10");
@@ -326,10 +318,87 @@ frappe.ui.form.on("Enterprise", {
             }
         });
         
+    },
+
+    title_deed: function(frm) {
+        frm.trigger("are_you_the_owner");
+    },
+        
+    validate: function(frm) {
+        if (frm.doc.are_you_the_owner === "Oui" && !frm.doc.title_deed) {
+            frappe.msgprint({
+                title: __('Validation Error'),
+                message: __('Specify the title of ownership'),
+                indicator: 'red'
+            });
+            frappe.validated = false;
+        }
+
+        if (frm.doc.title_deed === "Autre" && !frm.doc.to_specify) {
+            frappe.msgprint({
+                title: __('Validation Error'),
+                message: __('Please specify the title deed details'),
+                indicator: 'red'
+            });
+            frappe.validated = false;
+        }
+    },
+
+    are_you_the_owner: function(frm) {
+        if (frm.doc.are_you_the_owner === "Oui") {
+            frm.set_df_property("title_deed", "hidden", 0);
+            frm.set_df_property("title_deed", "reqd", 1);
+
+            if (frm.doc.title_deed === "Autre") {
+                frm.set_df_property("to_specify", "hidden", 0);
+                frm.set_df_property("to_specify", "reqd", 1);
+            } else {
+                frm.set_df_property("to_specify", "hidden", 1);
+                frm.set_df_property("to_specify", "reqd", 0);
+            }
+
+            frm.toggle_reqd('annual_rental_value', false);
+            frm.set_value('annual_rental_value', 0);
+
+        } else {
+            frm.set_df_property("title_deed", "hidden", 1);
+            frm.set_df_property("title_deed", "reqd", 0);
+            frm.set_df_property("to_specify", "hidden", 1);
+            frm.set_df_property("to_specify", "reqd", 0);
+            frm.toggle_reqd('annual_rental_value', true);
+
+            frm.set_value('title_deed', null);
+            frm.set_value('to_specify', null);
+        }
+    },
+
+    turnover: function(frm) {
+        const turnover = parseInt(frm.doc.turnover, 10);
+
+        if (isNaN(turnover)) {
+            frm.set_value("tax_regime", "");
+            return;
+        }
+
+        let tax_regime_id = "";
+
+        if (turnover >= 0 && turnover <= 5000000) {
+            tax_regime_id = "10"; // Municipal Tax
+        } else if (turnover >= 5000001 && turnover <= 50000000) {
+            tax_regime_id = "7";  // State entrepreneur tax
+        } else if (turnover >= 50000001 && turnover <= 200000000) {
+            tax_regime_id = "12"; // Micro-enterprise regime
+        } else if (turnover >= 200000001 && turnover <= 500000000) {
+            tax_regime_id = "13"; // Simplified Real Tax
+        } else if (turnover >= 500000001) {
+            tax_regime_id = "14"; // Actual Normal Tax Rate
+        }
+
+        frm.set_value("tax_regime", tax_regime_id);
     }
     
-    
 });
+
 
 function map(){
     const map = cur_frm.get_field('surveys').map

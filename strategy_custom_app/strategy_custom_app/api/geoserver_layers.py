@@ -84,9 +84,12 @@ def geospatial_data(lat, long):
 
 def get_address(lat, long):
     geolocator = Nominatim(user_agent="strategy", timeout=60)
+    state_loc= geolocator.reverse((lat, long), exactly_one=True, zoom=5)
+    state_det=state_loc.raw.get('address',{})  
     location = geolocator.reverse((lat, long), exactly_one=True)
-    address_details = location.raw.get('address', {})
-    return location.address, address_details.get('state') or '', address_details.get('city') or address_details.get('town') or address_details.get('village') or ''
+    address_detail = location.raw.get('address',{})    
+    return location.address, state_det.get('state'), address_detail.get('city') or address_detail.get('village') or address_detail.get('town')
+
 
 def call_geoserver(bbox, workspace, layer_name, municipality):
     url = f"{GEO_SERVER_URL}/geoserver/{workspace}/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&FORMAT=image%2Fpng&TRANSPARENT=true&QUERY_LAYERS={layer_name}&STYLES&LAYERS={layer_name}&exceptions=application%2Fvnd.ogc.se_inimage&INFO_FORMAT=application/json&FEATURE_COUNT=50&X=50&Y=50&SRS=EPSG%3A32630&WIDTH=101&HEIGHT=101&BBOX={bbox}"
@@ -114,14 +117,15 @@ def call_geoserver(bbox, workspace, layer_name, municipality):
     return result
 
 def get_data_base_on_workspace(prop, municipality):
-    geom_name, section_name, lots_name, ilots_name, num_parcel, code = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code'])
+    geom_name, section_name, lots_name, ilots_name, num_parcel, code, said = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code', 'said'])
 
     return {
         'cadastral_parcel': get_cadastral(prop, code, num_parcel),
         'lots': prop.get(lots_name) or '',
         'ilots': prop.get(ilots_name) or '',
         'section': prop.get(section_name) or '',
-        'cadastral_parcel_number': prop.get(num_parcel) or ''
+        'cadastral_parcel_number': prop.get(num_parcel) or '',
+        'said': prop.get(said) or ''
     }
 
 def get_section(prop):

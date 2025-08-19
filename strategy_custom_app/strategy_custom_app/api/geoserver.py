@@ -112,7 +112,7 @@ def get_data_from_api(url):
         
 
 def get_request(region, data, municipality):
-    geom_name, section_name, lots_name, ilots_name, num_parcel, code, srs = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code', 'srs'])
+    geom_name, section_name, lots_name, ilots_name, num_parcel, code, srs, said_field = frappe.db.get_value('Municipality', municipality, ['geom', 'section', 'lots', 'ilots', 'num_parcel',  'code', 'srs','said'])
     coordinates = get_avreage_latitude(data, geom_name ,num_parcel, code, srs)
     if coordinates:
         longitude,latitude = coordinates[0],coordinates[1]
@@ -130,7 +130,8 @@ def get_request(region, data, municipality):
             "region": region,
             "municipality": municipality,
             "cadastral_parcel_number": check_field_data_is_not_nan(data, num_parcel),
-            "cadastral_parcel_address": ','.join(get_address(latitude, longitude))
+            "cadastral_parcel_address": ','.join(str(x) if x is not None else '' for x in get_address(latitude, longitude)),
+            "said": check_field_data_is_not_nan(data, said_field) if said_field else ""
         }
 
 
@@ -230,12 +231,24 @@ def get_the_geospatial_data_section_wise(municipality):
         return np.sort(process_and_get_specific_geo_data(response, municipality, 'section'))
 
 
+def natural_key(value):
+    """Sort key that handles numeric substrings properly."""
+    return [int(s) if s.isdigit() else s.lower() for s in re.split(r'(\d+)', str(value))]
+
 def get_parcel_based_on_section_wise(municipality, section_value):
     url = get_api_data_from_municipality(municipality)
     if url:
         response = get_data_from_api(url)
-        return np.sort(process_and_get_specific_geo_data(response, municipality, 'cadastral_parcel_number', section_value))
-
+        data = process_and_get_specific_geo_data(response, municipality, 'cadastral_parcel_number', section_value)
+        cleaned_data = []
+        for item in data:
+            if item is not None and str(item).strip() != "":
+                if isinstance(item, float) and item.is_integer():
+                    cleaned_data.append(str(int(item)))  
+                else:
+                    cleaned_data.append(str(item).strip())
+        
+        return sorted(cleaned_data, key=natural_key)
 
 
 def get_the_geospatial_data_lots_wise(municipality, section_value):

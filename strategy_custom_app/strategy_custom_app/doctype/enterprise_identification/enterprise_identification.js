@@ -26,9 +26,10 @@ frappe.ui.form.on("Enterprise Identification", {
                         frm.set_value('region', ca.region);
                         frm.set_value('municipality', ca.municipality);
                         frm.set_value('section', ca.section);
-                        frm.set_value('lot', ca.lot);
-                        frm.set_value('ilot', ca.ilot);
+                        frm.set_value('lot', ca.lots);
+                        frm.set_value('ilot', ca.ilots);
                         frm.set_value('cadastral_parcel_number', ca.cadastral_parcel_number);
+                        frm.set_value('said', ca.said)
                     }
                 }
             });

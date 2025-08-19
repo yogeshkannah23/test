@@ -20,7 +20,8 @@ def update_geo_data_queue(args):
 				'ilots': updated_data.get('ilots'),
 				'section':updated_data.get('section'),
 				'cadastral_parcel_number':updated_data.get('cadastral_parcel_number'),
-				'cadastral_parcel':updated_data.get('cadastral_parcel')
+				'cadastral_parcel':updated_data.get('cadastral_parcel'),
+				'said':updated_data.get('said')
 				})
 			updated_count+=1
 		except Exception as e:
