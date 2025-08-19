@@ -2,14 +2,11 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "ENP-.YYYY.-.MM.-.DD.-.####",
- "creation": "2024-10-09 18:03:50.734735",
+ "creation": "2025-08-19 11:08:40.363461",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "taxpayer_identification_tab",
-  "company_address",
-  "latitude",
-  "longitude",
   "taxpayer_type",
   "date_and_time_of_the_inspection",
   "name_or_business_name",
@@ -882,27 +879,6 @@
    "label": "Photos and Documents"
   },
   {
-   "fieldname": "company_address",
-   "fieldtype": "Small Text",
-   "label": "Company Address",
-   "reqd": 1,
-   "translatable": 1
-  },
-  {
-   "fieldname": "latitude",
-   "fieldtype": "Data",
-   "label": "Latitude",
-   "reqd": 1,
-   "translatable": 1
-  },
-  {
-   "fieldname": "longitude",
-   "fieldtype": "Data",
-   "label": "Longitude",
-   "reqd": 1,
-   "translatable": 1
-  },
-  {
    "fieldname": "title_deed",
    "fieldtype": "Select",
    "label": "Title deed",
@@ -930,7 +906,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-01 15:34:12.910206",
+ "modified": "2025-08-19 11:08:58.980258",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
