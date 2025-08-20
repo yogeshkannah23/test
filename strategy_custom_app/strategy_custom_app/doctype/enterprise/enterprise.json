@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "ENP-.YYYY.-.MM.-.DD.-.####",
- "creation": "2025-08-19 11:08:40.363461",
+ "creation": "2024-10-09 18:03:50.734735",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -246,7 +246,6 @@
    "fieldtype": "Select",
    "label": "Nature Of Premises",
    "options": "Agricole : Ferme, B\u00e2timent agricole, Grange, Serre\nCommercial: Magasin, Bureau, Centre commercial, H\u00f4tel, Restaurant, Entrep\u00f4t, Espace de coworking\nIndustriel: Usine, Hangar, B\u00e2timent logistique, Site de production\nInstitutionnel: \u00c9cole, H\u00f4pital, Mairie, Universit\u00e9, Biblioth\u00e8que, Centre m\u00e9dical\nMixte: Immeuble r\u00e9sidentiel et commercial, Complexe r\u00e9sidentiel avec commerces\nPublic: B\u00e2timent administratif, Gare, A\u00e9roport, Centre sportif, Salle de concert\nR\u00e9sidentiel: Maison unifamiliale, Appartement, Immeuble multifamilial, R\u00e9sidence secondaire, Maison de ville",
-   "reqd": 1,
    "sort_options": 1,
    "translatable": 1
   },
@@ -927,7 +926,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-19 11:57:43.316682",
+ "modified": "2025-08-20 14:24:04.834339",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Enterprise",
