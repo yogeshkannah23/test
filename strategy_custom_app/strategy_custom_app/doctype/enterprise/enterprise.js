@@ -34,7 +34,7 @@ frappe.ui.form.on("Enterprise", {
     },
     refresh: function(frm) {
         render_fields(frm)
-
+        frm.trigger("are_you_the_owner");
         frappe.call({
             method: "strategy_custom_app.strategy_custom_app.doctype.enterprise.enterprise.get_fields_to_make_read_only",
             args: {'doc': frm.doc},
@@ -64,6 +64,7 @@ frappe.ui.form.on("Enterprise", {
     },
     onload: function(frm){
         custom_hidden_field(frm, 'photos_and_documents')
+        frm.trigger("are_you_the_owner");
         if (frm.is_new()) { 
             if (!frm.doc.legal_form){
                 if (frm.doc.taxpayer_type === "Personne morale") {
@@ -347,30 +348,24 @@ frappe.ui.form.on("Enterprise", {
     are_you_the_owner: function(frm) {
         if (frm.doc.are_you_the_owner === "Oui") {
             frm.set_df_property("title_deed", "hidden", 0);
-            frm.set_df_property("title_deed", "reqd", 1);
-
+    
             if (frm.doc.title_deed === "Autre") {
                 frm.set_df_property("to_specify", "hidden", 0);
-                frm.set_df_property("to_specify", "reqd", 1);
             } else {
                 frm.set_df_property("to_specify", "hidden", 1);
-                frm.set_df_property("to_specify", "reqd", 0);
-            }
-
+            }    
             frm.toggle_reqd('annual_rental_value', false);
             frm.set_value('annual_rental_value', 0);
-
+    
         } else {
             frm.set_df_property("title_deed", "hidden", 1);
-            frm.set_df_property("title_deed", "reqd", 0);
             frm.set_df_property("to_specify", "hidden", 1);
-            frm.set_df_property("to_specify", "reqd", 0);
             frm.toggle_reqd('annual_rental_value', true);
-
+    
             frm.set_value('title_deed', null);
             frm.set_value('to_specify', null);
         }
-    },
+    },    
 
     turnover: function(frm) {
         const turnover = parseInt(frm.doc.turnover, 10);
