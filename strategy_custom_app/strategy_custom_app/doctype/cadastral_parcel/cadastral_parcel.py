@@ -8,6 +8,7 @@ import re
 from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
 import json
+import pandas as pd
 
 
 from strategy_custom_app.strategy_custom_app.api.constant import get_address
@@ -394,31 +395,37 @@ def get_parcel_count(filters):
 
 @frappe.whitelist()
 def get_user_parcel_map(user, region=None, municipality=None, section=None):
-    conditions = ["ce.email = %s"]
-    values = [user]
+    parcels = frappe.db.sql("""
+        SELECT name, cadastral_parcel AS display, region, municipality, section
+        FROM `tabCadastral Parcel`
+    """, as_dict=True)
 
+    emails = frappe.db.sql("""
+        SELECT parent, email
+        FROM `tabCadastral Emails`
+    """, as_dict=True)
+
+    # Step 2: Convert to DataFrames
+    df_parcels = pd.DataFrame([dict(row) for row in parcels])
+    df_emails = pd.DataFrame([dict(row) for row in emails])
+
+    # Step 3: Filter by user email
+    user_parcels = df_emails[df_emails["email"] == user][["parent"]]
+
+    # Step 4: Merge with parcels
+    df = df_parcels.merge(user_parcels, left_on="name", right_on="parent")
+
+    df = df.drop_duplicates(subset=["name"])
+    # Step 5: Apply extra filters in memory
     if region:
-        conditions.append("cp.region = %s")
-        values.append(region)
+        df = df[df["region"] == region]
     if municipality:
-        conditions.append("cp.municipality = %s")
-        values.append(municipality)
+        df = df[df["municipality"] == municipality]
     if section:
-        conditions.append("cp.section = %s")
-        values.append(section)
+        df = df[df["section"] == section]
 
-    where_clause = " AND ".join(conditions)
-
-    parcels = frappe.db.sql(f"""
-        SELECT DISTINCT
-            cp.name AS name,
-            cp.cadastral_parcel AS display
-        FROM `tabCadastral Parcel` cp
-        JOIN `tabCadastral Emails` ce ON ce.parent = cp.name
-        WHERE {where_clause}
-    """, values, as_dict=True)
-
-    return parcels
+    # Step 6: Return dicts
+    return df[["name", "display"]].to_dict(orient="records")
 
 
 @frappe.whitelist()
@@ -427,7 +434,7 @@ def mass_unassign_parcels(user, parcels):
         parcels = json.loads(parcels)
 
     frappe.enqueue(
-        method="strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.process_unassign",
+        "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.process_unassign_queue",
         queue="long",
         timeout=6200,
         job_name=f"Unassign parcels for {user}",
@@ -437,33 +444,45 @@ def mass_unassign_parcels(user, parcels):
     return True
 
 
-def process_unassign(user, parcels):
+def process_unassign_queue(user, parcels):
     child_fields = ["investigators", "plate_investigators", "said_chiefs", "supervisors"]
 
-    for idx, parcel_name in enumerate(parcels):
-        doc = frappe.get_doc("Cadastral Parcel", parcel_name)
-        updated = False
+    batch_size = 50
+    total = len(parcels)
+    j = 1
 
-        for fieldname in child_fields:
-            if hasattr(doc, fieldname):
-                rows = doc.get(fieldname)
-                new_rows = [row for row in rows if row.email != user]
-                if len(new_rows) < len(rows):
-                    doc.set(fieldname, new_rows)
-                    updated = True
+    for i in range(0, total, batch_size):
+        frappe.db.begin()
+        try:
+            for parcel_name in parcels[i:i + batch_size]:
+                doc = frappe.get_doc("Cadastral Parcel", parcel_name)
+                updated = False
 
-        if updated:
-            doc.save(ignore_permissions=True)
+                for fieldname in child_fields:
+                    if hasattr(doc, fieldname):
+                        rows = doc.get(fieldname) or []
+                        new_rows = [row for row in rows if row.email != user]
+                        if len(new_rows) < len(rows):
+                            doc.set(fieldname, new_rows)
+                            updated = True
 
-        frappe.publish_realtime(
-            "unassign_progress",
-            {
-                "count": idx + 1,
-                "total": len(parcels)
-            },
-            user=frappe.session.user
-        )
-    frappe.db.commit()
+                if updated:
+                    doc.save(ignore_permissions=True)
+
+                frappe.publish_realtime(
+                    event="unassign_progress",
+                    message={"count": j, "total": total},
+                    user=frappe.session.user
+                )
+                j += 1
+
+            frappe.db.commit()  
+        except Exception as e:
+            frappe.db.rollback()
+            frappe.log_error(f"Unassign Failed: {frappe.get_traceback()}", "Unassign Parcels Queue")
+            return False
+
+    return True
 
 
 @frappe.whitelist()
