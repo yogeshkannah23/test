@@ -5,7 +5,14 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "start_date",
+  "column_break_v0vh",
+  "end_date",
+  "section_break_braj",
   "municipality",
+  "column_break_nc7g",
+  "said_status",
+  "number_of_parcels",
   "amended_from"
  ],
  "fields": [
@@ -24,12 +31,46 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date"
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "End Date"
+  },
+  {
+   "fieldname": "column_break_v0vh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "number_of_parcels",
+   "fieldtype": "Read Only",
+   "label": "Number of Parcels"
+  },
+  {
+   "fieldname": "section_break_braj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "said_status",
+   "fieldtype": "Select",
+   "label": "Said Status",
+   "options": "All\nWithout SAID"
+  },
+  {
+   "fieldname": "column_break_nc7g",
+   "fieldtype": "Column Break"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-15 12:59:45.609722",
+ "modified": "2025-08-21 12:38:52.633755",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Update GeoSpatial Data",
@@ -48,6 +89,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
