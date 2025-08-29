@@ -324,26 +324,6 @@ frappe.ui.form.on("Enterprise", {
     title_deed: function(frm) {
         frm.trigger("are_you_the_owner");
     },
-        
-    validate: function(frm) {
-        if (frm.doc.are_you_the_owner === "Oui" && !frm.doc.title_deed) {
-            frappe.msgprint({
-                title: __('Validation Error'),
-                message: __('Specify the title of ownership'),
-                indicator: 'red'
-            });
-            frappe.validated = false;
-        }
-
-        if (frm.doc.title_deed === "Autre" && !frm.doc.to_specify) {
-            frappe.msgprint({
-                title: __('Validation Error'),
-                message: __('Please specify the title deed details'),
-                indicator: 'red'
-            });
-            frappe.validated = false;
-        }
-    },
 
     are_you_the_owner: function(frm) {
         if (frm.doc.are_you_the_owner === "Oui") {

@@ -40,7 +40,6 @@ class Enterprise(Document):
         self.validate_unique_land_identifier()
         # self.validate_phone_number_fields()
         self.update_workflow_details()
-        self.validate_ownership_fields()
 
     def validate_duplicate_entry(self):
         if not self._doc_before_save:
@@ -132,17 +131,6 @@ class Enterprise(Document):
                 truncated_value = value[:20]
                 doc.unique_land_identifier_of_ivory_coast = truncated_value 
                 frappe.throw(_("Only 20 characters are allowed. The value has been truncated."))
-
-
-    def validate_ownership_fields(self):
-        if self.are_you_the_owner == "Oui":
-            if not self.title_deed:
-                frappe.throw(_("Specify the title of ownership"))
-            if self.title_deed == "Autre" and not self.to_specify:
-                frappe.throw(_("Please specify the title deed details"))
-        else:
-            self.title_deed = None
-            self.to_specify = None
 
 
     def get_emails(self, status):
