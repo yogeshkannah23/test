@@ -335,15 +335,19 @@ frappe.ui.form.on("Enterprise", {
                 frm.set_df_property("to_specify", "hidden", 1);
             }    
             frm.toggle_reqd('annual_rental_value', false);
-            frm.set_value('annual_rental_value', 0);
-    
+            if (frm.doc.annual_rental_value !== 0) {
+                frm.set_value('annual_rental_value', 0);
+            }
         } else {
             frm.set_df_property("title_deed", "hidden", 1);
             frm.set_df_property("to_specify", "hidden", 1);
             frm.toggle_reqd('annual_rental_value', true);
-    
-            frm.set_value('title_deed', null);
-            frm.set_value('to_specify', null);
+            if (frm.doc.title_deed !== null && frm.doc.title_deed !== undefined) {
+                frm.set_value('title_deed', null);
+            }
+            if (frm.doc.to_specify !== null && frm.doc.to_specify !== undefined) {
+                frm.set_value('to_specify', null);
+            }
         }
     },    
 
