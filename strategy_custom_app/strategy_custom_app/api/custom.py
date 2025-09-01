@@ -434,6 +434,7 @@ def get_cadastral_parcels_by_user():
     elif visited_flag == "false":
         assigned_df = assigned_df[assigned_df["__is_visited"] == False].copy()
 
+    total_count = len(assigned_df)
     # pagination
     if limit_page_length is not None:
         assigned_df = assigned_df.iloc[limit_start : limit_start + limit_page_length]
@@ -484,4 +485,8 @@ def get_cadastral_parcels_by_user():
         assigned_df["attachments"] = [[] for _ in range(len(assigned_df))]
 
 
-    return assigned_df.to_dict(orient="records")
+    return {
+        "total_count": total_count,
+        "data": assigned_df.to_dict(orient="records")
+    }
+
