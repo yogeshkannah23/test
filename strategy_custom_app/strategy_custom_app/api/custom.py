@@ -360,7 +360,7 @@ def get_cadastral_parcels_by_user():
     region = args.get("region")
 
     if not user:
-        return []
+        return {}
 
     if user == "Administrator":
         assigned_parcel_names_data = frappe.db.sql("""
@@ -374,7 +374,7 @@ def get_cadastral_parcels_by_user():
     assigned_parcel_names = [row[0] for row in assigned_parcel_names_data]
 
     if not assigned_parcel_names and user != "Administrator":
-        return []
+        return {}
 
     
     where_clauses = ["name IN %(names)s"]
@@ -409,7 +409,7 @@ def get_cadastral_parcels_by_user():
 
     assigned_data = frappe.db.sql(parcel_query, query_params, as_list=True)
     if not assigned_data:
-        return []
+        return {}
 
     result_columns = fields if fields != ["*"] else all_columns
     assigned_df = pd.DataFrame(assigned_data, columns=result_columns)
