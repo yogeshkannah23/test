@@ -1,4 +1,5 @@
 <div class="container">
+    <h2 class="text-center" style="margin-bottom: 50px; margin-top: 50px;">{{__("Survey Dashboard")}}</h2>
     <div class="row">
         <!-- Date filter -->
         <div class="h-100 d-flex align-items-center justify-content-center">
@@ -29,6 +30,7 @@
                 <label>{{ __("Region") }}</label>
                 <select id="filterRegion" class="form-control form-control-lg filterRegion filter-select-box"
                     aria-label="Select category" Placeholder="Region">
+                    <option value="">{{ __("Select Region") }}</option>                
                     <!---->
                 </select>
             </div>
@@ -36,6 +38,7 @@
                 <label>{{ __("Municipality") }}</label>
                 <div id="multiselect-municipality-container" class="selected-option"></div>
                 <select id="multiSelectMunicpality" class="form-control form-control-lg filterRegion filter-select-box">
+                    <option value="">{{ __("Select Municipality") }}</option>                               
                 </select>
             </div>
         </div>
@@ -50,6 +53,7 @@
                 <div class="select-box select-box-section">
                     <select id="multiSelectSection"
                         class="form-control form-control-lg multiSelectTable filter-select-box">
+                        <option value="">{{ __("Select Section") }}</option>
                     </select>
                     <button class="refresh-btn" id="refreshSectionButton">&#8635;</button>
                 </div>
@@ -62,6 +66,7 @@
                 <div class="select-box select-box-parcel">
                     <select id="multiSelectParcel"
                         class="form-control form-control-lg multiSelectTable filter-select-box">
+                        <option value="">{{ __("Select Parcel") }}</option>                    
                     </select>
                     <button class="refresh-btn" id="refreshParcelButton">&#8635;</button>
                 </div>
@@ -79,15 +84,9 @@
     <!-- End of filter -->
 
     <div class="my-section" id="dataSection">
-        <div class="section-loader">
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-        </div>
-
         <div class="section-content">
-            <div class="p-3 m-3 text-center">
-                <table class="table table-bordered">
+            <div class="p-3 m-3 text-center summary-table-wrapper">
+                <table class="table table-bordered summary-table">
                     <tbody id="data-table-total-list">
                         <tr>
                             <td>{{ __("Total number of investigations carried out by the Investigators") }}</td>
@@ -106,7 +105,10 @@
                             <td id="investigation_rejected_by_supervisor"></td>
                         </tr>
                         <tr>
+
+
                             <td>{{ __("Total number of investigations awaiting approval by the SAID Chief") }}</td>
+
                             <td id="investigation_validated_by_supervisor"></td>
                         </tr>
                         <tr>
@@ -120,8 +122,21 @@
                     </tbody>
                 </table>
             </div>
-
-
+            <div class="section-loader">
+                <div class="loader-dialog">
+                  <p class="loader-text">Please wait...</p>
+                    <div class="spinner"></div>
+                    <p class="loader-subtext">Preparing the data...</p>
+              
+                  <!-- Logos -->
+                  <div class="loader-logos">
+                    <img src="https://portail.groupstrategy7.com/files/logo-1.png" alt="Logo 1">
+                    <img src="https://portail.groupstrategy7.com/files/logo-2.png" alt="Logo 2">
+                    <img src="https://portail.groupstrategy7.com/files/logo-3.png" alt="Logo 3">
+                  </div>
+                </div>
+              </div>
+                                                
             <!--Ranking Report-->
             <div class="mt-4">
                 <ul class="nav nav-tabs" id="tabMenu">
@@ -141,23 +156,25 @@
                     <div class="tab-underline"></div>
                 </ul>
             </div>
-            <div class="mt-4">
-                <table class="table table-bordered" id="ranking_tab" aria-labelledby="ranking_tab">
-                    <thead>
-                        <tr>
-                            <th>{{ __("Name") }}</th>
-                            <th>{{ __("Total cadastral parcels assigned by Survey-Admin") }}</th>
-                            <th>{{ __("Total number of surveys conducted") }}</th>
-                            <th>{{ __("Region") }}</th>
-                            <th>{{ __("Municipality") }}</th>
-                            <th>{{ __("Sections") }}</th>
-                            <th>{{ __("Cadastral parcel numbers") }}</th>
-                        </tr>
-                    </thead>
-                    <tbody id="data-table" class="tab-content mt-3">
-
-                    </tbody>
-                </table>
+            <div>
+            <div class="mt-4" style="padding-bottom: 50px;">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover" id="ranking_tab" aria-labelledby="ranking_tab">
+                        <thead class="custom-header">
+                            <tr>
+                                <th>{{ __("Name") }}</th>
+                                <th>{{ __("Total cadastral parcels assigned by Survey-Admin") }}</th>
+                                <th>{{ __("Total number of surveys conducted") }}</th>
+                                <th>{{ __("Region") }}</th>
+                                <th>{{ __("Municipality") }}</th>
+                                <th>{{ __("Sections") }}</th>
+                                <th>{{ __("Cadastral parcel numbers") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table" class="tab-content mt-3">
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
