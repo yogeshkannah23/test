@@ -1,181 +1,165 @@
-<div class="container">
-    <h2 class="text-center" style="margin-bottom: 50px; margin-top: 50px;">{{__("Survey Dashboard")}}</h2>
-    <div class="row">
-        <!-- Date filter -->
-        <div class="h-100 d-flex align-items-center justify-content-center">
-            <div class="col-4 col-sm-4 col-lg-5">
-                <label>{{ __("Start Date") }}</label>
-                <div class="input-group date date-input datebox">
-                    <input id="start-date" class="form-control  form-control-lg  date-control" name="start-date"
-                        placeholder="Desired date" type="date">
-                </div>
-            </div>
-            <div class="col-4 col-sm-4 col-lg-5">
-                <label>{{ __("End Date") }}</label>
-                <div class="input-group date date-input datebox">
-                    <input id="end-date" class="form-control form-control-lg  date-control" name="end-date"
-                        placeholder="Desired date" type="date">
-                    <span class="input-group-addon">
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
-    <br />
+<div class="container-fluid">
+    <!-- Top Title -->
+    <h2 class="text-center my-4" style="align-items: center;">{{ __("Survey Dashboard") }}</h2>
+    <hr class="title-divider">
 
     <div class="row">
-        <div class="h-100 d-flex align-items-center justify-content-center">
-            <!-- Region select -->
-            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="select-container">
-                <label>{{ __("Region") }}</label>
-                <select id="filterRegion" class="form-control form-control-lg filterRegion filter-select-box"
-                    aria-label="Select category" Placeholder="Region">
-                    <option value="">{{ __("Select Region") }}</option>                
-                    <!---->
-                </select>
+        <!-- Left Column: Filters -->
+        <div class="col-lg-6 col-md-6 filter-panel border-end">
+            
+            <!-- Date filter -->
+            <div class="row mb-3" style="align-items: center;">
+                <div class="col-12">
+                    <label>{{ __("Start Date") }}</label>
+                    <input id="start-date" class="form-control form-control-lg date-control" type="date">
+                </div>
             </div>
-            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
-                <label>{{ __("Municipality") }}</label>
-                <div id="multiselect-municipality-container" class="selected-option"></div>
-                <select id="multiSelectMunicpality" class="form-control form-control-lg filterRegion filter-select-box">
-                    <option value="">{{ __("Select Municipality") }}</option>                               
-                </select>
+            <div class="row mb-3 filter-layout">
+                <div class="col-12">
+                    <label>{{ __("End Date") }}</label>
+                    <input id="end-date" class="form-control form-control-lg date-control" type="date">
+                </div>
             </div>
-        </div>
-    </div>
-    <br />
 
-    <div class="row">
-        <div class="h-100 d-flex align-items-center justify-content-center">
-            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
-                <label>{{ __("Section") }}</label>
-                <div id="multiselect-sectIon-container" class="selected-option"></div>
-                <div class="select-box select-box-section">
-                    <select id="multiSelectSection"
-                        class="form-control form-control-lg multiSelectTable filter-select-box">
-                        <option value="">{{ __("Select Section") }}</option>
+            <!-- Region & Municipality -->
+            <div class="row mb-3 filter-layout">
+                <div class="col-12">
+                    <label>{{ __("Region") }}</label>
+                    <select id="filterRegion" class="form-control form-control-lg filter-select-box">
+                        <option value="">{{ __("Select Region") }}</option>
                     </select>
-                    <button class="refresh-btn" id="refreshSectionButton">&#8635;</button>
                 </div>
-
             </div>
-            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
-                <label>{{ __("Cadastral Parcel") }}</label>
-                <!-- Table Multiselect forParcel Number -->
-                <div id="multiselect-parcel-container" class="selected-option"></div>
-                <div class="select-box select-box-parcel">
-                    <select id="multiSelectParcel"
-                        class="form-control form-control-lg multiSelectTable filter-select-box">
-                        <option value="">{{ __("Select Parcel") }}</option>                    
+            <div class="row mb-3 filter-layout">
+                <div class="col-12">
+                    <label>{{ __("Municipality") }}</label>
+                    <div id="multiselect-municipality-container" class="selected-option"></div>
+                    <select id="multiSelectMunicpality" class="form-control form-control-lg filter-select-box">
+                        <option value="">{{ __("Select Municipality") }}</option>
                     </select>
-                    <button class="refresh-btn" id="refreshParcelButton">&#8635;</button>
+                </div>
+            </div>
+
+            <!-- Section & Parcel -->
+            <div class="row mb-3 filter-layout" >
+                <div class="col-12">
+                    <label>{{ __("Section") }}</label>
+                    <div id="multiselect-section-container" class="selected-option"></div>
+                    <div class="select-box">
+                        <select id="multiSelectSection" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Section") }}</option>
+                        </select>
+                        <button class="refresh-btn" id="refreshSectionButton">&#8635;</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4 filter-layout">
+                <div class="col-12">
+                    <label>{{ __("Cadastral Parcel") }}</label>
+                    <div id="multiselect-parcel-container" class="selected-option"></div>
+                    <div class="select-box">
+                        <select id="multiSelectParcel" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Parcel") }}</option>
+                        </select>
+                        <button class="refresh-btn" id="refreshParcelButton">&#8635;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="filter-box">
+                <button id="applyFilter" class="filter-btn apply-filter">{{ __("Apply Filter") }}</button>
+                <button id="resetFilter" class="filter-btn">{{ __("Reset Filter") }}</button>
+            </div>
+        </div>
+
+        <!-- Right Column: Summary + Ranking -->
+        <div class="col-lg-8 col-md-7">
+            <div class="my-section" id="dataSection">
+                <div class="section-content">
+
+                    <!-- Summary -->
+                    <div class="p-3 m-3 text-center summary-table-wrapper">
+                        <table class="table table-bordered summary-table">
+                            <tbody id="data-table-total-list">
+                                <tr>
+                                    <td>{{ __("Total number of investigations carried out by the Investigators") }}</td>
+                                    <td id="investigation_carried_out_by_investigator"></td>
+                                </tr>
+                                <tr>
+                                    <td>{{ __("Total number of investigations awaiting verification by the Assessment Agent") }}</td>
+                                    <td id="investigation_awaiting_verification_by_assessment_agent"></td>
+                                </tr>
+                                <tr>
+                                    <td>{{ __("Total number of investigations awaiting supervisor validation") }}</td>
+                                    <td id="investigation_valid_out_by_agent"></td>
+                                </tr>
+                                <tr>
+                                    <td>{{ __("Total number of investigations rejected by Supervisors") }}</td>
+                                    <td id="investigation_rejected_by_supervisor"></td>
+                                </tr>
+                                <tr>
+                                    <td>{{ __("Total number of investigations awaiting approval by the SAID Chief") }}</td>
+                                    <td id="investigation_validated_by_supervisor"></td>
+                                </tr>
+                                <tr>
+                                    <td>{{ __("Total number of investigations rejected by SAID Chiefs") }}</td>
+                                    <td id="investigation_rejected_by_said_chief"></td>
+                                </tr>
+                                <tr>
+                                    <td>{{ __("Total number of investigations validated by SAID Chiefs") }}</td>
+                                    <td id="investigation_validated_by_said_chief"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Loader -->
+                    <div class="section-loader hidden">
+                        <div class="loader-dialog">
+                            <p class="loader-text">Please wait...</p>
+                            <div class="spinner"></div>
+                            <p class="loader-subtext">Preparing the data...</p>
+                        </div>
+                    </div>
+
+                    <!-- Rankings -->
+                    <div class="mt-4">
+                        <ul class="nav nav-tabs" id="tabMenu">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-tab="top_10_investigator">{{ __("Ranking of Investigators") }}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-tab="top_10_agent">{{ __("Classification of Taxation Agents") }}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-tab="top_10_supervisor">{{ __("Supervisor Rankings") }}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-tab="top_10_chef">{{ __("SAID Chefs Ranking") }}</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="mt-4" style="padding-bottom: 50px;">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover" id="ranking_tab">
+                                <thead class="custom-header">
+                                    <tr>
+                                        <th>{{ __("Name") }}</th>
+                                        <th>{{ __("Total cadastral parcels assigned by Survey-Admin") }}</th>
+                                        <th>{{ __("Total number of surveys conducted") }}</th>
+                                        <th>{{ __("Region") }}</th>
+                                        <th>{{ __("Municipality") }}</th>
+                                        <th>{{ __("Sections") }}</th>
+                                        <th>{{ __("Cadastral parcel numbers") }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="data-table" class="tab-content mt-3"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-
-    <div class="filter-box">
-        <button id="applyFilter" class="filter-btn apply-filter">{{ __("Apply Filter") }}</button>
-        <button id="resetFilter" class="filter-btn">{{ __("Reset Filter") }}</button>
-    </div>
-
-
-
-    <!-- End of filter -->
-
-    <div class="my-section" id="dataSection">
-        <div class="section-content">
-            <div class="p-3 m-3 text-center summary-table-wrapper">
-                <table class="table table-bordered summary-table">
-                    <tbody id="data-table-total-list">
-                        <tr>
-                            <td>{{ __("Total number of investigations carried out by the Investigators") }}</td>
-                            <td id="investigation_carried_out_by_investigator"></td>
-                        </tr>
-                        <tr>
-                            <td>{{ __("Total number of investigations awaiting verification by the Assessment Agent") }}</td>
-                            <td id="investigation_awaiting_verification_by_assessment_agent"></td>
-                        </tr>
-                        <tr>
-                            <td>{{ __("Total number of investigations awaiting supervisor validation") }}</td>
-                            <td id="investigation_valid_out_by_agent"></td>
-                        </tr>
-                        <tr>
-                            <td>{{ __("Total number of investigations rejected by Supervisors") }}</td>
-                            <td id="investigation_rejected_by_supervisor"></td>
-                        </tr>
-                        <tr>
-
-
-                            <td>{{ __("Total number of investigations awaiting approval by the SAID Chief") }}</td>
-
-                            <td id="investigation_validated_by_supervisor"></td>
-                        </tr>
-                        <tr>
-                            <td>{{ __("Total number of investigations rejected by SAID Chiefs") }}</td>
-                            <td id="investigation_rejected_by_said_chief"></td>
-                        </tr>
-                        <tr>
-                            <td>{{ __("Total number of investigations validated by SAID Chiefs") }}</td>
-                            <td id="investigation_validated_by_said_chief"></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="section-loader">
-                <div class="loader-dialog">
-                  <p class="loader-text">Please wait...</p>
-                    <div class="spinner"></div>
-                    <p class="loader-subtext">Preparing the data...</p>
-              
-                  <!-- Logos -->
-                  <div class="loader-logos">
-                    <img src="https://portail.groupstrategy7.com/files/logo-1.png" alt="Logo 1">
-                    <img src="https://portail.groupstrategy7.com/files/logo-2.png" alt="Logo 2">
-                    <img src="https://portail.groupstrategy7.com/files/logo-3.png" alt="Logo 3">
-                  </div>
-                </div>
-              </div>
-                                                
-            <!--Ranking Report-->
-            <div class="mt-4">
-                <ul class="nav nav-tabs" id="tabMenu">
-                    <li class="nav-item">
-                        <a class="nav-link active" data-tab="top_10_investigator">{{ __("Ranking of Investigators")
-                            }}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-tab="top_10_agent">{{ __("Classification of Taxation Agents") }}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-tab="top_10_supervisor">{{ __("Supervisor Rankings") }}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-tab="top_10_chef">{{ __("SAID Chefs Ranking") }}</a>
-                    </li>
-                    <div class="tab-underline"></div>
-                </ul>
-            </div>
-            <div>
-            <div class="mt-4" style="padding-bottom: 50px;">
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover" id="ranking_tab" aria-labelledby="ranking_tab">
-                        <thead class="custom-header">
-                            <tr>
-                                <th>{{ __("Name") }}</th>
-                                <th>{{ __("Total cadastral parcels assigned by Survey-Admin") }}</th>
-                                <th>{{ __("Total number of surveys conducted") }}</th>
-                                <th>{{ __("Region") }}</th>
-                                <th>{{ __("Municipality") }}</th>
-                                <th>{{ __("Sections") }}</th>
-                                <th>{{ __("Cadastral parcel numbers") }}</th>
-                            </tr>
-                        </thead>
-                        <tbody id="data-table" class="tab-content mt-3">
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+    </div> <!-- End Row -->
 </div>
