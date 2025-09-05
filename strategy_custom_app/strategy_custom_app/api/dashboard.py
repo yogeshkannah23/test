@@ -41,60 +41,99 @@ def get_the_top_10(top_filter, start_date, end_date, municipality, section, parc
         return get_top_details(top_filter, start_date, end_date, municipality, section, parcel_number)
 
 
-def get_top_details(top_filter, start_date, end_date, municipality, section, parcel_number):
+def get_top_details(top_filter, start_date, end_date,municipality, section, parcel_number):
+    start_time = datetime.now()
+    print(f"[START] get_top_details | {start_time.strftime('%Y-%m-%d %H:%M:%S')}")
+    role_map = {
+        "top_10_investigator": "Investigator",
+        "top_10_supervisor":   "Supervisor",
+        "top_10_agent":        "Investigator Assessment Agent",
+    }
+    target_role = role_map.get(top_filter, "SAID Chief")
+    filters = []
+    params = {}
     if start_date and end_date:
-        where_filter = f"AND Date(tc.creation) between '{start_date}' and '{end_date}'"
-        if municipality:
-            where_filter = where_filter + f"AND municipality='{municipality}'"
-        if section:
-            where_filter = where_filter + f"AND section='{section}'"
-        if parcel_number:
-            where_filter = where_filter + f"AND cadastral_parcel_number='{parcel_number}'"
+        filters.append("p.creation BETWEEN %(start_date)s AND %(end_date)s")
+        params.update(start_date=start_date, end_date=end_date)
+    if municipality:
+        filters.append("p.municipality = %(municipality)s")
+        params["municipality"] = municipality
+    if section:
+        filters.append("p.section = %(section)s")
+        params["section"] = section
+    if parcel_number:
+        filters.append("p.cadastral_parcel_number = %(parcel_number)s")
+        params["parcel_number"] = parcel_number
+    where_parcels = " AND ".join(filters) or "1=1"
 
-    if top_filter == "top_10_investigator":
-        role_filter = "WHERE th.role = 'Investigator' "
-    elif top_filter == "top_10_supervisor":
-        role_filter = "WHERE th.role = 'Supervisor' "
-    elif top_filter == "top_10_agent":
-        role_filter = "WHERE th.role = 'Investigator Assessment Agent' "
-    else:
-        role_filter = "WHERE th.role = 'SAID Chief' "
+    query = f"""
+        SELECT
+            e.email AS email,
+            COUNT(*) AS parcels_assigned,
+            SUM(CASE WHEN p.status = 'Complété' THEN 1 ELSE 0 END) AS surveys_carried_out,
+            GROUP_CONCAT(
+                DISTINCT p.section
+                ORDER BY p.section
+            ) AS sections,
+            GROUP_CONCAT(
+                DISTINCT CASE 
+                    WHEN p.cadastral_parcel_number IS NOT NULL AND p.cadastral_parcel_number <> ''
+                    THEN CONCAT(COALESCE(p.section, ''), '-', p.cadastral_parcel_number)
+                END
+                ORDER BY p.section, p.cadastral_parcel_number
+            ) AS parcel_refs,
+            GROUP_CONCAT(
+                DISTINCT CASE 
+                    WHEN p.municipality IS NOT NULL AND p.municipality <> '' 
+                    THEN p.municipality 
+                END
+                ORDER BY p.municipality
+            ) AS municipalities,
+            GROUP_CONCAT(
+                DISTINCT CASE 
+                    WHEN p.region IS NOT NULL AND p.region <> '' 
+                    THEN p.region 
+                END
+                ORDER BY p.region
+            ) AS regions,
+            LEFT(
+                GROUP_CONCAT(
+                    DISTINCT CASE 
+                        WHEN p.section IS NOT NULL AND p.section <> '' 
+                        THEN p.section 
+                    END
+                    ORDER BY p.section
+                ), 20
+            ) AS sections_short,
+            LEFT(
+                GROUP_CONCAT(
+                    DISTINCT CASE 
+                        WHEN p.cadastral_parcel_number IS NOT NULL AND p.cadastral_parcel_number <> ''
+                        THEN CONCAT(COALESCE(p.section, ''), '-', p.cadastral_parcel_number)
+                    END
+                    ORDER BY p.section, p.cadastral_parcel_number
+                ), 20
+            ) AS parcel_refs_short
+
+        FROM `tabCadastral Parcel` AS p
+        INNER JOIN `tabCadastral Emails` AS e
+            ON e.parent = p.name
+        INNER JOIN `tabHas Role` AS r
+            ON r.parent = e.email
+        AND r.role = %(target_role)s
+        WHERE {where_parcels}
+        GROUP BY e.email
+        ORDER BY surveys_carried_out DESC
+        LIMIT 10;
+    """
+
+    params["target_role"] = target_role
+    rows = frappe.db.sql(query, params, as_list=True)
+    end_time = datetime.now()
+    print(f"[END] get_top_details | {end_time.strftime('%Y-%m-%d %H:%M:%S')} | Duration: {end_time - start_time}")
+    return rows
 
 
-    data = frappe.db.sql(f"""
-    SELECT te.email,  tc.name, tc.status, tc.section, tc.cadastral_parcel_number, 
-    tc.region, tc.municipality
-    FROM `tabCadastral Parcel` AS tc
-    JOIN `tabCadastral Emails` AS te ON te.parent = tc.name
-    JOIN `tabUser` AS tu ON tu.name = te.email
-    JOIN `tabHas Role` AS th ON te.email = th.parent
-    {role_filter} {where_filter}
-    GROUP BY te.email, tc.name 
-    """, as_dict=1)
-
-    df = pd.DataFrame([dict(i) for i in data])
-    if not (df.empty):
-        created_and_assigned_to_user = df.groupby('email').size().reset_index(name='survey_admin_created_and_assigned_to_user')
-        carried_out_by_user = df[df['status'] == 'Complété'].groupby('email').size().reset_index(name='surveys_carried_out_by_user')
-        sections = df.groupby('email')['section'].agg(lambda x: ', '.join((sorted(set(filter(None, map(str, x))))))).reset_index(name='section')
-        df['parcel_number_with_cadastral'] = df['section']+'-'+df['cadastral_parcel_number']
-        municipalities = df.groupby('email')['municipality'].agg(lambda x: ', '.join((sorted(set(filter(None, map(str, x))))))).reset_index(name='municipality')
-        regions = df.groupby('email')['region'].agg(lambda x: ', '.join((sorted(set(filter(None, map(str, x))))))).reset_index(name='region')
-        parcel_number_with_cadastral = df.groupby('email')['parcel_number_with_cadastral'].agg(lambda x: ', '.join(sorted(set(filter(None, map(str, x)))))).reset_index(name='parcel_number_with_cadastral')
-
-        dfs = [created_and_assigned_to_user, carried_out_by_user, sections, parcel_number_with_cadastral, municipalities, regions]
-
-        for df in dfs:
-            df.sort_values("email", inplace=True)
-
-        result = merge_in_chunks(dfs, chunk_size=2)
-        
-        result['section_more'] = result['section'].apply(lambda x: truncate_text(x))
-        result['parcel_number_with_cadastral_more'] = result['parcel_number_with_cadastral'].apply(lambda x: truncate_text(x))
-        result = result.sort_values(by=['surveys_carried_out_by_user'], ascending=False).head(10)
-        result = result.fillna('')
-        return result.values.tolist()
-    return []
 
 
 def merge_in_chunks(dfs, chunk_size=2):
