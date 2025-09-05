@@ -70,7 +70,7 @@ def get_top_details(top_filter, start_date, end_date,municipality, section, parc
         SELECT
             e.email AS email,
             COUNT(*) AS parcels_assigned,
-            SUM(CASE WHEN p.status = 'Complété' THEN 1 ELSE 0 END) AS surveys_carried_out,
+            SUM(CASE WHEN p.status = 'Visitée(s)' THEN 1 ELSE 0 END) AS surveys_carried_out,
             GROUP_CONCAT(
                 DISTINCT p.section
                 ORDER BY p.section
