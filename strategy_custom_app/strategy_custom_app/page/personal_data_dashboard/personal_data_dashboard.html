@@ -1,207 +1,205 @@
-<div class="container mt-4">
-    <h2 class="text-center" style="margin-bottom: 60px;">{{__("Synthetic Data Dashboard")}}</h2>
+<div class="container-fluid">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <div class="row">
-        <!-- Date filter -->
-        <div class="h-100 d-flex align-items-center justify-content-center">
-            <div class="col-4 col-sm-4 col-lg-5">
-                <label>{{ __("Start Date") }}</label>
-                <div class="input-group date date-input datebox">
-                    <input id="start-date" class="form-control form-control-lg date-control" name="start-date"
-                        placeholder="Desired date" type="date">
-                </div>
-            </div>
-            <div class="col-4 col-sm-4 col-lg-5">
-                <label>{{ __("End Date") }}</label>
-                <div class="input-group date date-input datebox">
-                    <input id="end-date" class="form-control form-control-lg date-control" name="end-date"
-                        placeholder="Desired date" type="date">
-                </div>
-            </div>
-        </div>
+    <!-- SURVEY DASHBOARD TITLE FULL-WIDTH -->
+    <div class="dashboard-title my-4 w-100 text-center">
+        <h2>{{ __("Survey Dashboard") }}</h2>
     </div>
-    <br />
 
     <div class="row">
-        <div class="h-100 d-flex align-items-center justify-content-center">
-            <!-- Region select -->
-            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="select-container">
-                <label>{{ __("Region") }}</label>
-                <select id="filterRegion" class="form-control form-control-lg filterRegion filter-select-box"
-                    aria-label="Select category" placeholder="Region">
-                    <option value="">{{ __("Select Region") }}</option>                
-                </select>
+        <!-- LEFT COLUMN : FILTERS -->
+        <div class="col-lg-3 col-md-4">
+            <!-- Date Filters -->
+            <div class="row mb-3">
+                <div class="col-6">
+                    <label>{{ __("Start Date") }}</label>
+                    <input id="start-date" class="form-control form-control-lg date-control" type="date" placeholder="Desired date">
+                </div>
+                <div class="col-6">
+                    <label>{{ __("End Date") }}</label>
+                    <input id="end-date" class="form-control form-control-lg date-control" type="date" placeholder="Desired date">
+                </div>
             </div>
-            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
-                <label>{{ __("Municipality") }}</label>
-                <div id="multiselect-municipality-container" class="selected-option"></div>
-                <select id="multiSelectMunicpality" class="form-control form-control-lg filterRegion filter-select-box">
-                    <option value="">{{ __("Select Municipality") }}</option>                
-                </select>
-            </div>
-        </div>
-    </div>
-    <br />
-
-    <div class="row">
-        <div class="h-100 d-flex align-items-center justify-content-center">
-            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
-                <label>{{ __("Section") }}</label>
-                <div id="multiselect-section-container" class="selected-option"></div>
-                <div class="select-box select-box-section">
-                    <select id="multiSelectSection"
-                        class="form-control form-control-lg multiSelectTable filter-select-box">
-                        <option value="">{{ __("Select Section") }}</option>
+        
+            <!-- Row 2: Region & Municipality -->
+            <div class="row mb-3">
+                <div class="col-6">
+                    <label>{{ __("Region") }}</label>
+                    <select id="filterRegion" class="form-control form-control-lg filterRegion filter-select-box">
+                        <option value="">{{ __("Select Region") }}</option>
                     </select>
-                    <button class="refresh-btn" id="refreshSectionButton">↻</button>
                 </div>
-            </div>
-            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
-                <label>{{ __("Cadastral Parcel") }}</label>
-                <div id="multiselect-parcel-container" class="selected-option"></div>
-                <div class="select-box select-box-parcel">
-                    <select id="multiSelectParcel"
-                        class="form-control form-control-lg multiSelectTable filter-select-box">
-                        <option value="">{{ __("Select Parcel") }}</option>                    
+                <div class="col-6">
+                    <label>{{ __("Municipality") }}</label>
+                    <select id="multiSelectMunicpality" class="form-control form-control-lg filterRegion filter-select-box">
+                        <option value="">{{ __("Select Municipality") }}</option>
                     </select>
-                    <button class="refresh-btn" id="refreshParcelButton">↻</button>
                 </div>
             </div>
-        </div>
-    </div>
-    <br>
-    <div class="row">
-        <div class="h-100 d-flex align-items-center justify-content-center">
-            <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
-                <label>{{ __("SAID Email") }}</label>
-                <div id="multiselect-said-container" class="selected-option"></div>
-                <select id="multiSelectSaid" class="form-control form-control-lg multiSelectTable filter-select-box">
-                    <option value="">{{ __("Select Email of SAID") }}</option>  
+
+            <!-- Section -->
+            <label>{{ __("Section") }}</label>
+            <div id="multiselect-section-container" class="selected-option mb-1"></div>
+            <div class="select-box select-box-section mb-3">
+                <select id="multiSelectSection" class="form-control form-control-lg multiSelectTable filter-select-box">
+                    <option value="">{{ __("Select Section") }}</option>
                 </select>
+                <button class="refresh-btn" id="refreshSectionButton">↻</button>
+            </div>
+
+            <!-- Parcel -->
+            <label>{{ __("Cadastral Parcel") }}</label>
+            <div id="multiselect-parcel-container" class="selected-option mb-1"></div>
+            <div class="select-box select-box-parcel mb-3">
+                <select id="multiSelectParcel" class="form-control form-control-lg multiSelectTable filter-select-box">
+                    <option value="">{{ __("Select Parcel") }}</option>
+                </select>
+                <button class="refresh-btn" id="refreshParcelButton">↻</button>
+            </div>
+
+            <!-- SAID Email -->
+            <label>{{ __("SAID Email") }}</label>
+            <div id="multiselect-said-container" class="selected-option mb-1"></div>
+            <select id="multiSelectSaid" class="form-control form-control-lg multiSelectTable filter-select-box mb-3">
+                <option value="">{{ __("Select Email of SAID") }}</option>
+            </select>
+
+            <!-- Filter Buttons -->
+            <div class="filter-box mt-3">
+                <button id="applyFilter" class="filter-btn apply-filter w-100 mb-2">{{ __("Apply Filter") }}</button>
+                <button id="resetFilter" class="filter-btn w-100 mb-2">{{ __("Reset Filter") }}</button>
             </div>
         </div>
-    </div>
 
-    <div class="filter-box">
-        <button id="applyFilter" class="filter-btn apply-filter">{{ __("Apply Filter") }}</button>
-        <button id="resetFilter" class="filter-btn">{{ __("Reset Filter") }}</button>
-    </div>
-    <div id="summarySection" class="row mt-4">
-        <div class="col-12">
-            <div class="section-loader hidden">
-                <div class="loader-dialog">
-                    <p class="loader-text">{{ __("Please wait...") }}</p>
-                    <div class="spinner"></div>
-                    <p class="loader-subtext">{{ __("Preparing the synthetic data...") }}</p>
-                    <div class="loader-logos">
-                        <img src="https://portail.groupstrategy7.com/files/logo-1.png" alt="Logo 1">
-                        <img src="https://portail.groupstrategy7.com/files/logo-2.png" alt="Logo 2">
-                        <img src="https://portail.groupstrategy7.com/files/logo-3.png" alt="Logo 3">
+        <!-- RIGHT COLUMN : SUMMARY + TABLE -->
+        <div class="col-lg-9 col-md-8">
+            <!-- Summary Section -->
+            <div id="summarySection" class="mb-5">
+                <div class="section-loader hidden">
+                    <div class="loader-dialog">
+                        <p class="loader-text">{{ __("Please wait...") }}</p>
+                        <div class="spinner"></div>
+                        <p class="loader-subtext">{{ __("Preparing the synthetic data...") }}</p>
+                        <div class="loader-logos">
+                            <img src="https://portail.groupstrategy7.com/files/logo-1.png" alt="Logo 1">
+                            <img src="https://portail.groupstrategy7.com/files/logo-2.png" alt="Logo 2">
+                            <img src="https://portail.groupstrategy7.com/files/logo-3.png" alt="Logo 3">
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover">
-                    <thead class="custom-header">
-                        <tr>                            
-                            <th>{{ __("REGION") }}</th>
-                            <th>{{ __("MUNICIPALITY") }}</th>
-                            <th>{{ __("SAID") }}</th>
-                            <th>{{ __("TOTAL NUMBER OF SECTIONS") }}</th>
-                            <th>{{ __("TOTAL NUMBER OF SECTIONS ASSIGNED") }}</th>
-                            <th>{{ __("TOTAL NUMBER OF PARCELS") }}</th>
-                            <th>{{ __("TOTAL NUMBER OF PARCELS ASSIGNED ") }}</th>
-                            <th>{{ __("NUMBER OF PARCELS VISITED") }}</th>
-                            <th>{{ __("NUMBER OF PARCELS REMAINING TO VISIT") }}</th>
-                            <th>{{ __("NUMBER OF VISITS COMPLETED") }}</th>
-                            <th>{{ __("NUMBER OF ENTERPRISES IDENTIFIED") }}</th>
-                            <th>{{ __("NUMBER OF ENTERPRISES WITHOUT NCC") }}</th>
-                        </tr>
-                    </thead>
-                    <tbody id="summary-table"></tbody>
-                </table>
-            </div>
-            <div class="d-flex justify-content-between align-items-center mt-3" id="summary-pagination">
-                <div id="summary-result-info" class="text-muted"></div>
-                <ul class="pagination mb-0" id="summary-pagination-controls"></ul>
-            </div>
-            <div class="export-to-csv d-flex justify-content-end mt-2">
-                <button id="exportSummaryCsvBtn" class="btn export-csv-btn" title="Export summary data to CSV">
-                    <i class="fas fa-download"></i> {{ __("Export Summary to CSV") }}
-                </button>
-            </div>
-        </div>
-    </div>
-    <div class="col-4 col-sm-4 col-lg-5 boxcontainer" id="multiselect-container">
-        <label>{{ __("SAID") }}</label>
-        <div id="multiselect-said-name-container" class="selected-option"></div>
-        <div class="select-box select-box-said-name">
-            <select id="multiSelectSaidName" class="form-control form-control-lg multiSelectTable filter-select-box">
-                <option value="">{{ __("Select SAID") }}</option>                    
-            </select>
-        </div>
-    </div>
 
-    <div id="dataSection" class="row mt-4">
-        <div class="col-12">
-            <h2 id="personal-data-dashboard" class="text-center" style="margin-bottom: 24px;">
-                {{ __("Personal Data Dashboard") }}
-            </h2>
-            <p id="selected-said-names" class="text-center" style="font-size: 20px; font-weight: 400; margin-bottom: 24px;"></p>            
-        </div>
-        <br>
-        <div class="col-12">
-            <div class="section-loader">
-                <div class="loader-dialog">
-                    <p class="loader-text">{{ __("Please wait...") }}</p>
-                  <div class="spinner"></div>
-                  <p class="loader-subtext">{{ __("Preparing the data...") }}</p>
-              
-                  <!-- Logos -->
-                  <div class="loader-logos">
-                    <img src="https://portail.groupstrategy7.com/files/logo-1.png" alt="Logo 1">
-                    <img src="https://portail.groupstrategy7.com/files/logo-2.png" alt="Logo 2">
-                    <img src="https://portail.groupstrategy7.com/files/logo-3.png" alt="Logo 3">
-                  </div>
+                <div class="export-to-csv d-flex justify-content-start mb-2">
+                    <button id="exportSummaryCsvBtn" class="btn export-csv-btn" title="Export summary data to CSV">
+                        <i class="fas fa-download"></i> {{ __("Export Summary to CSV") }}
+                    </button>
                 </div>
-              </div>
 
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover">
-                    <thead class="custom-header">
-                        <tr>
-                            <th>{{ __("ENTERPRISE") }}</th>
-                            <th>{{ __("REGION") }}</th>
-                            <th>{{ __("COMMUNE") }}</th>
-                            <th>{{ __("SAID") }}</th>
-                            <th>{{ __("NAME OF SAID") }}</th>
-                            <th>{{ __("SECTION") }}</th>
-                            <th>{{ __("PLOT") }}</th>
-                            <th>{{ __("NCC") }}</th>
-                            <th>{{ __("COMPANY NAME OR SURNAME AND FIRST NAMES") }}</th>
-                            <th>{{ __("LEGAL STATUS") }}</th>
-                            <th class="address-column">{{ __("LOCATION / GEOGRAPHICAL ADDRESS") }}</th>
-                            <th class ="activities-column">{{ __("ACTIVITIES") }}</th>
-                            <th>{{ __("CONTACT") }}</th>
-                            <th>{{ __("E-MAIL") }}</th>
-                            <th>{{ __("IDUFICI") }}</th>
-                            <th>{{ __("DATE OF VISIT") }}</th>
-                            <th>{{ __("REASON FOR REJECTION") }}</th>
-                        </tr>
-                    </thead>
-                    <tbody id="data-table"></tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="custom-header">
+                            <tr>
+                                <th>{{ __("REGION") }}</th>
+                                <th>{{ __("MUNICIPALITY") }}</th>
+                                <th>{{ __("SAID") }}</th>
+                                <th>{{ __("TOTAL NUMBER OF SECTIONS") }}</th>
+                                <th>{{ __("TOTAL NUMBER OF SECTIONS ASSIGNED") }}</th>
+                                <th>{{ __("TOTAL NUMBER OF PARCELS") }}</th>
+                                <th>{{ __("TOTAL NUMBER OF PARCELS ASSIGNED ") }}</th>
+                                <th>{{ __("NUMBER OF PARCELS VISITED") }}</th>
+                                <th>{{ __("NUMBER OF PARCELS REMAINING TO VISIT") }}</th>
+                                <th>{{ __("NUMBER OF VISITS COMPLETED") }}</th>
+                                <th>{{ __("NUMBER OF ENTERPRISES IDENTIFIED") }}</th>
+                                <th>{{ __("NUMBER OF ENTERPRISES WITHOUT NCC") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-table"></tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3" id="summary-pagination">
+                    <div id="summary-result-info" class="text-muted"></div>
+                    <ul class="pagination mb-0" id="summary-pagination-controls"></ul>
+                </div>
             </div>
-            <div class="d-flex justify-content-between align-items-center mt-3" id="pagination">
-                <div id="result-info" class="text-muted"></div>
-                <ul class="pagination mb-0" id="pagination-controls"></ul>
+        </div>
+    </div>
+
+    <!-- PERSONAL DATA DASHBOARD TITLE FULL-WIDTH -->
+    <div class="dashboard-title my-4 w-100 text-center">
+        <h2>{{ __("Personal Data Dashboard") }}</h2>
+        <p id="selected-said-names" class="text-center" style="font-size: 20px; font-weight: 400;"></p>
+    </div>
+    
+
+    <div class="row">
+
+        <!-- LEFT COLUMN : SAID FILTER -->
+        <div class="col-lg-3 col-md-4">
+            <br><br><br><br>
+            <label>{{ __("SAID") }}</label>
+            <div id="multiselect-said-name-container" class="selected-option mb-1"></div>
+            <div class="select-box select-box-said-name mb-3">
+                <select id="multiSelectSaidName" class="form-control form-control-lg multiSelectTable filter-select-box">
+                    <option value="">{{ __("Select SAID") }}</option>
+                </select>
             </div>
-            <div class="export-to-csv d-flex justify-content-end mt-2">
-                <button id="exportCsvBtn" class="btn export-csv-btn" title="Export all data to CSV">
-                    <i class="fas fa-download"></i> {{ __("Export to CSV") }}
-                </button>
+        </div>
+
+        <!-- RIGHT COLUMN : DATA TABLE -->
+        <div class="col-lg-9 col-md-8">
+            <div id="dataSection">
+                
+
+                <div class="section-loader">
+                    <div class="loader-dialog">
+                        <p class="loader-text">{{ __("Please wait...") }}</p>
+                        <div class="spinner"></div>
+                        <p class="loader-subtext">{{ __("Preparing the data...") }}</p>
+                        <div class="loader-logos">
+                            <img src="https://portail.groupstrategy7.com/files/logo-1.png" alt="Logo 1">
+                            <img src="https://portail.groupstrategy7.com/files/logo-2.png" alt="Logo 2">
+                            <img src="https://portail.groupstrategy7.com/files/logo-3.png" alt="Logo 3">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="export-to-csv d-flex justify-content-start mb-2">
+                    <button id="exportCsvBtn" class="btn export-csv-btn" title="Export all data to CSV">
+                        <i class="fas fa-download"></i> {{ __("Export to CSV") }}
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="custom-header">
+                            <tr>
+                                <th>{{ __("ENTERPRISE") }}</th>
+                                <th>{{ __("REGION") }}</th>
+                                <th>{{ __("COMMUNE") }}</th>
+                                <th>{{ __("SAID") }}</th>
+                                <th>{{ __("NAME OF SAID") }}</th>
+                                <th>{{ __("SECTION") }}</th>
+                                <th>{{ __("PLOT") }}</th>
+                                <th>{{ __("NCC") }}</th>
+                                <th>{{ __("COMPANY NAME OR SURNAME AND FIRST NAMES") }}</th>
+                                <th>{{ __("LEGAL STATUS") }}</th>
+                                <th class="address-column">{{ __("LOCATION / GEOGRAPHICAL ADDRESS") }}</th>
+                                <th class="activities-column">{{ __("ACTIVITIES") }}</th>
+                                <th>{{ __("CONTACT") }}</th>
+                                <th>{{ __("E-MAIL") }}</th>
+                                <th>{{ __("IDUFICI") }}</th>
+                                <th>{{ __("DATE OF VISIT") }}</th>
+                                <th>{{ __("REASON FOR REJECTION") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table"></tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3" id="pagination">
+                    <div id="result-info" class="text-muted"></div>
+                    <ul class="pagination mb-0" id="pagination-controls"></ul>
+                </div>
             </div>
-            
         </div>
     </div>
 </div>
