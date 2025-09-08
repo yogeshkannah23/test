@@ -340,7 +340,7 @@ def get_cadastral_parcels_by_user():
     region = args.get("region")
 
     if not user:
-        return []
+        return {}
 
     if user == "Administrator":
         assigned_parcel_names_data = frappe.db.sql("""
@@ -354,7 +354,7 @@ def get_cadastral_parcels_by_user():
     assigned_parcel_names = [row[0] for row in assigned_parcel_names_data]
 
     if not assigned_parcel_names and user != "Administrator":
-        return []
+        return {}
 
     
     where_clauses = ["name IN %(names)s"]
@@ -389,7 +389,7 @@ def get_cadastral_parcels_by_user():
 
     assigned_data = frappe.db.sql(parcel_query, query_params, as_list=True)
     if not assigned_data:
-        return []
+        return {}
 
     result_columns = fields if fields != ["*"] else all_columns
     assigned_df = pd.DataFrame(assigned_data, columns=result_columns)
@@ -414,6 +414,7 @@ def get_cadastral_parcels_by_user():
     elif visited_flag == "false":
         assigned_df = assigned_df[assigned_df["__is_visited"] == False].copy()
 
+    total_count = len(assigned_df)
     # pagination
     if limit_page_length is not None:
         assigned_df = assigned_df.iloc[limit_start : limit_start + limit_page_length]
@@ -464,5 +465,7 @@ def get_cadastral_parcels_by_user():
         assigned_df["attachments"] = [[] for _ in range(len(assigned_df))]
 
 
-    return assigned_df.to_dict(orient="records")
-
+    return {
+        "total_count": total_count,
+        "data": assigned_df.to_dict(orient="records")
+    }

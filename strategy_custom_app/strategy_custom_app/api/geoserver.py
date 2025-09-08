@@ -125,7 +125,7 @@ def get_request(region, data, municipality):
             "survey": get_coordinate_json(coordinates),
             "longitude": longitude,
             "latitude": latitude,
-            "status": "À faire",
+            "status": "À Visiter",
             "created_datetime":datetime.now(),
             "region": region,
             "municipality": municipality,
