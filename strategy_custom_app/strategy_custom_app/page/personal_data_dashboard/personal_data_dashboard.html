@@ -2,7 +2,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <!-- SURVEY DASHBOARD TITLE FULL-WIDTH -->
     <div class="dashboard-title my-4 w-100 text-center">
-        <h2>{{ __("Survey Dashboard") }}</h2>
+        <h2>{{ __("Synthetic Data Dashboard") }}</h2>
     </div>
 
     <div class="row">
@@ -21,19 +21,17 @@
             </div>
         
             <!-- Row 2: Region & Municipality -->
-            <div class="row mb-3">
-                <div class="col-6">
-                    <label>{{ __("Region") }}</label>
-                    <select id="filterRegion" class="form-control form-control-lg filterRegion filter-select-box">
-                        <option value="">{{ __("Select Region") }}</option>
-                    </select>
-                </div>
-                <div class="col-6">
-                    <label>{{ __("Municipality") }}</label>
-                    <select id="multiSelectMunicpality" class="form-control form-control-lg filterRegion filter-select-box">
-                        <option value="">{{ __("Select Municipality") }}</option>
-                    </select>
-                </div>
+            <label>{{ __("Region") }}</label>
+            <select id="filterRegion" class="form-control form-control-lg filterRegion filter-select-box">
+                <option value="">{{ __("Select Region") }}</option>
+            </select>
+
+            <label>{{ __("Municipality") }}</label>
+            <div id="multiselect-municipality-container" class="selected-option mb-1"></div>
+            <div class="select-box select-box-section mb-3">
+                <select id="multiSelectMunicpality" class="form-control form-control-lg multiSelectTable filter-select-box">
+                    <option value="">{{ __("Select Municipality") }}</option>
+                </select>
             </div>
 
             <!-- Section -->
