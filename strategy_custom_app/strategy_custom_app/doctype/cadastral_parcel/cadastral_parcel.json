@@ -124,7 +124,6 @@
   {
    "fieldname": "status",
    "fieldtype": "Select",
-   "hidden": 1,
    "label": "Cadastral Parcel Status",
    "options": "\u00c0 Visiter\nVisit\u00e9e(s)",
    "translatable": 1
