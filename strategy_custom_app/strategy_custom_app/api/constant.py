@@ -66,11 +66,28 @@ def create_doc(doctype, detail):
                 df.reqd = 0
                 doc.insert()
                 df.reqd = original_reqd
+                
             else:
                 doc.insert()
         else:
             doc.insert()
         frappe.db.commit()
+        if doctype == "Enterprise":
+            if frappe.db.exists("Cadastral Parcel", doc.cadastral_parent):
+                    frappe.db.set_value(
+                        "Cadastral Parcel",
+                        doc.cadastral_parent,
+                        "status",
+                        "Visitée(s)"
+                    )
+        elif doctype == "Enterprise Identification":
+            if frappe.db.exists("Cadastral Parcel", doc.cadastral_parent):
+                    frappe.db.set_value(
+                        "Cadastral Parcel",
+                        doc.cadastral_parent,
+                        "status",
+                        "Visitée(s)"
+                    )
         return doc
     except InvalidPhoneNumberError as e:
         raise Exception(_(str(e)))
