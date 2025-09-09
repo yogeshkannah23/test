@@ -221,8 +221,9 @@ def get_cadastral_parcel_user_activity(user):
             "conducted": 0,
             "visited": 0
         }
-    
-    conducted = enterprise_df[enterprise_df["cadastral_parent"].isin(assigned_df["parcel"])].shape[0]
+    assigned_enterprise = enterprise_df[enterprise_df["cadastral_parent"].isin(assigned_df["parcel"])].shape[0] 
+    assigned_idn_id = idn_df[idn_df["cadastral_parent"].isin(assigned_df["parcel"])].shape[0]
+    conducted = assigned_enterprise + assigned_idn_id
 
     visited_parcels = pd.concat([
         enterprise_df[["cadastral_parent"]],
