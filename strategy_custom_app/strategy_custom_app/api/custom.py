@@ -378,20 +378,33 @@ def get_cadastral_parcels_by_user():
         return {}
 
     
-    where_clauses = ["name IN %(names)s"]
-    query_params = {"names": tuple(assigned_parcel_names)}
-
+    where_clauses = []
+    sql_params = []
+    where_clauses.append("name IN ({})".format(", ".join(["%s"] * len(assigned_parcel_names))))
+    sql_params.extend(assigned_parcel_names)
     if filters:
         if isinstance(filters, list):
             for i, f in enumerate(filters):
                 if isinstance(f, list) and len(f) == 3:
                     field, operator, value = f
-                    where_clauses.append(f"{field} {operator} %(f{i})s")
-                    query_params[f"f{i}"] = value
+                    op_lwr = operator.lower()
+                    if op_lwr == "in":
+                        if not value:
+                            where_clauses.append("1=0")
+                        else:
+                            where_clauses.append(f"{field} IN ({', '.join(['%s'] * len(value))})")
+                            sql_params.extend(value)
+                    elif op_lwr == "between":
+                        if isinstance(value, (list, tuple)) and len(value) == 2:
+                            where_clauses.append(f"DATE({field}) BETWEEN %s AND %s")
+                            sql_params.extend(value)
+                    else:
+                        where_clauses.append(f"{field} {operator} %s")
+                        sql_params.append(value)
         elif isinstance(filters, dict):
             for key, val in filters.items():
-                where_clauses.append(f"{key} = %(f_{key})s")
-                query_params[f"f_{key}"] = val
+                where_clauses.append(f"{key} = %s")
+                sql_params.append(val)
 
     where_clause = " AND ".join(where_clauses)
 
@@ -405,10 +418,9 @@ def get_cadastral_parcels_by_user():
         SELECT {select_fields}
         FROM `tabCadastral Parcel`
         WHERE {where_clause}
-        ORDER BY {order_by}
     """
 
-    assigned_data = frappe.db.sql(parcel_query, query_params, as_list=True)
+    assigned_data = frappe.db.sql(parcel_query, sql_params, as_list=True)
     if not assigned_data:
         return {}
 
