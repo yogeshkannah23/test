@@ -9,6 +9,7 @@ from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
 import json
 import pandas as pd
+from frappe import _ 
 
 
 from strategy_custom_app.strategy_custom_app.api.constant import get_address
@@ -46,8 +47,7 @@ class CadastralParcel(Document):
     def before_insert(self):
         exist_cp = frappe.db.exists("Cadastral Parcel", {"cadastral_parcel": self.cadastral_parcel})
         if exist_cp:
-            frappe.throw(f"The Cadastral Parcel {self.cadastral_parcel} already exists in {exist_cp}.")
-		
+            frappe.throw(_("The Cadastral Parcel {0} already exists in {1}.").format(self.cadastral_parent,exist_cp))		
 
 def short_set_details(args):
     self = args['self']
