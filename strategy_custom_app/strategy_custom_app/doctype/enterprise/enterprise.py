@@ -348,3 +348,73 @@ def export_enterprise_geojson(filters=None):
     }
 
     return geojson
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def search_cadastral_parcel(doctype, txt, searchfield, start, page_len, filters):
+    return frappe.db.sql("""
+        SELECT name
+        FROM `tabCadastral Parcel`
+        WHERE name LIKE %s
+        ORDER BY creation DESC
+        LIMIT %s OFFSET %s
+    """, ("%" + txt + "%", page_len, start))
+
+
+@frappe.whitelist()
+def search_enterprises_by_parcel(txt="", limit=10, cadastral_parcel=None):
+    return frappe.get_all(
+        "Enterprise",
+        fields=["name"],
+        limit=limit,
+        or_filters={"name": ["like", f"%{txt}%"]}
+    )
+
+@frappe.whitelist()
+def process_enterprise_attachment(enterprise_names, action, cadastral_parcel=None):
+    if isinstance(enterprise_names, str):
+        try:
+            enterprise_names = json.loads(enterprise_names)
+        except Exception:
+            enterprise_names = enterprise_names.split(",")
+
+    if not enterprise_names:
+        frappe.throw(_("No enterprises selected."))
+
+    if action == "Detach":
+        for ent in enterprise_names:
+            ent = ent.strip()
+            if not ent:
+                continue
+            if frappe.db.exists("Enterprise", ent):
+                frappe.db.set_value("Enterprise",ent,
+                    {
+                    "cadastral_parent": None,
+                    "modified_by": frappe.session.user,
+                    "modified": frappe.utils.now()
+                    },
+                    update_modified=False
+                )
+    elif action == "Attach":
+        if not cadastral_parcel:
+            frappe.throw(_("Cadastral Parcel is required when attaching with enterprise."))
+        if not frappe.db.exists("Cadastral Parcel", cadastral_parcel):
+            frappe.throw(_("Cadastral Parcel '{0}' not found.").format(cadastral_parcel))
+        for ent in enterprise_names:
+            ent = ent.strip()
+            if not ent:
+                continue
+            if frappe.db.exists("Enterprise", ent):
+                frappe.db.set_value("Enterprise",ent,
+                    {
+                    "cadastral_parent": cadastral_parcel,
+                    "modified_by": frappe.session.user,
+                    "modified": frappe.utils.now()
+                    },
+                    update_modified=False
+                )
+    else:
+        frappe.throw(_("Invalid action: {0}. Allowed values are 'Attach' or 'Detach'.").format(action))
+    return {"status": "success", "action": action, "enterprises": enterprise_names}
+    
