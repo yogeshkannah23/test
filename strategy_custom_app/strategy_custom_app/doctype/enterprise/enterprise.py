@@ -354,7 +354,7 @@ def export_enterprise_geojson(filters=None):
 @frappe.validate_and_sanitize_search_inputs
 def search_cadastral_parcel(doctype, txt, searchfield, start, page_len, filters):
     return frappe.db.sql("""
-        SELECT name
+        SELECT name, cadastral_parcel
         FROM `tabCadastral Parcel`
         WHERE name LIKE %s
         ORDER BY creation DESC

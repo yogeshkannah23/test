@@ -107,14 +107,16 @@ function handle_attach_detach(listview) {
     selected_html += `<thead>
                         <tr>
                             <th>${__('ID')}</th>
+                            <th>${__('Cadastral Parent')}</th>
                             <th>${__('Cadastral Parcel')}</th>
                         </tr>
-                        </thead><tbody>`;
-    
+                    </thead><tbody>`;
+
     selected_items.forEach(function(item) {
         selected_html += `<tr>
             <td>${item.name}</td>
             <td>${item.cadastral_parent || ''}</td>
+            <td>${item.cadastral_parcel || ''}</td>
         </tr>`;
     });
     

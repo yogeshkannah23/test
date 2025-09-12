@@ -104,16 +104,18 @@ function handle_attach_detach_identification(listview) {
                 let selected_html = '<div class="table-responsive">';
                 selected_html += '<table class="table table-bordered">';
                 selected_html += `<thead>
-                                <tr>
-                                    <th>${__('ID')}</th>
-                                    <th>${__('Cadastral Parcel')}</th>
-                                </tr>
-                              </thead><tbody>`;
-
+                                    <tr>
+                                        <th>${__('ID')}</th>
+                                        <th>${__('Cadastral Parent')}</th>
+                                        <th>${__('Cadastral Parcel')}</th>
+                                    </tr>
+                                  </thead><tbody>`;
+                
                 r.message.forEach(function(item) {
                     selected_html += `<tr>
                         <td>${item.name}</td>
                         <td>${item.cadastral_parent || ''}</td>
+                        <td>${item.cadastral_parcel || ''}</td>
                     </tr>`;
                 });
 
