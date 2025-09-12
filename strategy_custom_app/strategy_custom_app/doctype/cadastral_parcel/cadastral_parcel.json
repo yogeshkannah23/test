@@ -298,7 +298,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-09-05 06:27:55.988783",
+ "modified": "2025-09-12 07:34:32.960874",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Cadastral Parcel",
@@ -329,6 +329,7 @@
   }
  ],
  "row_format": "Dynamic",
+ "search_fields": "cadastral_parcel",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [

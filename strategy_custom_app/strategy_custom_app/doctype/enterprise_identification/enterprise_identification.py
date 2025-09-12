@@ -105,8 +105,19 @@ def get_cadastral_parents(identification_names):
 
     result = []
     for name in identification_names:
-        cp = frappe.db.get_value("Enterprise Identification", name, "cadastral_parent")
-        result.append({"name": name, "cadastral_parent": cp})
+        cadastral_parent = frappe.db.get_value(
+            "Enterprise Identification", name, "cadastral_parent"
+        )
+        cadastral_parcel = None
+        if cadastral_parent:
+            cadastral_parcel = frappe.db.get_value(
+                "Cadastral Parcel", cadastral_parent, "cadastral_parcel"
+            )
+        result.append({
+            "name": name,
+            "cadastral_parent": cadastral_parent,
+            "cadastral_parcel": cadastral_parcel
+        })
     return result
 
 
