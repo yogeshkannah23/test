@@ -503,3 +503,33 @@ def get_cadastral_parcels_by_user():
         "data": assigned_df.to_dict(orient="records")
     }
 
+@frappe.whitelist()
+def get_section_by_current_user():
+    user = frappe.session.user
+    parcels_data = frappe.db.sql("""
+        SELECT name, region , section FROM `tabCadastral Parcel`
+    """, as_list=True)
+    parcels_df = pd.DataFrame(parcels_data, columns=["parcel", "region","section"])
+    if user == "Administrator":
+        assigned_df = parcels_df.copy()
+    else:
+        email_parcels = frappe.db.sql("""
+            SELECT parent FROM `tabCadastral Emails`
+            WHERE email = %s
+        """, (user,), as_list=True)
+
+        email_df = pd.DataFrame(email_parcels, columns=["parcel"])
+        assigned_df = parcels_df[parcels_df["parcel"].isin(email_df["parcel"])].copy()
+
+    if assigned_df.empty:
+        return {}
+    region_sections = {}
+    for region, group in assigned_df.groupby("region"):
+        sections_list = group["section"].dropna().tolist()  
+        region_sections[region] = sorted(list(set(sections_list)))
+
+    return region_sections
+    
+
+    
+
