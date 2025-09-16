@@ -47,7 +47,7 @@ class CadastralParcel(Document):
     def before_insert(self):
         exist_cp = frappe.db.exists("Cadastral Parcel", {"cadastral_parcel": self.cadastral_parcel})
         if exist_cp:
-            frappe.throw(_("The Cadastral Parcel {0} already exists in {1}.").format(self.cadastral_parent,exist_cp))		
+            frappe.throw(_("The Cadastral Parcel {0} already exists in {1}.").format(self.cadastral_parcel,exist_cp))		
 
 def short_set_details(args):
     self = args['self']
