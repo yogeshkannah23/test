@@ -2,7 +2,7 @@ import frappe
 import os
 import requests
 import urllib.parse
-
+from shapely.geometry import shape
 from requests.auth import HTTPBasicAuth
 from strategy_custom_app.strategy_custom_app.api import url as URL
 from pyproj import Transformer
@@ -139,3 +139,105 @@ def get_cadastral(prop, code, num_parcel):
     if parcel_val and code_val:
         return f"{parcel_val} {code_val}"
     return parcel_val or code_val
+
+
+@frappe.whitelist()
+def load_municipality_data(region_name: str):
+    """Fetch municipality data dynamically based on mapping fields"""
+    municipality = frappe.get_value(
+        "Municipality",
+        filters={"region": region_name},
+        fieldname=["name", "section", "lots", "geom", "ilots", "num_parcel"],
+        as_dict=True
+    )
+    if not municipality:
+        frappe.throw(f"No municipality found for region {region_name}")
+
+    cache = frappe.cache()
+    cache_key = f"municipality:{municipality.name}"
+    cached = cache.get_value(cache_key)
+    if cached:
+        return frappe.parse_json(cached)
+
+    # Build dynamic propertyName string
+    property_names = ",".join(
+        f for f in [
+            municipality.geom,
+            municipality.section,
+            municipality.lots,
+            municipality.ilots,
+            municipality.num_parcel
+        ] if f
+    )
+
+    # Fetch GeoServer layer
+    layer_name = frappe.db.get_value("Municipality", municipality.name, "geoserver_layer_name")
+    if not layer_name:
+        frappe.throw(f"GeoServer layer not found for {municipality.name}")
+
+    workspace, layer = layer_name.split(":")
+    wfs_url = f"{GEO_SERVER_URL}/geoserver/{workspace}/ows"
+
+    params = {
+        "service": "WFS",
+        "version": "1.1.0",
+        "request": "GetFeature",
+        "typeName": layer_name,
+        "outputFormat": "application/json",
+        "srsName": "EPSG:4326",
+        "propertyName": property_names
+    }
+
+    try:
+        resp = requests.get(wfs_url, params=params, timeout=60)
+        resp.raise_for_status()
+        geojson = resp.json()
+
+        result = {
+            "municipality": {"name": municipality.name, "bbox": geojson.get("bbox")},
+            "sections": {},
+            "parcels": {},
+        }
+
+        for feat in geojson.get("features", []):
+            sec = feat["properties"].get(municipality.section)
+            parcel = feat["properties"].get(municipality.num_parcel)
+            geom_data = feat.get("geometry")
+            if geom_data is None:
+                # Skip this feature or log it for debugging
+                # frappe.log_error(f"Missing geometry for feature: {feat}", "Geoserver Layer Error")
+                continue
+
+            geom = shape(geom_data)
+
+            if sec:
+                bbox = list(geom.bounds)
+                if sec not in result["sections"]:
+                    result["sections"][sec] = {"bbox": bbox}
+                else:
+                    old = result["sections"][sec]["bbox"]
+                    result["sections"][sec]["bbox"] = [
+                        min(old[0], bbox[0]),
+                        min(old[1], bbox[1]),
+                        max(old[2], bbox[2]),
+                        max(old[3], bbox[3]),
+                    ]
+
+            if parcel:
+                centroid = geom.centroid
+                
+                if sec not in result["parcels"]:
+                    result["parcels"][sec] = {}
+                    
+                result["parcels"][sec][parcel] = {
+                    "lat": centroid.y,
+                    "lng": centroid.x,
+                    "section": sec
+                }
+
+    except Exception:
+        frappe.log_error(frappe.get_traceback(), "GeoServer WFS fetch failed")
+        frappe.throw("Unable to fetch municipality data")
+
+    cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
+    return result
