@@ -1,0 +1,239 @@
+<div class="container-fluid">
+    <div class="row">
+        <!-- LEFT FILTER PANEL -->
+        <div class="col-lg-3 col-md-3 filter-panel border-end">
+            <!-- Select Dropdown -->
+            <div class="row mb-3 filter-layout">
+                <div class="col-12">
+                    <select id="filterThematicMap" class="form-control form-control-lg filter-select-box">
+                        <option value="survey_status">{{ __("Status of Electronic Census Surveys") }}</option>
+                        <option value="parcel_status">{{ __("Cadastral Parcel Status") }}</option>
+                        <option value="enterprise_surveys">{{ __("Enterprise Surveys") }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="title-divider">
+
+            <!-- Results Counter -->
+            <div class="row mb-3 filter-layout">
+                <div class="col-12">
+                    <p id="results-counter">0 {{ __("Results") }}</p>
+                </div>
+            </div>
+
+            <hr class="title-divider">
+
+            <!-- Apply/Reset Buttons -->
+            <div class="filter-box">
+                <button id="applyFilter" class="filter-btn apply-filter">{{ __("Apply Filter") }}</button>
+                <button id="resetFilter" class="filter-btn">{{ __("Reset Filter") }}</button>
+            </div>
+
+            <hr class="title-divider">
+
+            <!-- Date Filters -->
+            <div class="row mb-3 d-flex">
+                <div class="col-6 pe-1"> <!-- pe-1 = small padding-right -->
+                    <label>{{ __("Start Date") }}</label>
+                    <input id="start-date" class="form-control form-control-sm date-control" type="date" value="2025-01-01">
+                </div>
+                <div class="col-6 ps-1"> <!-- ps-1 = small padding-left -->
+                    <label>{{ __("End Date") }}</label>
+                    <input id="end-date" class="form-control form-control-sm date-control" type="date" value="2025-09-30">
+                </div>
+            </div>
+            <!-- Location Filters -->
+            <div class="row mb-3 filter-layout">
+                <div class="col-12">
+                    <label>{{ __("Region") }}</label>
+                    <select id="filterRegion" class="form-control form-control-lg filter-select-box">
+                        <option value="">{{ __("Select Region") }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mb-3 filter-layout">
+                <div class="col-12">
+                    <label>{{ __("Municipality") }}</label>
+                    <div id="multiselect-municipality-container" class="selected-option"></div>
+                    <select id="multiSelectMunicipality" class="form-control form-control-lg filter-select-box">
+                        <option value="">{{ __("Select Municipality") }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mb-3 filter-layout">
+                <div class="col-12">
+                    <label>{{ __("Section") }}</label>
+                    <div id="multiselect-section-container" class="selected-option"></div>
+                    <div class="select-box">
+                        <select id="multiSelectSection" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Section") }}</option>
+                        </select>
+                        <button class="refresh-btn" id="refreshSectionButton">&#8635;</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4 filter-layout">
+                <div class="col-12">
+                    <label>{{ __("Cadastral Parcel") }}</label>
+                    <div id="multiselect-parcel-container" class="selected-option"></div>
+                    <div class="select-box">
+                        <select id="multiSelectParcel" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Parcel") }}</option>
+                        </select>
+                        <button class="refresh-btn" id="refreshParcelButton">&#8635;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Filters -->
+            <div class="row mb-4 filter-layout">
+                <div class="col-12">
+                    <label>{{ __("Cadastral Parcel Status") }}</label>
+                    <div id="multiselect-parcel-status-container" class="selected-option"></div>
+                    <select id="multiSelectParcelStatus" class="form-control form-control-lg filter-select-box">
+                        <option value="">{{ __("Select Parcel Status") }}</option>
+                        <option value="À Visiter">{{ __("To Visit") }}</option>
+                        <option value="Visitée(s)">{{ __("Visited") }}</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row mb-4 filter-layout">
+                <div class="col-12">
+                    <label>{{ __("Assigned") }}</label>
+                    <div id="multiselect-assigned-container" class="selected-option"></div>
+                    <select id="multiSelectAssigned" class="form-control form-control-lg filter-select-box">
+                        <option value="">{{ __("Select Assigned") }}</option>
+                        <option value="Yes">{{ __("Yes") }}</option>
+                        <option value="No">{{ __("No") }}</option>
+                    </select>
+                </div>
+            </div>
+            
+            <hr class="title-divider">
+
+            <!-- Survey Options -->
+            <div class="row mb-4 filter-layout">
+                <div class="col-12">
+                    <label class="form-label">{{ __("Economic activity census surveys") }}</label><br>
+                    <label>
+                        <input type="checkbox" name="enterprise_identification" id="enterpriseIdentification" value="yes">
+                        {{ __("Enterprise Identification") }}
+                    </label><br>
+                    <label>
+                        <input type="checkbox" name="enterprise_control" id="enterpriseControl" value="yes">
+                        {{ __("Enterprise Control") }}
+                    </label>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <label class="form-label">{{ __("Absence of economic activity on the cadastral parcel") }}</label><br>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="no_activity_yes" id="noActivityYes" value="yes">
+                        <label class="form-check-label">{{ __("Yes") }}</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="no_activity_no" id="noActivityNo" value="no">
+                        <label class="form-check-label">{{ __("No") }}</label>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <label>{{ __("Status of Enterprise") }}</label>
+                    <div class="select-box">
+                        <select id="enterpriseStatus" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Status") }}</option>
+                            <option value="pending_verification">{{ __("Pending Verification") }}</option>
+                            <option value="pending_supervisor_approval">{{ __("Pending Supervisor Approval") }}</option>
+                            <option value="rejected_supervisor">{{ __("Rejected by Supervisor") }}</option>
+                            <option value="rejected_said_manager">{{ __("Rejected by SAID Manager") }}</option>
+                            <option value="pending_said_approval">{{ __("Pending SAID Manager Approval") }}</option>
+                            <option value="submitted">{{ __("Submitted") }}</option>
+                        </select>
+                        <!-- <button class="refresh-btn" id="refreshEnterpriseStatusButton">&#8635;</button> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT MAP PANEL -->
+        <div class="col-lg-9 col-md-9">
+            <div class="my-section" id="dataSection">
+                <div class="section-content">
+                    <!-- Map Container -->
+                    <div id="thematic-map-container" style="height: 600px; width: 100%; position: relative;">
+                        <!-- Map will be rendered here -->
+                        <div id="cadastral-map" style="height: 100%; width: 100%;"></div>
+                        
+                        <!-- Map Loading Overlay -->
+                        <div id="map-loading" class="map-loader hidden">
+                            <div class="loader-dialog">
+                                <p class="loader-text">{{ __("Loading map data...") }}</p>
+                                <div class="spinner"></div>
+                                <p class="loader-subtext">{{ __("Fetching cadastral information...") }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map Legend -->
+                    <div class="map-legend p-3 border-top">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <h6>{{ __("Legend") }}</h6>
+                                <div class="legend-items d-flex flex-wrap">
+                                    <div class="legend-item me-3 mb-2">
+                                        <span class="legend-color" style="background-color: #28a745;"></span>
+                                        <span class="legend-text">{{ __("Visited Parcels") }}</span>
+                                    </div>
+                                    <div class="legend-item me-3 mb-2">
+                                        <span class="legend-color" style="background-color: #ffc107;"></span>
+                                        <span class="legend-text">{{ __("To Visit") }}</span>
+                                    </div>
+                                    <div class="legend-item me-3 mb-2">
+                                        <span class="legend-color" style="background-color: #6c757d;"></span>
+                                        <span class="legend-text">{{ __("No Economic Activity") }}</span>
+                                    </div>
+                                    <div class="legend-item me-3 mb-2">
+                                        <span class="legend-color marker-orange"></span>
+                                        <span class="legend-text">{{ __("Pending Approval") }}</span>
+                                    </div>
+                                    <div class="legend-item me-3 mb-2">
+                                        <span class="legend-color marker-red"></span>
+                                        <span class="legend-text">{{ __("Rejected/Submitted") }}</span>
+                                    </div>
+                                    <div class="legend-item me-3 mb-2">
+                                        <span class="legend-color marker-grey"></span>
+                                        <span class="legend-text">{{ __("Pending Verification") }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Table Wrapper -->
+                    <div class="p-3 m-3 text-center summary-table-wrapper">
+                        <!-- Summary content will be dynamically loaded here -->
+                    </div>
+
+                    <!-- Section Loader -->
+                    <div class="section-loader hidden">
+                        <div class="loader-dialog">
+                            <p class="loader-text">{{ __("Please wait...") }}</p>
+                            <div class="spinner"></div>
+                            <p class="loader-subtext">{{ __("Getting data from the Region...") }}</p>
+                            <div class="loader-logos">
+                                <img src="https://portail.groupstrategy7.com/files/logo-1.png" alt="Logo 1">
+                                <img src="https://portail.groupstrategy7.com/files/logo-2.png" alt="Logo 2">
+                                <img src="https://portail.groupstrategy7.com/files/logo-3.png" alt="Logo 3">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
