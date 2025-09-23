@@ -1,5 +1,6 @@
 <div class="container-fluid">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/gh/rowanwins/Leaflet.SvgShapeMarkers@latest/dist/leaflet-svg-shape-markers.min.js"></script>
 
     <div class="row">
         <!-- LEFT FILTER PANEL -->
@@ -129,12 +130,12 @@
                     <div class="col-12">
                         <label class="form-label">{{ __("Economic activity census surveys") }}</label><br>
                         <label>
-                            <input type="checkbox" name="enterprise_identification" id="enterpriseIdentification" value="yes">
+                            <input type="checkbox" name="enterprise_identification" id="enterpriseIdentification" value="Enterprise Identification">
                             {{ __("Enterprise Identification") }}
                         </label><br>
                         <label>
-                            <input type="checkbox" name="enterprise_control" id="enterpriseControl" value="yes">
-                            {{ __("Enterprise Control") }}
+                            <input type="checkbox" name="enterprise_control" id="enterpriseControl" value="Enterprise">
+                            {{ __("Enterprise") }}
                         </label>
                     </div>
     
@@ -201,18 +202,47 @@
                         <div class="map-legend-popup shadow-lg" id="mapLegendPopup">
                             <h6 style="font-size: 13px; margin-bottom: 6px;">{{ __("Legend") }}</h6>
                             <div class="legend-items">
+                        
+                                <!-- Existing -->
                                 <div class="legend-item">
-                                    <span class="legend-color" style="background-color: #28a745;"></span>
+                                    <span class="legend-color" style="background-color: #106123;"></span>
                                     <span class="legend-text">{{ __("Visited") }}</span>
                                 </div>
                                 <div class="legend-item">
-                                    <span class="legend-color" style="background-color: #ffc107;"></span>
+                                    <span class="legend-color" style="background-color: #f3be20;"></span>
                                     <span class="legend-text">{{ __("To Visit") }}</span>
                                 </div>
+                        
+                                <!-- Assigned -->
                                 <div class="legend-item">
-                                    <span class="legend-color" style="background-color: #6c757d;"></span>
-                                    <span class="legend-text">{{ __("No Activity") }}</span>
+                                    <span class="legend-color" style="background-color: #d41919; border-radius:50%;"></span>
+                                    <span class="legend-text">{{ __("Assigned") }}</span>
                                 </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #049494; border-radius:50%;"></span>
+                                    <span class="legend-text">{{ __("Not Assigned") }}</span>
+                                </div>
+                        
+                                <!-- Absence of Economic Activity -->
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #142d9b;  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);"></span>
+                                    <span class="legend-text">{{ __("Economic Inactivity - Yes") }}</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #6b1391; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);"></span>
+                                    <span class="legend-text">{{ __("Economic Inactivity - No") }}</span>
+                                </div>
+                        
+                                <!-- Enterprise -->
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #3C1414; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border:1px solid #000;"></span>
+                                    <span class="legend-text">{{ __("Enterprise Identification") }}</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #34495E;clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border:1px solid #000;"></span>
+                                    <span class="legend-text">{{ __("Enterprise") }}</span>
+                                </div>
+                        
                             </div>
                         </div>
 
