@@ -151,11 +151,11 @@
                         </div>
                     </div>
     
-                    <div class="col-12 mt-3">
+                    <!-- <div class="col-12 mt-3">
                         <label>{{ __("Status of Enterprise") }}</label>
                         <div class="select-box">
-                            <select id="enterpriseStatus" class="form-control form-control-lg filter-select-box">
-                                <option value="">{{ __("Select Status") }}</option>
+                            <select id="multiselect-entstatus-container" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select a type of Taxpayer") }}</option>
                                 <option value="pending_verification">{{ __("Pending Verification") }}</option>
                                 <option value="pending_supervisor_approval">{{ __("Pending Supervisor Approval") }}</option>
                                 <option value="rejected_supervisor">{{ __("Rejected by Supervisor") }}</option>
@@ -164,6 +164,21 @@
                                 <option value="submitted">{{ __("Submitted") }}</option>
                             </select>
                         </div>
+                    </div> -->
+                </div>
+                <div class="row mb-4 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Status of Enterprise") }}</label>
+                        <div id="multiselect-entstatus-container" class="selected-option"></div>
+                        <select id="multiSelectEntStatus" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select a type of Taxpayer") }}</option>
+                                <option value="Pending Verification">{{ __("Pending Verification") }}</option>
+                                <option value="Pending Supervisor Approval">{{ __("Pending Supervisor Approval") }}</option>
+                                <option value="Rejected by Supervisor">{{ __("Rejected by Supervisor") }}</option>
+                                <option value="Rejected by SAID Manager">{{ __("Rejected by SAID Manager") }}</option>
+                                <option value="Pending SAID Manager Approval">{{ __("Pending SAID Manager Approval") }}</option>
+                                <option value="Submitted">{{ __("Submitted") }}</option>
+                        </select>
                     </div>
                 </div>
 
@@ -215,7 +230,7 @@
                         
                                 <!-- Assigned -->
                                 <div class="legend-item">
-                                    <span class="legend-color" style="background-color: #d41919; border-radius:50%;"></span>
+                                    <span class="legend-color" style="background-color: #DDD06A; border-radius:50%;"></span>
                                     <span class="legend-text">{{ __("Assigned") }}</span>
                                 </div>
                                 <div class="legend-item">
@@ -241,6 +256,38 @@
                                 <div class="legend-item">
                                     <span class="legend-color" style="background-color: #34495E;clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border:1px solid #000;"></span>
                                     <span class="legend-text">{{ __("Enterprise") }}</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #0070FF;"></span>
+                                    <span class="legend-text">{{ __("Pending Verification") }}</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #3B00DB; "></span>
+                                    <span class="legend-text">{{ __("Pending Supervisor Approval") }}</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #7C0902; "></span>
+                                    <span class="legend-text">{{ __("Rejected by Supervisor") }}</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #d41919; "></span>
+                                    <span class="legend-text">{{ __("Rejected by SAID Manager") }}</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #C04000; "></span>
+                                    <span class="legend-text">{{ __("Pending SAID Manager Approval") }}</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #004953; "></span>
+                                    <span class="legend-text">{{ __("Submitted") }}</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #00FF00; border-radius:50%;"></span>
+                                    <span class="legend-text">{{ __("Legal entity") }}</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #CD7F32; border-radius:50%;"></span>
+                                    <span class="legend-text">{{ __("Natural person") }}</span>
                                 </div>
                         
                             </div>

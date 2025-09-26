@@ -51,6 +51,7 @@ def get_filtered_data(region=None, municipalities=None, sections=None, parcels=N
 def get_assigned_parcels(assigned, sections, municipality):
     values = json.loads(assigned) if assigned else []
     sections = json.loads(sections) if sections else []
+    sections= [s.split(":")[1] for s in sections]
     municipality = json.loads(municipality) if municipality else []
 
     if not sections:
@@ -84,6 +85,7 @@ def get_assigned_parcels(assigned, sections, municipality):
 def get_status_parcels(status , sections, municipality):
     status = json.loads(status) if status else []
     sections = json.loads(sections) if sections else []
+    sections= [s.split(":")[1] for s in sections]
     municipality = json.loads(municipality) if municipality else []
     if not sections:
         frappe.msgprint(_("Select Sections to see the Status of Paarcel."))
@@ -115,6 +117,7 @@ def get_status_parcels(status , sections, municipality):
 def get_economic_parcels(economic , sections, municipality):
     economic = json.loads(economic) if economic else []
     sections = json.loads(sections) if sections else []
+    sections= [s.split(":")[1] for s in sections]
     municipality = json.loads(municipality) if municipality else []
     if not sections:
         frappe.msgprint(_("Select Sections to see the Status of Paarcel."))
@@ -147,6 +150,7 @@ def get_economic_parcels(economic , sections, municipality):
 def get_activity_parcels(activity, sections, municipality):
     activity = json.loads(activity) if activity else []
     sections = json.loads(sections) if sections else []
+    sections= [s.split(":")[1] for s in sections]
     municipality = json.loads(municipality) if municipality else []
     
     if not sections:
@@ -193,6 +197,7 @@ def get_activity_parcels(activity, sections, municipality):
 @frappe.whitelist()
 def get_tax_payer(tax_payer, sections, municipality):
     sections = json.loads(sections) if sections else []
+    sections= [s.split(":")[1] for s in sections]
     tax_payer = json.loads(tax_payer) if tax_payer else []
     municipality = json.loads(municipality) if municipality else []
 
@@ -225,6 +230,50 @@ def get_tax_payer(tax_payer, sections, municipality):
         df["type"] = "tax_payer"
         df["value"] = df["taxpayer_type"]
         df.rename(columns={"taxpayer_type": "tax_payer"}, inplace=True)
+        combined_df = pd.concat([combined_df, df], ignore_index=True)
+
+    if combined_df.empty:
+        return []
+
+    return combined_df.to_dict(orient="records")
+
+
+@frappe.whitelist()
+def get_enetrprise_status_parcels(status_ent, sections, municipality):
+    sections = json.loads(sections) if sections else []
+    sections= [s.split(":")[1] for s in sections]
+    status_ent = json.loads(status_ent) if status_ent else []
+    municipality = json.loads(municipality) if municipality else []
+
+    if not sections:
+        frappe.msgprint(_("Select Sections to see the Status of Parcel."))
+        return []
+    if not municipality:
+        frappe.msgprint(_("Select Municipality to see the Economic activity census surveys."))
+        return []
+
+    combined_df = pd.DataFrame()
+
+    parcels = frappe.db.sql("""
+        SELECT 
+            cp.name,
+            cp.latitude,
+            cp.longitude,
+            e.status as status_ent
+        FROM `tabCadastral Parcel` cp
+        INNER JOIN `tabEnterprise` e 
+            ON cp.name = e.cadastral_parent
+        WHERE cp.section IN %(sections)s
+          AND cp.municipality IN %(municipality)s
+          AND e.status IN %(status_ent)s
+    """, {"sections": tuple(sections), "municipality": tuple(municipality),"status_ent": tuple(status_ent)},as_dict=True)
+
+    if parcels:
+        df = pd.DataFrame(dict(d) for d in parcels)
+        df["status_ent"] = df["status_ent"].str.lower()
+        df["type"] = "status_ent"
+        df["value"] = df["status_ent"]
+        df.rename(columns={"status_ent": "status_ent"}, inplace=True)
         combined_df = pd.concat([combined_df, df], ignore_index=True)
 
     if combined_df.empty:
