@@ -33,7 +33,7 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         start_date: null,
         end_date: null
     };
-
+    let full_section = []; 
     const legend = {
         assigned: {
             "Yes": "Assigned",
@@ -68,7 +68,15 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
     // MAP SETUP AND CONFIGURATION
     // ============================================================================
     
-    let map = L.map('cadastral-map').setView([5.3063, -3.8026], 10);
+    let map = L.map('cadastral-map', {
+        zoomControl: false
+      }).setView([5.3063, -3.8026], 10);
+      
+      // Add zoom control manually with top right position
+      L.control.zoom({
+        position: 'topright'
+      }).addTo(map);
+      
     setTimeout(() => map.invalidateSize(), 200);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -162,6 +170,28 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         return 7;
     }
 
+    document.getElementById("toggleFiltersBtn").addEventListener("click", function () {
+        const section = document.querySelector(".my-section");
+        const btn = document.getElementById("toggleFiltersBtn");
+        const icon = document.getElementById("toggleIcon");
+    
+        // Toggle panel
+        section.classList.toggle("active");
+        // Toggle button position
+        btn.classList.toggle("active");
+    
+        // Swap icon
+        if (icon.classList.contains("fa-chevron-right")) {
+            icon.classList.remove("fa-chevron-right");
+            icon.classList.add("fa-chevron-left");
+        } else {
+            icon.classList.remove("fa-chevron-left");
+            icon.classList.add("fa-chevron-right");
+        }
+    });
+    
+      
+      
     function updateMarkerVisibility() {
         const zoom = map.getZoom();
         Object.values(markerGroups).forEach(groupByValue => {
@@ -649,8 +679,9 @@ if (refreshSectionButton) {
             selectedValues.push(item.dataset.value);
         });
         
-        let tablebody = `<option value="">Select Section</option>`;
+        let tablebody = `<option value="">Select Section</option><option value="all_sections">All Sections</option>`;
         let completedCalls = 0;
+        full_section = [];
         
         if (selectedValues.length > 0) {
             selectedValues.forEach(municipality => {
@@ -660,7 +691,9 @@ if (refreshSectionButton) {
                     callback: function(r) {
                         if (r.message) {
                             r.message.forEach(item => {
-                                tablebody += `<option value="${municipality}:${item}">${item}</option>`;
+                                const value = `${municipality}:${item}`;
+                                tablebody += `<option value="${value}">${item}</option>`;
+                                full_section.push(value);
                             });
                         }
                         completedCalls++;
@@ -766,6 +799,12 @@ if (refreshParcelButton) {
     if (multiSelectSection) {
         multiSelectSection.addEventListener('change', function() {
             const value = this.value;
+            if (value === "all_sections") {
+                // Select all sections
+                filterState.sections = [...full_section]; 
+                renderSelectedItems("#multiselect-section-container", filterState.sections);
+            }
+            else{
             const parts = value.split(':');
             const mun = parts[0];
             const sect = parts[1];
@@ -794,7 +833,9 @@ if (refreshParcelButton) {
                     }
                 }
             }
+        }
             this.value = "";
+            
         });
     }
     // function fetchSections(municipality) {
