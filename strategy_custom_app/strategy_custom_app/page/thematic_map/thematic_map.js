@@ -96,7 +96,7 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
 
     function loadCadastralLayers() {
         frappe.call({
-            method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_cadastral_parcel_layer_map_name_and_url",
+            method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_layer_map_name_and_url",
             callback: function (r) {
                 if (r.message) {
                     let { url: geoserver_url, layers } = r.message;
