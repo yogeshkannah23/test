@@ -590,6 +590,7 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         if (filterRegionElement) {
             filterRegionElement.addEventListener('change', function () {
                 filterState.region = this.value || null;
+                enableBtn()
                 resetMunicipality();
 
             if (this.value) {
@@ -1278,9 +1279,14 @@ if (refreshParcelButton) {
         $(".selected-item").remove();
         setMonthStartEndDates();
         map.flyTo([5.3063, -3.8026], 10, { animate: true, duration: 1.5 });
+        disableBtn()
     });
 
     $("#applyFilter").click(function () {
+        // if (!filterState.region){
+        //     frappe.msgprint(__('Please select an Filter to apply.'))
+        //     return
+        // }
         console.log("Applied Filter:", filterState);
         showSectionLoader();
 
@@ -1299,6 +1305,18 @@ if (refreshParcelButton) {
             }
         });
     });
+    function disableBtn(){
+        const applyBtn = document.getElementById('applyFilter');
+        const resetBtn = document.getElementById('resetFilter');
+        applyBtn.disabled = true;
+        resetBtn.disabled = true;
+    }
+    function enableBtn(){
+        const applyBtn = document.getElementById('applyFilter');
+        const resetBtn = document.getElementById('resetFilter');
+        applyBtn.disabled = false;
+        resetBtn.disabled = false;
+    }
 
     // ============================================================================
     // INITIALIZATION
@@ -1308,6 +1326,7 @@ if (refreshParcelButton) {
         fetchRegion();
         setMonthStartEndDates();
         loadCadastralLayers();
+        disableBtn()
     }
 
     init();

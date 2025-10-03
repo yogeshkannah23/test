@@ -6,7 +6,47 @@
     <div id="thematic-map-container">
 
         <div id="cadastral-map" style="height: 100%; width: 100%;"></div>
+<!-- 
+        <div class="map-cards-overlay">
 
+            <div class="cards-block">
+              <div class="map-card">
+                <div class="card-label"><i class="fa-solid fa-map"></i>  {{ __("Total Parcels") }}</div>
+                <div class="card-value total-parcel">120</div>
+               
+                <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+              </div>
+              <div class="map-card">
+                <div class="card-label"><i class="fa-solid fa-map"></i>  {{ __("Parcels Visited") }}</div>
+                <div class="card-value parcel-visited">80</div>
+                
+                <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+              </div>
+            </div>
+          
+            <div class="cards-block">
+              <div class="map-card">
+                <div class="card-label"><i class="fa-solid fa-house-user"></i>  {{ __("Enterprises surveyed") }}</div>
+                <div class="card-value enterprise-survey">60</div>
+                
+                <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+              </div>
+              <div class="map-card">
+                <div class="card-label"><i class="fa-solid fa-house-user"></i>  {{ __("Enterprises controlled") }}</div>
+                <div class="card-value enterprise-control">200</div>
+                
+                <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+              </div>
+              <div class="map-card">
+                <div class="card-label"><i class="fa-solid fa-house-user"></i>  {{ __("Enterprises identified") }}</div>
+                <div class="card-value enterprise-identification">45</div>
+
+                <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+              </div>
+            </div>
+          </div>
+           -->
+  
         <!-- Map Loading Overlay -->
         <div id="map-loading" class="map-loader hidden">...</div>
         
@@ -32,18 +72,17 @@
                         </select>
                     </div>
                 </div>
-                <hr class="title-divider">
+                <!-- <hr class="title-divider">
                 <div class="row mb-3 filter-layout">
                     <div class="col-12">
                         <p id="results-counter">0 {{ __("Results") }}</p>
                     </div>
-                </div>
+                </div> -->
                 <hr class="title-divider">
                 <div class="filter-box">
                     <button id="applyFilter" class="filter-btn apply-filter">{{ __("Apply Filter") }}</button>
                     <button id="resetFilter" class="filter-btn">{{ __("Reset Filter") }}</button>
                 </div>
-                <hr class="title-divider">
             </div>
 
             <!-- 🔹 Section 2: Scrollable Filters -->
