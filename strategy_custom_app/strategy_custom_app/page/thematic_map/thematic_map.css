@@ -46,7 +46,7 @@ body {
   left: 2px;            /* distance from left edge */
   top: 50%;             /* middle vertically */
   transform: translateY(-50%); /* perfectly center vertically */
-  z-index: 1200;        /* above map */
+  z-index: 1000;        /* above map */
   width: 25px;
   border-radius: 0 50% 50% 0;          /* adjust size */
   height: 45px;  /* rounded button */
@@ -62,16 +62,35 @@ body {
 
 /* When active, slide out */
 #toggleFiltersBtn.active {
-  left: 382px;
+  left: 367px;
 }
-
 .my-section {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    left: -366px; 
+    width: 366px;
+    margin: 0;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    overflow: hidden; 
+    transition: left 0.3s ease;
+    z-index: 1000;
+    padding: 3px;
+  
+    display: flex;
+    flex-direction: column; 
+    height: calc(100% - 2px); 
+  }
+  
+/* .my-section {
   position: absolute;
   top: 1px;
-  bottom: 1px;          /* centers vertically (100% - 95%) / 2 */
-  left: -380px;       /* hidden */
-  width: 380px;       /* panel height */
-  margin: 0;          /* remove margin since we control spacing with top */
+  bottom: 1px;         
+  left: -366px;      
+  width: 366px;       
+  margin: 0;        
   background: #fff;
   border: 1px solid #dee2e6;
   box-shadow: 0 1px 2px rgba(0,0,0,0.1);
@@ -79,7 +98,7 @@ body {
   transition: left 0.3s ease;
   z-index: 1100;
   padding: 3px;
-}
+} */
 
 .my-section.active {
   left: 2px; /* slide in */
@@ -330,7 +349,7 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    z-index: 1200;
+    z-index: 1000;
     transition: background 0.3s;
     backdrop-filter: blur(5px);
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
@@ -342,8 +361,8 @@ body {
 
 .map-legend-popup {
     position: absolute;
-    top: 50px;       /* move to top */
-    right: 60px;     /* move to right */
+    top: 115px;       /* move to top */
+    right: 10px;     /* move to right */
     left: auto;      /* override left */
     bottom: auto;
     background: rgba(53, 53, 53, 0.239);
@@ -355,7 +374,7 @@ body {
     max-width: 1000px; 
     width: auto;
     display: none;
-    z-index: 1201;
+    z-index: 1000;
     border: 1px solid rgba(255, 255, 255, 0.25);
     animation: fadeIn 0.3s ease-in-out;
     box-shadow: 0 4px 12px rgba(0,0,0,0.25);
@@ -409,25 +428,6 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
-.my-section {
-  position: absolute;
-  top: 1px;
-  bottom: 1px;
-  left: -400px; /* hidden by default */
-  width: 380px;
-  margin: 0;
-  background: #fff;
-  border: 1px solid #dee2e6;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  overflow: hidden; /* don't let children overflow */
-  transition: left 0.3s ease;
-  z-index: 1100;
-  padding: 3px;
-
-  display: flex;
-  flex-direction: column; /* stack children vertically */
-  height: calc(100% - 2px); /* full container height minus top/bottom */
-}
 
 /* Top fixed section */
 .filter-top-section {
@@ -453,3 +453,67 @@ body {
   margin-top: 6px;
   margin-bottom: 5px;
 }
+/* 
+.map-cards-overlay {
+    position: absolute;
+    top: 15px;
+    left: 375px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: row;
+    gap: 20px; 
+  }
+  
+  .cards-block {
+    display: flex;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  
+  .map-card {
+    padding: 7px 16px;
+    min-width: 40px;
+    min-height: 50px;
+    text-align: center;
+    position: relative;
+  }
+  
+  .map-card:last-child {
+    border-right: none;
+  }
+  
+  .map-card .card-value {
+    font-size: 22px;
+    font-weight: bold;
+    color: #333;
+  }
+  
+  .map-card .card-label {
+    font-size: 14px;
+    color: #666;
+    margin-top: 2px;
+  }
+  
+  .map-card .card-arrow {
+    position: absolute;
+    top: 70%;
+    right: 10px;
+    transform: translateY(-50%);
+  }
+  
+  .map-card .card-arrow i {
+    font-size: 25px;   
+    color: #ffbb00;    
+  } */
+.filter-btn:disabled {
+    background: #b0b0b0;  /* gray */
+    color: #666;
+    cursor: not-allowed;
+}
+
+.filter-btn:disabled:hover {
+    background: #b0b0b0;  /* no hover effect */
+}
+  
