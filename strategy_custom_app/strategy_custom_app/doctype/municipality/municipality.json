@@ -8,6 +8,7 @@
  "field_order": [
   "municipality",
   "geoserver_layer_name",
+  "geoserver_thematic_map_layer",
   "column_break_vtuq",
   "initial_geoserver_layer_name",
   "region",
@@ -96,12 +97,16 @@
    "fieldname": "said",
    "fieldtype": "Data",
    "label": "SAID"
+  },
+  {
+   "fieldname": "geoserver_thematic_map_layer",
+   "fieldtype": "Data",
+   "label": "Geoserver Thematic Map Layer"
   }
  ],
- "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-03 10:23:32.599156",
+ "modified": "2025-10-03 08:20:10.002658",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Municipality",

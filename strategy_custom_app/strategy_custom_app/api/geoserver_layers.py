@@ -140,6 +140,13 @@ def get_cadastral(prop, code, num_parcel):
         return f"{parcel_val} {code_val}"
     return parcel_val or code_val
 
+@frappe.whitelist()
+def get_thematic_layer_map_name_and_url():
+    geoserver_layer_name_dict = frappe.db.get_list('Municipality',
+        fields=['geoserver_thematic_map_layer']
+    )
+    return {"url": GEO_SERVER_URL, "layers": [g.geoserver_thematic_map_layer for g in geoserver_layer_name_dict]}
+
 
 @frappe.whitelist()
 def load_municipality_data(region_name: str):
@@ -171,7 +178,7 @@ def load_municipality_data(region_name: str):
     )
 
     # Fetch GeoServer layer
-    layer_name = frappe.db.get_value("Municipality", municipality.name, "geoserver_layer_name")
+    layer_name = frappe.db.get_value("Municipality", municipality.name, "geoserver_thematic_map_layer")
     if not layer_name:
         frappe.throw(f"GeoServer layer not found for {municipality.name}")
 
