@@ -5,46 +5,112 @@ import json
 
 @frappe.whitelist()
 def get_filtered_data(region=None, municipalities=None, sections=None, parcels=None,
-                      parcel_status=None, assigned=None,economic_inactivity=None, start_date=None, end_date=None):
+                      parcel_status=None, assigned=None, economic_inactivity=None,
+                      start_date=None, end_date=None, default=False):
 
-    if municipalities:
-        municipalities = json.loads(municipalities)
-    if sections:
-        sections = json.loads(sections)
-    if parcels:
-        parcels = json.loads(parcels)
-    if parcel_status:
-        parcel_status = json.loads(parcel_status)
-    if assigned:
-        assigned = json.loads(assigned)
-    if economic_inactivity:
-        economic_inactivity = json.loads(economic_inactivity)
-    filters = {}
+    default = str(default).lower() == "true"
+
+    # ---------- Redis Cache Early Exit ----------
+    cache = frappe.cache()
+    cache_key = f"filtered_data:all"
+    if default:
+        cached = cache.get_value(cache_key)
+        if cached:
+            return frappe.parse_json(cached)
+
+    # ---------- Parse JSON filters ----------
+    municipalities = set(json.loads(municipalities)) if municipalities else set()
+    sections = json.loads(sections) if sections else []
+    parcels = json.loads(parcels) if parcels else []
+    parcel_status = set(json.loads(parcel_status)) if parcel_status else set()
+    assigned = set(json.loads(assigned)) if assigned else set()
+    economic_inactivity = set(json.loads(economic_inactivity)) if economic_inactivity else set()
+
+    sections_only = set(s.split(":")[-1] for s in sections)
+
+    # ---------- Preprocess parcels map (section -> set(parcel_no)) ----------
+    parcels_map = {}
+    for p in parcels:
+        parts = p.split(":")
+        if len(parts) >= 3:
+            _, sec, pno = parts
+            parcels_map.setdefault(sec, set()).add(str(pno))
+
+    # ---------- Fetch parcels with minimal filtering in SQL ----------
+    parcels_query = "SELECT name, creation, region, municipality, section, cadastral_parcel_number, status, assigned, is_absence_of_economic_activity FROM `tabCadastral Parcel` WHERE 1=1"
+    args = []
 
     if region:
-        filters["region"] = region
+        parcels_query += " AND region=%s"
+        args.append(region)
     if municipalities:
-        filters["municipality"] = ("in", municipalities)
-    if sections:
-        filters["section"] = ("in", sections)
-    if parcels:
-        filters["name"] = ("in", parcels)
-    if parcel_status:
-        filters["status"] = ("in", parcel_status)
-    if assigned:
-        filters["assigned"] = ("in", assigned)
-    if economic_inactivity:
-        filters["is_absence_of_economic_activity"] = ("in", economic_inactivity)
-
+        parcels_query += " AND municipality IN (%s)" % ",".join(["%s"]*len(municipalities))
+        args.extend(list(municipalities))
     if start_date and end_date:
-        filters["creation"] = ["between", [start_date, end_date]]
-        
-    parcels_list = frappe.get_all("Cadastral Parcel", filters=filters, fields=["name","creation"])
-    total = len(parcels_list)
-    if total <= 0:
-        frappe.msgprint(_("No Data"))
-        return {"total": 0}
-    return {"total": total}
+        parcels_query += " AND creation BETWEEN %s AND %s"
+        args.extend([start_date, end_date])
+
+    parcels_data = frappe.db.sql(parcels_query, args, as_dict=True)
+
+    if not parcels_data:
+        result = {"total_parcels": 0, "visited_parcels": 0, "ent_listed": 0, "ent_inspeted": 0, "ent_idn": 0}
+        if default:
+            cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
+        return result
+
+    parcels_df = pd.DataFrame(dict(d) for d in parcels_data)
+    parcels_df["parcel_no"] = parcels_df["cadastral_parcel_number"].astype(str)
+
+    # ---------- Apply remaining filters in Python ----------
+    mask = pd.Series(True, index=parcels_df.index)
+
+    if parcels_map:
+        mask2 = pd.Series(False, index=parcels_df.index)
+        for sec, pset in parcels_map.items():
+            mask2 |= (parcels_df["section"] == sec) & (parcels_df["parcel_no"].isin(pset))
+        mask &= mask2
+    elif sections_only:
+        mask &= parcels_df["section"].isin(sections_only)
+
+    if assigned:
+        mask &= parcels_df["assigned"].isin(assigned)
+    if economic_inactivity:
+        mask &= parcels_df["is_absence_of_economic_activity"].isin(economic_inactivity)
+    if parcel_status:
+        mask &= parcels_df["status"].isin(parcel_status)
+
+    assigned_df = parcels_df[mask]
+
+    if assigned_df.empty:
+        result = {"total_parcels": 0, "visited_parcels": 0, "ent_listed": 0, "ent_inspeted": 0, "ent_idn": 0}
+        if default:
+            cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
+        return result
+
+    # ---------- Fetch enterprise data ----------
+    enterprise_df = pd.DataFrame(frappe.db.sql(
+        "SELECT name, cadastral_parent FROM `tabEnterprise`", as_list=True), columns=["enterprise", "cadastral_parent"])
+    idn_df = pd.DataFrame(frappe.db.sql(
+        "SELECT name, cadastral_parent FROM `tabEnterprise Identification`", as_list=True), columns=["idn", "cadastral_parent"])
+
+    # ---------- Compute results ----------
+    ent_inspected = enterprise_df[enterprise_df["cadastral_parent"].isin(assigned_df["name"])].shape[0]
+    ent_idn = idn_df[idn_df["cadastral_parent"].isin(assigned_df["name"])].shape[0]
+    visited = assigned_df[assigned_df["status"] == "Visitée(s)"]
+
+    result = {
+        "total_parcels": len(assigned_df),
+        "visited_parcels": len(visited),
+        "ent_listed": ent_inspected + ent_idn,
+        "ent_inspeted": ent_inspected,
+        "ent_idn": ent_idn
+    }
+
+    if default:
+        cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
+
+    return result
+
 
 
 @frappe.whitelist()

@@ -453,7 +453,7 @@ body {
   margin-top: 6px;
   margin-bottom: 5px;
 }
-/* 
+
 .map-cards-overlay {
     position: absolute;
     top: 15px;
@@ -485,7 +485,7 @@ body {
   }
   
   .map-card .card-value {
-    font-size: 22px;
+    font-size: 16px;
     font-weight: bold;
     color: #333;
   }
@@ -496,17 +496,29 @@ body {
     margin-top: 2px;
   }
   
-  .map-card .card-arrow {
+  /* .map-card .card-arrow {
     position: absolute;
     top: 70%;
     right: 10px;
     transform: translateY(-50%);
-  }
+  } */
   
-  .map-card .card-arrow i {
+  /* .map-card .card-arrow i {
     font-size: 25px;   
     color: #ffbb00;    
   } */
+  .arrow-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 5px;
+    background: #fff;
+    margin: 0 5px; 
+  }
+  .arrow-card i {
+    font-size: 28px;  /* arrow size */
+    color: #ffbb00;   /* arrow color */
+  }
 .filter-btn:disabled {
     background: #b0b0b0;  /* gray */
     color: #666;
@@ -516,4 +528,108 @@ body {
 .filter-btn:disabled:hover {
     background: #b0b0b0;  /* no hover effect */
 }
-  
+
+/* ------------------ Tablets & small desktops ------------------ */
+@media (max-width: 1200px) {
+    .map-cards-overlay {
+        left: 10px;
+        top: 15px;
+        flex-direction: row;
+        flex-wrap: wrap;  /* allow cards to move to next line */
+        gap: 1.5vw;
+    }
+    .cards-block {
+        min-width: 90px;
+        flex: 1 1 auto;
+    }
+    #toggleFiltersBtn {
+        left: 5px;
+        width: 22px;
+        height: 40px;
+    }
+    .my-section {
+        width: 300px;
+        left: -310px;
+    }
+}
+
+/* ------------------ Tablets / Portrait ------------------ */
+@media (max-width: 992px) {
+    .map-cards-overlay {
+        flex-direction: column;
+        left: 5%;
+        top: 10px;
+        gap: 10px;
+    }
+    .cards-block {
+        width: 100%;
+        min-width: auto;
+    }
+    .my-section {
+        width: 90%;
+        left: -100%;
+    }
+    #thematic-map-container {
+        height: 60vh;
+    }
+}
+
+/* ------------------ Mobile / Small devices ------------------ */
+@media (max-width: 768px) {
+    #toggleFiltersBtn {
+        width: 20px;
+        height: 35px;
+        font-size: 10px;
+    }
+    .arrow-card i {
+        font-size: 22px;  /* shrink arrow size */
+    }
+    .map-card .card-value {
+        font-size: 14px;
+    }
+    .map-card .card-label {
+        font-size: 12px;
+    }
+    .filter-btn {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+    .filter-select-box,
+    .date-control {
+        height: 28px;
+        font-size: 11px;
+    }
+    .map-cards-overlay {
+        left: 2%;
+        top: 10px;
+    }
+}
+
+/* ------------------ Extra small / Phones ------------------ */
+@media (max-width: 480px) {
+    .arrow-card i {
+        font-size: 18px;
+    }
+    .map-card .card-value {
+        font-size: 12px;
+    }
+    .map-card .card-label {
+        font-size: 10px;
+    }
+    .filter-btn {
+        padding: 3px 6px;
+        font-size: 10px;
+    }
+    .filter-select-box,
+    .date-control {
+        height: 24px;
+        font-size: 10px;
+    }
+    .map-cards-overlay {
+        gap: 6px;
+    }
+    .my-section {
+        width: 95%;
+        left: -100%;
+    }
+}

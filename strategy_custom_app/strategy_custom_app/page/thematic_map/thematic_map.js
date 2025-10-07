@@ -1267,6 +1267,25 @@ if (refreshParcelButton) {
 
         if (startDate) startDate.value = filterState.start_date;
         if (endDate) endDate.value = filterState.end_date;
+
+        if (startDate && endDate && !startDate.dataset.listenerAdded) {
+            startDate.addEventListener('change', updateFilterDates);
+            endDate.addEventListener('change', updateFilterDates);
+            startDate.dataset.listenerAdded = "true";
+        }
+    }
+
+    function updateFilterDates() {
+        const startDate = root_element.querySelector('#start-date').value;
+        const endDate = root_element.querySelector('#end-date').value;
+    
+        filterState.start_date = startDate;
+        filterState.end_date = endDate;
+    
+        console.log("Updated filterState:", filterState);
+    
+        // Optional: auto-refresh data when dates change
+        // $("#applyFilter").click();
     }
 
     // ============================================================================
@@ -1278,6 +1297,7 @@ if (refreshParcelButton) {
         $("#filterRegion").val("");
         $(".selected-item").remove();
         setMonthStartEndDates();
+        setCardValues(0);
         map.flyTo([5.3063, -3.8026], 10, { animate: true, duration: 1.5 });
         disableBtn()
     });
@@ -1288,15 +1308,30 @@ if (refreshParcelButton) {
         //     return
         // }
         console.log("Applied Filter:", filterState);
+        setCardValues(1);
+    });
+
+    function setCardValues(value){
         showSectionLoader();
+        let argsToSend = (value > 0) ? filterState : { default: true };
 
         frappe.call({
             method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_filtered_data",
-            args: filterState,
+            args: argsToSend,
             callback: function (r) {
-                const resultsCounter = root_element.querySelector('#results-counter');
-                if (resultsCounter && r.message) {
-                    resultsCounter.innerText = `${r.message.total} ${__('Results')}`;
+                if (r.message) {
+                    const data = r.message;
+                    
+                    // Dynamically update values
+                    $(".total-parcel").text(data.total_parcels || 0);
+                    $(".parcel-visited").text(data.visited_parcels || 0);
+                    $(".enterprise-survey").text(data.ent_listed || 0);
+                    $(".enterprise-control").text(data.ent_inspeted || 0);
+                    $(".enterprise-identification").text(data.ent_idn || 0);
+                } else {
+                    // Optional: reset values if no data
+                    $(".total-parcel").text(0);
+                    $(".parcel-visited").text(0);
                 }
                 hideSectionLoader();
             },
@@ -1304,7 +1339,7 @@ if (refreshParcelButton) {
                 hideSectionLoader();
             }
         });
-    });
+    }
     function disableBtn(){
         const applyBtn = document.getElementById('applyFilter');
         const resetBtn = document.getElementById('resetFilter');
@@ -1324,6 +1359,7 @@ if (refreshParcelButton) {
 
     function init() {
         fetchRegion();
+        setCardValues(0);
         setMonthStartEndDates();
         loadCadastralLayers();
         disableBtn()
