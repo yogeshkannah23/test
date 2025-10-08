@@ -385,6 +385,16 @@ def mobile_dashboard(user, start_date, end_date):
     # Total enterprises carried out
     result['enterprise_carried_out'] = merged_df['name'].nunique()
 
+    merged_df2 = idn_df.merge(
+        assigned_df,
+        left_on='cadastral_parent',
+        right_on='parcel',
+        how='inner'
+    )
+    # Total enterprises identification carried out
+    result['enterprise_idn_carried_out'] = merged_df2['name'].nunique()
+
+
     if user == "Administrator":
         validation_query = """
             SELECT COUNT(*) as count FROM `tabEnterprise`

@@ -1,11 +1,10 @@
 import frappe
 import json
 from .constant import upload_multiple_files, save_file, create_doc, get_file, update_doc
+import pandas as pd
 
 from datetime import datetime, timezone
 import pytz
-import pandas as pd
-
 logger = frappe.logger(with_more_info=True)
 
 @frappe.whitelist()
@@ -34,6 +33,27 @@ def doctype(doctype, name=None, detail=None, files=None, fields=None, filters=No
 
 
 def create_document(doctype, detail, files):
+    if doctype == "Enterprise":
+        cadastral_parent = detail.get("cadastral_parent")
+        if cadastral_parent:
+            said = frappe.db.get_value("Cadastral Parcel", cadastral_parent, "said")
+            if said:
+                detail["said"] = said
+        if detail.get("identification_name"):
+            frappe.db.set_value(
+                "Enterprise Identification",
+                detail["identification_name"],
+                "converted_to_enterprise",
+                "Oui"
+            )
+
+    if doctype == "Enterprise Identification":
+        cadastral_parent = detail.get("cadastral_parent")
+        if cadastral_parent:
+            said = frappe.db.get_value("Cadastral Parcel", cadastral_parent, "said")
+            if said:
+                detail["said"] = said
+                
     doc = create_doc(doctype, detail)
     data = doc.as_dict()
     if files:
@@ -201,8 +221,9 @@ def get_cadastral_parcel_user_activity(user):
             "conducted": 0,
             "visited": 0
         }
-    
-    conducted = enterprise_df[enterprise_df["cadastral_parent"].isin(assigned_df["parcel"])].shape[0]
+    assigned_enterprise = enterprise_df[enterprise_df["cadastral_parent"].isin(assigned_df["parcel"])].shape[0] 
+    assigned_idn_id = idn_df[idn_df["cadastral_parent"].isin(assigned_df["parcel"])].shape[0]
+    conducted = assigned_enterprise + assigned_idn_id
 
     visited_parcels = pd.concat([
         enterprise_df[["cadastral_parent"]],
@@ -357,20 +378,33 @@ def get_cadastral_parcels_by_user():
         return {}
 
     
-    where_clauses = ["name IN %(names)s"]
-    query_params = {"names": tuple(assigned_parcel_names)}
-
+    where_clauses = []
+    sql_params = []
+    where_clauses.append("name IN ({})".format(", ".join(["%s"] * len(assigned_parcel_names))))
+    sql_params.extend(assigned_parcel_names)
     if filters:
         if isinstance(filters, list):
             for i, f in enumerate(filters):
                 if isinstance(f, list) and len(f) == 3:
                     field, operator, value = f
-                    where_clauses.append(f"{field} {operator} %(f{i})s")
-                    query_params[f"f{i}"] = value
+                    op_lwr = operator.lower()
+                    if op_lwr == "in":
+                        if not value:
+                            where_clauses.append("1=0")
+                        else:
+                            where_clauses.append(f"{field} IN ({', '.join(['%s'] * len(value))})")
+                            sql_params.extend(value)
+                    elif op_lwr == "between":
+                        if isinstance(value, (list, tuple)) and len(value) == 2:
+                            where_clauses.append(f"DATE({field}) BETWEEN %s AND %s")
+                            sql_params.extend(value)
+                    else:
+                        where_clauses.append(f"{field} {operator} %s")
+                        sql_params.append(value)
         elif isinstance(filters, dict):
             for key, val in filters.items():
-                where_clauses.append(f"{key} = %(f_{key})s")
-                query_params[f"f_{key}"] = val
+                where_clauses.append(f"{key} = %s")
+                sql_params.append(val)
 
     where_clause = " AND ".join(where_clauses)
 
@@ -384,10 +418,9 @@ def get_cadastral_parcels_by_user():
         SELECT {select_fields}
         FROM `tabCadastral Parcel`
         WHERE {where_clause}
-        ORDER BY {order_by}
     """
 
-    assigned_data = frappe.db.sql(parcel_query, query_params, as_list=True)
+    assigned_data = frappe.db.sql(parcel_query, sql_params, as_list=True)
     if not assigned_data:
         return {}
 
@@ -469,3 +502,34 @@ def get_cadastral_parcels_by_user():
         "total_count": total_count,
         "data": assigned_df.to_dict(orient="records")
     }
+
+@frappe.whitelist()
+def get_section_by_current_user():
+    user = frappe.session.user
+    parcels_data = frappe.db.sql("""
+        SELECT name, municipality , section FROM `tabCadastral Parcel`
+    """, as_list=True)
+    parcels_df = pd.DataFrame(parcels_data, columns=["parcel", "region","municipality"])
+    if user == "Administrator":
+        assigned_df = parcels_df.copy()
+    else:
+        email_parcels = frappe.db.sql("""
+            SELECT parent FROM `tabCadastral Emails`
+            WHERE email = %s
+        """, (user,), as_list=True)
+
+        email_df = pd.DataFrame(email_parcels, columns=["parcel"])
+        assigned_df = parcels_df[parcels_df["parcel"].isin(email_df["parcel"])].copy()
+
+    if assigned_df.empty:
+        return {}
+    region_sections = {}
+    for region, group in assigned_df.groupby("region"):
+        sections_list = group["municipality"].dropna().tolist()  
+        region_sections[region] = sorted(list(set(sections_list)))
+
+    return region_sections
+    
+
+    
+
