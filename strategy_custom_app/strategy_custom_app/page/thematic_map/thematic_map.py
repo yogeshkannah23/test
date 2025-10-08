@@ -96,11 +96,22 @@ def get_filtered_data(region=None, municipalities=None, sections=None, parcels=N
     # ---------- Compute results ----------
     ent_inspected = enterprise_df[enterprise_df["cadastral_parent"].isin(assigned_df["name"])].shape[0]
     ent_idn = idn_df[idn_df["cadastral_parent"].isin(assigned_df["name"])].shape[0]
-    visited = assigned_df[assigned_df["status"] == "Visitée(s)"]
+
+    visited_parcels = pd.concat([
+        enterprise_df[["cadastral_parent"]],
+        idn_df[["cadastral_parent"]]
+    ]).drop_duplicates()
+
+    assigned_df["visited"] = (
+        assigned_df["name"].isin(visited_parcels["cadastral_parent"])
+        | (assigned_df["is_absence_of_economic_activity"] == "Yes")
+    )
+
+    visited = assigned_df[assigned_df["visited"]]["name"].nunique()
 
     result = {
         "total_parcels": len(assigned_df),
-        "visited_parcels": len(visited),
+        "visited_parcels": visited,
         "ent_listed": ent_inspected + ent_idn,
         "ent_inspeted": ent_inspected,
         "ent_idn": ent_idn
