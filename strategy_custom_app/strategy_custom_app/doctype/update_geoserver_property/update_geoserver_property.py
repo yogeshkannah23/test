@@ -10,9 +10,9 @@ import os
 from xml.sax.saxutils import escape
 import pandas as pd
 
-GEO_SERVER_URL = 'https://geoserver.groupstrategy7.com/'
-GEO_SERVER_USERNAME = 'admin'
-GEO_SERVER_PASSWORD = 'strategy@123'
+GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
+GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
+GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
 
 BATCH_SIZE = 1000
 
@@ -46,7 +46,6 @@ class UpdateGeoserverProperty(Document):
         not_visited_batches = len([not_visited_vals[i:i + BATCH_SIZE] for i in range(0, len(not_visited_vals), BATCH_SIZE)]) if not_visited_vals else 0
         total_batches = visited_batches + not_visited_batches
 
-        # Send initial progress update
         frappe.publish_realtime(
             event="geoserver_update_progress",
             message={
