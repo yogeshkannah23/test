@@ -12,7 +12,7 @@ def get_filtered_data(region=None, municipalities=None, sections=None, parcels=N
 
     # ---------- Redis Cache Early Exit ----------
     cache = frappe.cache()
-    cache_key = f"filtered_data:all"
+    cache_key = f"filtered_data:"
     if default:
         cached = cache.get_value(cache_key)
         if cached:
@@ -158,36 +158,60 @@ def get_assigned_parcels(assigned, sections, municipality):
     return df.to_dict(orient="records")
 
 
-@frappe.whitelist()
-def get_status_parcels(status , sections, municipality):
-    status = json.loads(status) if status else []
-    sections = json.loads(sections) if sections else []
-    sections= [s.split(":")[1] for s in sections]
-    municipality = json.loads(municipality) if municipality else []
-    if not sections:
-        frappe.msgprint(_("Select Sections to see the Status of Paarcel."))
-        return []
-    
-    filters = {}
-    if status:
-        filters['status'] = ('in', status)
-    if sections:
-        filters['section'] = ('in', sections)
-    if municipality:
-        filters['municipality'] = ('in', municipality)
+# @frappe.whitelist()
+# def get_status_parcels(status , sections, municipality):
+#    status = json.loads(status) if status else []
+#    sections = json.loads(sections) if sections else []
+#    sections= [s.split(":")[1] for s in sections]
+#    municipality = json.loads(municipality) if municipality else []
+#    if not sections:
+#        frappe.msgprint(_("Select Sections to see the Status of Paarcel."))
+#        return []
+  
+#    filters = {}
+#    if status:
+#        filters['status'] = ('in', status)
+#    if sections:
+#        filters['section'] = ('in', sections)
+#    if municipality:
+#        filters['municipality'] = ('in', municipality)
 
-    parcels_val = frappe.get_all(
-        "Cadastral Parcel",
-        filters=filters,
-        fields=["name", "municipality", "region", "ilots", "lots", "latitude", "longitude", "status"]
-    )
-    if not parcels_val:
-        return []
-    df = pd.DataFrame([dict(d) for d in parcels_val])
-    df["status"] = df["status"].str.lower()
-    df["type"] = "status"
-    df["value"] = df["status"]
-    return df.to_dict(orient="records")
+
+#    parcels_val = frappe.get_all(
+#        "Cadastral Parcel",
+#        filters=filters,
+#        fields=["name", "municipality", "region","status","section","cadastral_parcel_number"]
+#    )
+#    if not parcels_val:
+#        return []
+#    df = pd.DataFrame([dict(d) for d in parcels_val])
+#    cache = frappe.cache()
+#    cache_key = f"municipality:{municipality[0]}"
+#    cached = cache.get_value(cache_key)
+#    cached_json = json.loads(cached)
+#    polygon= cached_json.get('parcel_polygons')
+#    centroids = pd.DataFrame()
+#    if cached:
+#        df['centroid'] = df.apply(lambda row: get_centroid_from_cache(row, polygon), axis=1)
+#        centroids = df[df['centroid'].notnull()].copy()
+#        centroids.reset_index(drop=True, inplace=True)
+#        centroids_tuple = tuple(centroids['centroid'].tolist())
+#    map_layer = 'aboisso_29_08_25:MAP_ABOISSO_VISITED'
+#    df["status"] = df["status"].str.lower()
+#    df["type"] = "status"
+#    df["value"] = df["status"]
+#    return map_layer, centroids_tuple
+
+
+
+
+# def get_centroid_from_cache(row, cached):
+#    section = row['section']
+#    parcel_number = str(row['cadastral_parcel_number'])  # ensure string if keys are strings
+#    try:
+#        return cached[section][parcel_number]['centroide']
+#    except KeyError:
+#        return None
 
 
 @frappe.whitelist()
@@ -357,3 +381,196 @@ def get_enetrprise_status_parcels(status_ent, sections, municipality):
         return []
 
     return combined_df.to_dict(orient="records")
+
+
+# @frappe.whitelist()
+# def load_polygon_data(region_name: str):
+#     user = frappe.session.user
+#     cache = frappe.cache()
+#     cache_key = f"region_data:{region_name}"
+#     cached = cache.get_value(cache_key)
+#     if cached:
+#         return frappe.parse_json(cached)
+
+#     # Fetch parcels data
+#     parcels_data = frappe.get_all(
+#         "Cadastral Parcel",
+#         fields=[
+#             'name', 'section', 'latitude', 'longitude', 'is_absence_of_economic_activity',
+#             'cadastral_parcel_number', 'assigned'
+#         ],
+#         filters={
+#             'status': 'À Visiter',
+#             'region': region_name
+#         }
+#     )
+
+#     # Fetch enterprise and identification data
+#     enterprise_data = frappe.db.sql(
+#         """
+#         SELECT name, cadastral_parent, status, taxpayer_type
+#         FROM `tabEnterprise`
+#         """,
+#         as_list=True
+#     )
+
+#     enterprise_idn_data = frappe.db.sql(
+#         """
+#         SELECT name, cadastral_parent
+#         FROM `tabEnterprise Identification`
+#         """,
+#         as_list=True
+#     )
+
+#     # Convert to DataFrames
+#     parcels_df = pd.DataFrame(dict(d) for d in parcels_data)
+#     enterprise_df = pd.DataFrame(enterprise_data, columns=["enterprise", "cadastral_parent","status","taxpayer_type"])
+#     idn_df = pd.DataFrame(enterprise_idn_data, columns=["idn", "cadastral_parent"])
+
+#     # Add label column
+#     parcels_df["label"] = parcels_df["section"] + " - " + parcels_df["cadastral_parcel_number"].astype(str)
+
+#     # Filter parcels based on user
+#     if user != "Administrator":
+#         email_parcels = frappe.db.sql(
+#             """
+#             SELECT parent FROM `tabCadastral Emails`
+#             WHERE email = %s
+#             """,
+#             (user,),
+#             as_dict=True
+#         )
+#         email_df = pd.DataFrame(email_parcels)
+#         parcels_df = parcels_df[parcels_df["name"].isin(email_df["parent"])]
+
+#     if parcels_df.empty:
+#         return {}
+
+#     # Determine visited parcels
+#     visited_parcels = pd.concat([
+#         enterprise_df[["cadastral_parent"]],
+#         idn_df[["cadastral_parent"]]
+#     ]).drop_duplicates()
+
+#     parcels_df["visited"] = (
+#         parcels_df["name"].isin(visited_parcels["cadastral_parent"])
+#         | (parcels_df["is_absence_of_economic_activity"] == "Yes")
+#     )
+
+#     # Prepare result
+#     result = {
+#         "visited_parcels": parcels_df[parcels_df["visited"]]["label"].tolist(),
+#         "to_visit_parcel": parcels_df[~parcels_df["visited"]]["label"].tolist(),
+#         "assigned_parcel": parcels_df[parcels_df["assigned"].notnull()]["label"].tolist(),
+#         "enterprise_details": {
+#             parcels_df.loc[parcels_df["name"] == row["cadastral_parent"], "label"].iloc[0]: {
+#                 "status": row["status"],
+#                 "taxpayer_type": row["taxpayer_type"]
+#             }
+#             for _, row in enterprise_df.iterrows()
+#             if not parcels_df.loc[parcels_df["name"] == row["cadastral_parent"]].empty
+#         },
+#         "enterprise_identification": idn_df["cadastral_parent"].tolist()
+#     }
+
+#     # Cache the result
+#     cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
+
+#     return result
+
+# @frappe.whitelist()
+# def load_polygon_data(municipality: str):
+#     if len(municipality)<=0:
+#         return
+#     user = frappe.session.user
+#     cache = frappe.cache()
+#     cache_key = f"polygon_data:{municipality}"
+#     cached = cache.get_value(cache_key)
+#     if cached:
+#         return frappe.parse_json(cached)
+
+#     # Fetch parcel data
+#     parcels_data = frappe.get_all(
+#         "Cadastral Parcel",
+#         fields=[
+#             "name", "section", "latitude", "longitude",
+#             "is_absence_of_economic_activity",
+#             "cadastral_parcel_number", "assigned", "status", "region"
+#         ],
+#         filters={
+#             "municipality": municipality
+#         }
+#     )
+
+#     if not parcels_data:
+#         return {}
+
+#     # Fetch enterprise and identification data
+#     enterprise_data = frappe.db.sql(
+#         """SELECT name, cadastral_parent, status, taxpayer_type FROM `tabEnterprise`""",
+#         as_list=True
+#     )
+#     enterprise_idn_data = frappe.db.sql(
+#         """SELECT name, cadastral_parent FROM `tabEnterprise Identification`""",
+#         as_list=True
+#     )
+
+#     parcels_df = pd.DataFrame(dict(d) for d in parcels_data)
+#     enterprise_df = pd.DataFrame(enterprise_data, columns=["enterprise", "cadastral_parent","status","taxpayer_type"])
+#     idn_df = pd.DataFrame(enterprise_idn_data, columns=["idn", "cadastral_parent"])
+
+#     # Filter parcels based on user access
+#     if user != "Administrator":
+#         email_parcels = frappe.db.sql(
+#             """SELECT parent FROM `tabCadastral Emails` WHERE email = %s""",
+#             (user,),
+#             as_dict=True
+#         )
+#         if email_parcels:
+#             allowed = pd.DataFrame(email_parcels)["parent"]
+#             parcels_df = parcels_df[parcels_df["name"].isin(allowed)]
+
+#     if parcels_df.empty:
+#         return {}
+
+#     # Identify visited parcels
+#     visited_parcels = pd.concat([
+#         enterprise_df[["cadastral_parent"]],
+#         idn_df[["cadastral_parent"]]
+#     ]).drop_duplicates()
+
+#     parcels_df["visited"] = (
+#         parcels_df["name"].isin(visited_parcels["cadastral_parent"])
+#         | (parcels_df["is_absence_of_economic_activity"] == "Yes")
+#     )
+
+#     def build_nested_dict(df):
+#         nested = {}
+#         for _, row in df.iterrows():
+#             section = row["section"]
+#             parcel_no = str(row["cadastral_parcel_number"])
+#             nested.setdefault(section, {})
+#             nested[section][parcel_no] = {
+#                 "latitude": row["latitude"],
+#                 "longitude": row["longitude"]
+#             }
+#         return nested
+
+#     # Split into categories
+#     visited_df = parcels_df[parcels_df["visited"]]
+#     to_visit_df = parcels_df[~parcels_df["visited"]]
+#     economic_yes_df = parcels_df[parcels_df["is_absence_of_economic_activity"] == "Yes"]
+#     economic_no_df = parcels_df[parcels_df["is_absence_of_economic_activity"] == "No"]
+
+#     # Final nested result
+#     result = {
+#         "visited_parcels": build_nested_dict(visited_df),
+#         "to_visit_parcel": build_nested_dict(to_visit_df),
+#         "economic_activity_yes": build_nested_dict(economic_yes_df),
+#         "economic_activity_no": build_nested_dict(economic_no_df)
+#     }
+
+#     # Cache for 10 minutes
+#     cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
+
+#     return result

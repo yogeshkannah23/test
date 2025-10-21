@@ -8,6 +8,8 @@ from strategy_custom_app.strategy_custom_app.api import url as URL
 from pyproj import Transformer
 from geopy.geocoders import Nominatim
 from frappe import _
+import geopandas as gpd
+import json
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
@@ -149,6 +151,41 @@ def get_thematic_layer_map_name_and_url():
 
 
 @frappe.whitelist()
+def get_thematic_map_polygons_and_url(region, parcel_status=None, economic_activity=None):
+    field_name = ""
+
+    parcel_status = set(json.loads(parcel_status)) if parcel_status else set()
+    if isinstance(parcel_status, str):
+        parcel_status = tuple(json.loads(parcel_status))
+    else:
+        parcel_status = tuple(parcel_status) if parcel_status else tuple()
+
+    if parcel_status:
+        if 'thematic_map' in parcel_status:
+            field_name = 'geoserver_thematic_map_layer'
+        elif "Visitée(s)" in parcel_status and "À Visiter" not in parcel_status:
+            field_name = "visited"
+        elif "Visitée(s)" not in parcel_status and "À Visiter" in parcel_status:
+            field_name = "to_visit"
+        elif "Visitée(s)" in parcel_status and "À Visiter" in parcel_status:
+            field_name = "visited_to_visit"
+
+    if not field_name:
+        frappe.throw(_('Layer Name Not Available'))
+
+    geoserver_layer_name_dict = frappe.db.get_list(
+        "Municipality",
+        fields=[field_name],
+        filters={"region": region}
+    )
+
+    return {
+        "url": GEO_SERVER_URL,
+        "layers": [g.get(field_name) for g in geoserver_layer_name_dict if g.get(field_name)],
+    }
+
+
+@frappe.whitelist()
 def load_municipality_data(region_name: str):
     """Fetch municipality data dynamically based on mapping fields"""
     municipality = frappe.get_value(
@@ -200,42 +237,42 @@ def load_municipality_data(region_name: str):
         resp.raise_for_status()
         geojson = resp.json()
 
+        # Load GeoJSON into GeoDataFrame
+        gdf = gpd.GeoDataFrame.from_features(geojson["features"])
+
+        # Ensure proper CRS
+        gdf = gdf.set_crs("EPSG:4326", allow_override=True)
+
+        # Initialize result structure
         result = {
-            "municipality": {"name": municipality.name, "bbox": geojson.get("bbox")},
+            "municipality": {"name": municipality.name, "bbox": gdf.total_bounds.tolist()},
             "sections": {},
             "parcels": {},
         }
 
-        for feat in geojson.get("features", []):
-            sec = feat["properties"].get(municipality.section)
-            parcel = feat["properties"].get(municipality.num_parcel)
-            geom_data = feat.get("geometry")
-            if geom_data is None:
-                # Skip this feature or log it for debugging
-                # frappe.log_error(f"Missing geometry for feature: {feat}", "Geoserver Layer Error")
-                continue
+        # Vectorized spatial operations
+        # Add section bounding boxes (bounding box for the whole section)
+        if municipality.section in gdf.columns:
+            section_groups = gdf.groupby(municipality.section)
+            for sec, group in section_groups:
+                # Compute the bounding box for the section (min/max bounds)
+                bbox = group.total_bounds.tolist()
+                result["sections"][sec] = {"bbox": bbox}
 
-            geom = shape(geom_data)
+        # Add parcel centroids and organize them by section
+        if municipality.num_parcel in gdf.columns:
+            gdf["centroid"] = gdf.geometry.centroid
+            gdf_parcels = gdf[[municipality.section, municipality.num_parcel, "centroid"]].dropna(subset=[municipality.num_parcel])
 
-            if sec:
-                bbox = list(geom.bounds)
-                if sec not in result["sections"]:
-                    result["sections"][sec] = {"bbox": bbox}
-                else:
-                    old = result["sections"][sec]["bbox"]
-                    result["sections"][sec]["bbox"] = [
-                        min(old[0], bbox[0]),
-                        min(old[1], bbox[1]),
-                        max(old[2], bbox[2]),
-                        max(old[3], bbox[3]),
-                    ]
-
-            if parcel:
-                centroid = geom.centroid
+            for idx, row in gdf_parcels.iterrows():
+                sec = row[municipality.section]
+                parcel = row[municipality.num_parcel]
+                centroid = row["centroid"]
                 
+                # Store centroid and parcel info
                 if sec not in result["parcels"]:
                     result["parcels"][sec] = {}
-                    
+
                 result["parcels"][sec][parcel] = {
                     "lat": centroid.y,
                     "lng": centroid.x,
@@ -246,5 +283,6 @@ def load_municipality_data(region_name: str):
         frappe.log_error(frappe.get_traceback(), "GeoServer WFS fetch failed")
         frappe.throw("Unable to fetch municipality data")
 
+    # Cache the result for 10 minutes (600 seconds)
     cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
     return result

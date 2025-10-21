@@ -33,6 +33,7 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         start_date: null,
         end_date: null
     };
+    
     let full_section = []; 
     const legend = {
         assigned: {
@@ -41,7 +42,7 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         },
         status: {
             "à visiter": "To Visit",
-            "visités": "Visited"  
+            "visitée(s)": "Visited"  
         },
         economic: {
             "yes": "Economic Inactivity - Yes",
@@ -69,10 +70,11 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
     // ============================================================================
     
     let map = L.map('cadastral-map', {
-        zoomControl: false
+        zoomControl: false,
+        maxZoom: 22,
       }).setView([5.3063, -3.8026], 10);
       
-      // Add zoom control manually with top right position
+
       L.control.zoom({
         position: 'topright'
       }).addTo(map);
@@ -83,8 +85,10 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
 
+    let cadastralLayers = []; 
+
     function tilelayer(geoserver_url, workspace, layer_name) {
-        return L.tileLayer.wms(`${geoserver_url}/geoserver/${workspace}/wms`, {
+        const layer = L.tileLayer.wms(`${geoserver_url}/geoserver/${workspace}/wms`, {
             maxZoom: 35,
             layers: layer_name,
             format: 'image/png',
@@ -92,6 +96,9 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
             version: '1.1.0',
             attribution: 'GeoServer WMS'
         });
+    
+        cadastralLayers.push(layer);  
+        return layer;
     }
 
     function loadCadastralLayers() {
@@ -102,11 +109,20 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
                     let { url: geoserver_url, layers } = r.message;
                     layers.forEach(layer => {
                         const namespace = layer.split(':')[0];
-                        tilelayer(geoserver_url, namespace, layer).addTo(map);
+                        const tileLayer = tilelayer(geoserver_url, namespace, layer);
+                        tileLayer.addTo(map);  // Add each layer to the map
                     });
                 }
             }
         });
+    }
+    
+    
+    function removeCadastralLayers() {
+        cadastralLayers.forEach(layer => {
+            map.removeLayer(layer);
+        });
+        cadastralLayers = [];  
     }
 
     // ============================================================================
@@ -351,25 +367,34 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         });
     }
 
-
+    // const StatusParcelsId = root_element.querySelector('#multiSelectParcelStatus');
+    // StatusParcelsId.addEventListener('change', function () {
+    //     fetchStatusParcels(filterState.parcel_status)
+    // });
     function fetchStatusParcels(selectedValues) {
-        if (!selectedValues.length) return;
+        if (!selectedValues.length) {
+            selectedValues='thematic_map'
+        };
         if ((!filterState.sections.length) || (!filterState.municipalities.length)) {
             frappe.msgprint(__("Select Municipality and Section"));
             resetParcel();
             return;
         }
-
+        values =filterState.parcel_status.length ? filterState.parcel_status : ['thematic_map']
         frappe.call({
-            method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_status_parcels",
-            args: {
-                status: selectedValues,
-                sections: filterState.sections,
-                municipality: filterState.municipalities
+            method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_map_polygons_and_url",
+            args:{region:filterState.region,
+                parcel_status: values
             },
-            callback: function (res) {
-                if (res.message) {
-                    renderMarkersForType("status", selectedValues, res.message);
+            callback: function (r) {
+                if (r.message) {
+                    removeCadastralLayers();
+                    let { url: geoserver_url, layers } = r.message;
+                    layers.forEach(layer => {
+                        const namespace = layer.split(':')[0];
+                        const tileLayer = tilelayer(geoserver_url, namespace, layer);
+                        tileLayer.addTo(map);  // Add each layer to the map
+                    });
                 }
             }
         });
@@ -612,6 +637,7 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
                         hideSectionLoader();
                     }
                 });
+                loadCadastralLayers()
             }
             });
         }
@@ -1085,7 +1111,7 @@ if (refreshParcelButton) {
     const noActivityYes = root_element.querySelector('#noActivityYes');
     const noActivityNo = root_element.querySelector('#noActivityNo');
 
-    // Single, corrected function for fetching economic inactivity markers
+    
     function fetchEconomicInactivityMarkers() {
         if (!filterState.economic_inactivity.length) {
             // remove all economic markers if nothing is selected
@@ -1197,10 +1223,7 @@ if (refreshParcelButton) {
                 } else if (containerSelector.includes('parcel-status')) {
                     key = "parcel_status";
                     filterState.parcel_status = filterState.parcel_status.filter(i => i !== value);
-                    if (markerGroups.status[value]) {
-                        map.removeLayer(markerGroups.status[value]);
-                        delete markerGroups.status[value];
-                    }
+                    fetchStatusParcels(filterState.parcel_status)
                 } else if (containerSelector.includes('activity')) {
                     key = "activity";
                     filterState.activity = filterState.activity.filter(i => i !== value);
