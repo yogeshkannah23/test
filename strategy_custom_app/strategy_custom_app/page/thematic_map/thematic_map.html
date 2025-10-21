@@ -1,7 +1,8 @@
 <div class="container-fluid p-0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/gh/rowanwins/Leaflet.SvgShapeMarkers@latest/dist/leaflet-svg-shape-markers.min.js"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+    <script src="https://unpkg.com/leaflet-label-text-collision"></script>
     <!-- Map Container Full Width -->
     <div id="thematic-map-container">
 
@@ -53,14 +54,10 @@
         </button>
           
         <!-- Filter Panel Overlay -->
+        <!-- Filter Panel Overlay -->
         <div class="filter-panel-overlay my-section">
             <!-- 🔹 Section 1: Top Fixed Controls -->
-            <div class="filter-top-section" style="    margin: 3px;
-                background: #fff;
-                padding: 8px;
-                border: 1px solid #dee2e6;
-                border-radius: 6px;
-                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);">
+            <div class="filter-top-section" style="margin: 3px; background: #fff; padding: 8px; border: 1px solid #dee2e6; border-radius: 6px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);">
                 <div class="row mb-3 filter-layout">
                     <div class="col-12">
                         <select id="filterThematicMap" class="form-control form-control-lg filter-select-box">
@@ -70,12 +67,6 @@
                         </select>
                     </div>
                 </div>
-                <!-- <hr class="title-divider">
-                <div class="row mb-3 filter-layout">
-                    <div class="col-12">
-                        <p id="results-counter">0 {{ __("Results") }}</p>
-                    </div>
-                </div> -->
                 <hr class="title-divider">
                 <div class="filter-box">
                     <button id="applyFilter" class="filter-btn apply-filter">{{ __("Apply Filter") }}</button>
@@ -84,14 +75,7 @@
             </div>
 
             <!-- 🔹 Section 2: Scrollable Filters -->
-            <div class="filter-scroll-section" style="    margin: 3px;
-                background: #fff;
-                padding: 8px;
-                border: 1px solid #dee2e6;
-                border-radius: 6px;
-                margin-top: 6px;
-                margin-bottom: 5px;
-                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);">
+            <div class="filter-scroll-section" style="margin: 3px; background: #fff; padding: 8px; border: 1px solid #dee2e6; border-radius: 6px; margin-top: 6px; margin-bottom: 5px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);">
                 <!-- Date Filters -->
                 <div class="row mb-3 d-flex">
                     <div class="col-6 pe-1">
@@ -177,59 +161,58 @@
 
                 <hr class="title-divider">
 
-                <!-- Survey Options -->
-                <div class="row mb-4 filter-layout">
-                    <div class="col-12">
-                        <label class="form-label">{{ __("Economic activity census surveys") }}</label><br>
-                        <label>
-                            <input type="checkbox" name="enterprise_identification" id="enterpriseIdentification" value="Enterprise Identification">
-                            {{ __("Enterprise Identification") }}
-                        </label><br>
-                        <label>
-                            <input type="checkbox" name="enterprise_control" id="enterpriseControl" value="Enterprise">
-                            {{ __("Enterprise") }}
-                        </label>
-                    </div>
+                <!-- Survey Options (Styled section with background color #E3EFEE) -->
+                <div class="survey-options-section" style="background-color: #E3EFEE; padding: 10px 2px; border-radius: 6px;">
+                    <div class="row mb-4 filter-layout">
+                        <div class="col-12">
+                            <div style="margin-bottom: 10px;"><label class="form-label">{{ __("Economic activity census surveys") }}</label><br></div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="enterprise_control" id="enterpriseControl" value="Enterprise">
+                                <label class="form-check-label">{{ __("Enterprise") }}</label>
+                            </div>
 
-                    <div class="col-12 mt-3">
-                        <label class="form-label">{{ __("Absence of economic activity on the cadastral parcel") }}</label><br>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="checkbox" name="no_activity_yes" id="noActivityYes" value="yes">
-                            <label class="form-check-label">{{ __("Yes") }}</label>
+                            <div class="col-12" style="margin-bottom: 10px;">
+                                <label>{{ __("Type of Taxpayer") }}</label>
+                                <div id="multiselect-taxpayer-container" class="selected-option"></div>
+                                <select id="multiSelectTaxpayer" class="form-control form-control-lg filter-select-box">
+                                    <option value="">{{ __("Select a type of Taxpayer") }}</option>
+                                    <option value="Personne morale">{{ __("Legal entity") }}</option>
+                                    <option value="Personne physique">{{ __("Natural person") }}</option>
+                                </select>
+                            </div>
+                            <div class="col-12" >
+                                <label>{{ __("Status of Enterprise") }}</label>
+                                <div id="multiselect-entstatus-container" class="selected-option"></div>
+                                <select id="multiSelectEntStatus" class="form-control form-control-lg filter-select-box">
+                                    <option value="">{{ __("Select a type of Taxpayer") }}</option>
+                                    <option value="Pending Verification">{{ __("Pending Verification") }}</option>
+                                    <option value="Pending Supervisor Approval">{{ __("Pending Supervisor Approval") }}</option>
+                                    <option value="Rejected by Supervisor">{{ __("Rejected by Supervisor") }}</option>
+                                    <option value="Rejected by SAID Manager">{{ __("Rejected by SAID Manager") }}</option>
+                                    <option value="Pending SAID Manager Approval">{{ __("Pending SAID Manager Approval") }}</option>
+                                    <option value="Submitted">{{ __("Submitted") }}</option>
+                                </select>
+                            </div><br>
+
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="enterprise_identification" id="enterpriseIdentification" value="Enterprise Identification">
+                                <label class="form-check-label">{{ __("Enterprise Identification") }}</label>
+                            </div>
+
+                            <label class="form-label">{{ __("Absence of economic activity on the cadastral parcel") }}</label><br>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="no_activity_yes" id="noActivityYes" value="yes">
+                                <label class="form-check-label">{{ __("Yes") }}</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="no_activity_no" id="noActivityNo" value="no">
+                                <label class="form-check-label">{{ __("No") }}</label>
+                            </div>
                         </div>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="checkbox" name="no_activity_no" id="noActivityNo" value="no">
-                            <label class="form-check-label">{{ __("No") }}</label>
-                        </div>
                     </div>
-                </div>
 
-                <div class="row mb-4 filter-layout">
-                    <div class="col-12">
-                        <label>{{ __("Status of Enterprise") }}</label>
-                        <div id="multiselect-entstatus-container" class="selected-option"></div>
-                        <select id="multiSelectEntStatus" class="form-control form-control-lg filter-select-box">
-                            <option value="">{{ __("Select a type of Taxpayer") }}</option>
-                            <option value="Pending Verification">{{ __("Pending Verification") }}</option>
-                            <option value="Pending Supervisor Approval">{{ __("Pending Supervisor Approval") }}</option>
-                            <option value="Rejected by Supervisor">{{ __("Rejected by Supervisor") }}</option>
-                            <option value="Rejected by SAID Manager">{{ __("Rejected by SAID Manager") }}</option>
-                            <option value="Pending SAID Manager Approval">{{ __("Pending SAID Manager Approval") }}</option>
-                            <option value="Submitted">{{ __("Submitted") }}</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="row mb-4 filter-layout">
-                    <div class="col-12">
-                        <label>{{ __("Type of Taxpayer") }}</label>
-                        <div id="multiselect-taxpayer-container" class="selected-option"></div>
-                        <select id="multiSelectTaxpayer" class="form-control form-control-lg filter-select-box">
-                            <option value="">{{ __("Select a type of Taxpayer") }}</option>
-                            <option value="Personne morale">{{ __("Legal entity") }}</option>
-                            <option value="Personne physique">{{ __("Natural person") }}</option>
-                        </select>
-                    </div>
+                    
                 </div>
             </div>
         </div>
