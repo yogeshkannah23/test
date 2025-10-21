@@ -142,6 +142,13 @@ def get_cadastral(prop, code, num_parcel):
         return f"{parcel_val} {code_val}"
     return parcel_val or code_val
 
+# def update_the_property(cadastral_parcel,code):
+#     municipality = frappe.get_value("Cadastral Parcel", cadastral_parcel, "municipality")
+#     layer_name = frappe.get_value("Municipality",municipality,'visited_to_visit')
+#     workspace, layer = layer_name.split(":")
+
+#     update_single_centroid(workspace, layer_name, property_to_update, 'Visited', filter_property, cadastral_parcel)
+
 @frappe.whitelist()
 def get_thematic_layer_map_name_and_url():
     geoserver_layer_name_dict = frappe.db.get_list('Municipality',
@@ -262,7 +269,16 @@ def load_municipality_data(region_name: str):
         # Add parcel centroids and organize them by section
         if municipality.num_parcel in gdf.columns:
             gdf["centroid"] = gdf.geometry.centroid
-            gdf_parcels = gdf[[municipality.section, municipality.num_parcel, "centroid"]].dropna(subset=[municipality.num_parcel])
+            gdf_parcels = gdf[[municipality.section, municipality.num_parcel, "centroid"]].copy()
+
+            gdf_parcels = gdf_parcels.dropna(subset=[municipality.section, municipality.num_parcel, "centroid"])
+            gdf_parcels = gdf_parcels[
+                (gdf_parcels[municipality.section].astype(str).str.strip() != '') &
+                (gdf_parcels[municipality.num_parcel].astype(str).str.strip() != '')
+            ]
+
+            if "parcels" not in result:
+                result["parcels"] = {}
 
             for idx, row in gdf_parcels.iterrows():
                 sec = row[municipality.section]
