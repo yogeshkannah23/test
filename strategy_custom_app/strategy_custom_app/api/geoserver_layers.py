@@ -170,11 +170,11 @@ def get_thematic_map_polygons_and_url(region, parcel_status=None, economic_activ
     if parcel_status:
         if 'thematic_map' in parcel_status:
             field_name = 'geoserver_thematic_map_layer'
-        elif "Visitée(s)" in parcel_status and "À Visiter" not in parcel_status:
+        elif "Visitée" in parcel_status and "À Visiter" not in parcel_status:
             field_name = "visited"
-        elif "Visitée(s)" not in parcel_status and "À Visiter" in parcel_status:
+        elif "Visitée" not in parcel_status and "À Visiter" in parcel_status:
             field_name = "to_visit"
-        elif "Visitée(s)" in parcel_status and "À Visiter" in parcel_status:
+        elif "Visitée" in parcel_status and "À Visiter" in parcel_status:
             field_name = "visited_to_visit"
 
     if not field_name:

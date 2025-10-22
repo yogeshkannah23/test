@@ -125,7 +125,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Cadastral Parcel Status",
-   "options": "\u00c0 Visiter\nVisit\u00e9e(s)",
+   "options": "\u00c0 Visiter\nVisit\u00e9e",
    "translatable": 1
   },
   {
@@ -2639,7 +2639,7 @@
   },
   {
    "color": "Green",
-   "title": "Visit\u00e9e(s)"
+   "title": "Visit\u00e9e"
   },
   {
    "color": "Pink",

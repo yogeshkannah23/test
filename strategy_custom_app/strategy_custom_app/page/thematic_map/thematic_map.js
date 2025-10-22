@@ -42,7 +42,7 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         },
         status: {
             "à visiter": "To Visit",
-            "visitée(s)": "Visited"  
+            "visitée": "Visited"  
         },
         economic: {
             "yes": "Economic Inactivity - Yes",
@@ -135,7 +135,7 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         },
         status: {
             "à visiter": "#f3be20", 
-            "visitée(s)": "Green"
+            "visitée": "Green"
         },
         economic: {
             "yes": "Blue",

@@ -78,7 +78,7 @@ def create_doc(doctype, detail):
                         "Cadastral Parcel",
                         doc.cadastral_parent,
                         "status",
-                        "Visitée(s)"
+                        "Visitée"
                     )
         elif doctype == "Enterprise Identification":
             if frappe.db.exists("Cadastral Parcel", doc.cadastral_parent):
@@ -86,7 +86,7 @@ def create_doc(doctype, detail):
                         "Cadastral Parcel",
                         doc.cadastral_parent,
                         "status",
-                        "Visitée(s)"
+                        "Visitée"
                     )
         return doc
     except InvalidPhoneNumberError as e:
