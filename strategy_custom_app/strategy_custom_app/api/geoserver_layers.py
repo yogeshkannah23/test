@@ -163,11 +163,11 @@ def get_thematic_map_polygons_and_url(region, parcel_status=None, economic_activ
     if parcel_status:
         if 'thematic_map' in parcel_status:
             field_name = 'geoserver_thematic_map_layer'
-        elif "Visitée(s)" in parcel_status and "À Visiter" not in parcel_status:
+        elif "Visitée" in parcel_status and "À Visiter" not in parcel_status:
             field_name = "visited"
-        elif "Visitée(s)" not in parcel_status and "À Visiter" in parcel_status:
+        elif "Visitée" not in parcel_status and "À Visiter" in parcel_status:
             field_name = "to_visit"
-        elif "Visitée(s)" in parcel_status and "À Visiter" in parcel_status:
+        elif "Visitée" in parcel_status and "À Visiter" in parcel_status:
             field_name = "visited_to_visit"
 
     if not field_name:
@@ -262,7 +262,16 @@ def load_municipality_data(region_name: str):
         # Add parcel centroids and organize them by section
         if municipality.num_parcel in gdf.columns:
             gdf["centroid"] = gdf.geometry.centroid
-            gdf_parcels = gdf[[municipality.section, municipality.num_parcel, "centroid"]].dropna(subset=[municipality.num_parcel])
+            gdf_parcels = gdf[[municipality.section, municipality.num_parcel, "centroid"]].copy()
+
+            gdf_parcels = gdf_parcels.dropna(subset=[municipality.section, municipality.num_parcel, "centroid"])
+            gdf_parcels = gdf_parcels[
+                (gdf_parcels[municipality.section].astype(str).str.strip() != '') &
+                (gdf_parcels[municipality.num_parcel].astype(str).str.strip() != '')
+            ]
+
+            if "parcels" not in result:
+                result["parcels"] = {}
 
             for idx, row in gdf_parcels.iterrows():
                 sec = row[municipality.section]

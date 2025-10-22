@@ -14,13 +14,11 @@
                 <div class="card-label"><i class="fa-solid fa-map"></i>  {{ __("Total Parcels") }}</div>
                 <div class="card-value total-parcel">0</div>
             </div>
-                <div class="arrow-card"><i class="fas fa-arrow-right"></i></div>
               
               <div class="map-card">
                 <div class="card-label"><i class="fa-solid fa-map"></i>  {{ __("Parcels Visited") }}</div>
                 <div class="card-value parcel-visited">0</div>
             </div> 
-                <div class="arrow-card"><i class="fas fa-arrow-right"></i></div>
               
             </div>
           
@@ -35,22 +33,19 @@
                 <div class="card-label"><i class="fa-solid fa-house-user"></i>  {{ __("Enterprises Inspected") }}</div>
                 <div class="card-value enterprise-control">0</div>
             </div>
-                <div class="arrow-card"><i class="fas fa-arrow-right"></i></div>
               
               <div class="map-card">
                 <div class="card-label"><i class="fa-solid fa-house-user"></i>  {{ __("Enterprises Identified") }}</div>
                 <div class="card-value enterprise-identification">0</div>
             </div>
-                <div class="arrow-card"><i class="fas fa-arrow-right"></i></div>
-              
             </div>
-          </div>
+        </div>
   
         <!-- Map Loading Overlay -->
         <div id="map-loading" class="map-loader hidden">...</div>
         
         <button id="toggleFiltersBtn" class="btn btn-light">
-            <i id="toggleIcon" class="fas fa-chevron-right"></i>
+            <i id="toggleIcon" class="fas fa-chevron-left"></i>
         </button>
           
         <!-- Filter Panel Overlay -->
@@ -142,7 +137,7 @@
                         <select id="multiSelectParcelStatus" class="form-control form-control-lg filter-select-box">
                             <option value="">{{ __("Select Parcel Status") }}</option>
                             <option value="À Visiter">{{ __("To Visit") }}</option>
-                            <option value="Visitée(s)">{{ __("Visited") }}</option>
+                            <option value="Visitée">{{ __("Visited") }}</option>
                         </select>
                     </div>
                 </div>
