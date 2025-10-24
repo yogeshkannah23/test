@@ -13,10 +13,12 @@ from frappe.model.document import Document
 from requests.auth import HTTPBasicAuth
 from strategy_custom_app.strategy_custom_app.constant_var import SENDER_MAIL_ID
 from strategy_custom_app.strategy_custom_app.db.sigici_data import get_sigic_data_based_sigic
+from strategy_custom_app.strategy_custom_app.api.utilities_property_update import update_cadastral_status
 
 GEO_SERVER_URL=os.getenv("GEO_SERVER_URL")
 GEO_SERVER_USERNAME=os.getenv("GEO_SERVER_USERNAME")
 GEO_SERVER_PASSWORD=os.getenv("GEO_SERVER_PASSWORD")
+
 
 
 def get_permission_query_conditions(user):
@@ -52,6 +54,16 @@ class Enterprise(Document):
     def on_update(self):
         self.mail_notification()
         self.popup_on_reject()
+
+    def after_insert(self):
+        if self.cadastral_parent:
+            frappe.enqueue(
+                update_cadastral_status,
+                queue='long',  
+                timeout=600,   
+                cadastral_parent=self.cadastral_parent,
+                doc = self.name
+            )
 
     def popup_on_reject(self):
         if self._doc_before_save:

@@ -142,26 +142,24 @@ def get_cadastral(prop, code, num_parcel):
         return f"{parcel_val} {code_val}"
     return parcel_val or code_val
 
-# def update_the_property(cadastral_parcel,code):
-#     municipality = frappe.get_value("Cadastral Parcel", cadastral_parcel, "municipality")
-#     layer_name = frappe.get_value("Municipality",municipality,'visited_to_visit')
-#     workspace, layer = layer_name.split(":")
-
-#     update_single_centroid(workspace, layer_name, property_to_update, 'Visited', filter_property, cadastral_parcel)
 
 @frappe.whitelist()
 def get_thematic_layer_map_name_and_url():
-    geoserver_layer_name_dict = frappe.db.get_list('Municipality',
-        fields=['geoserver_thematic_map_layer']
+    geoserver_layer_name_dict = frappe.db.get_list(
+        'Municipality',
+        fields=['geoserver_thematic_map_layer', 'default_style']
     )
-    return {"url": GEO_SERVER_URL, "layers": [g.geoserver_thematic_map_layer for g in geoserver_layer_name_dict]}
-
+    return {
+        "url": GEO_SERVER_URL,
+        "layers": [g['geoserver_thematic_map_layer'] for g in geoserver_layer_name_dict],
+        "style": [g['default_style'] for g in geoserver_layer_name_dict]
+    }
 
 @frappe.whitelist()
 def get_thematic_map_polygons_and_url(region, parcel_status=None, economic_activity=None):
-    field_name = ""
 
-    parcel_status = set(json.loads(parcel_status)) if parcel_status else set()
+    style_field = ""
+
     if isinstance(parcel_status, str):
         parcel_status = tuple(json.loads(parcel_status))
     else:
@@ -169,32 +167,36 @@ def get_thematic_map_polygons_and_url(region, parcel_status=None, economic_activ
 
     if parcel_status:
         if 'thematic_map' in parcel_status:
-            field_name = 'geoserver_thematic_map_layer'
+            style_field = 'default_style'
         elif "Visitée" in parcel_status and "À Visiter" not in parcel_status:
-            field_name = "visited"
+            style_field = "visited"
         elif "Visitée" not in parcel_status and "À Visiter" in parcel_status:
-            field_name = "to_visit"
+            style_field = "to_visit"
         elif "Visitée" in parcel_status and "À Visiter" in parcel_status:
-            field_name = "visited_to_visit"
+            style_field = "visited_to_visit"
 
-    if not field_name:
+    if not style_field:
         frappe.throw(_('Layer Name Not Available'))
+
+    # Dynamically include style_field in the query
+    fields = ['geoserver_thematic_map_layer', style_field]
 
     geoserver_layer_name_dict = frappe.db.get_list(
         "Municipality",
-        fields=[field_name],
+        fields=fields,
         filters={"region": region}
     )
 
     return {
         "url": GEO_SERVER_URL,
-        "layers": [g.get(field_name) for g in geoserver_layer_name_dict if g.get(field_name)],
+        "layers": [g.get('geoserver_thematic_map_layer') for g in geoserver_layer_name_dict if g.get('geoserver_thematic_map_layer')],
+        "style": [g.get(style_field) for g in geoserver_layer_name_dict if g.get(style_field)]
     }
 
 
 @frappe.whitelist()
 def load_municipality_data(region_name: str):
-    """Fetch municipality data dynamically based on mapping fields"""
+    """Fetch municipality data dynamically based on mapping fields - OPTIMIZED"""
     municipality = frappe.get_value(
         "Municipality",
         filters={"region": region_name},
@@ -244,56 +246,63 @@ def load_municipality_data(region_name: str):
         resp.raise_for_status()
         geojson = resp.json()
 
-        # Load GeoJSON into GeoDataFrame
-        gdf = gpd.GeoDataFrame.from_features(geojson["features"])
+        # OPTIMIZATION 1: Use from_features with CRS set immediately
+        gdf = gpd.GeoDataFrame.from_features(geojson["features"], crs="EPSG:4326")
 
-        # Ensure proper CRS
-        gdf = gdf.set_crs("EPSG:4326", allow_override=True)
+        # OPTIMIZATION 2: Pre-compute centroids once (vectorized)
+        gdf["centroid"] = gdf.geometry.centroid
+
+        # OPTIMIZATION 3: Get total bounds once
+        total_bounds = gdf.total_bounds.tolist()
 
         # Initialize result structure
         result = {
-            "municipality": {"name": municipality.name, "bbox": gdf.total_bounds.tolist()},
+            "municipality": {"name": municipality.name, "bbox": total_bounds},
             "sections": {},
             "parcels": {},
         }
 
-        # Vectorized spatial operations
-        # Add section bounding boxes (bounding box for the whole section)
-        if municipality.section in gdf.columns:
-            section_groups = gdf.groupby(municipality.section)
-            for sec, group in section_groups:
-                # Compute the bounding box for the section (min/max bounds)
-                bbox = group.total_bounds.tolist()
-                result["sections"][sec] = {"bbox": bbox}
+        section_col = municipality.section
+        parcel_col = municipality.num_parcel
 
-        # Add parcel centroids and organize them by section
-        if municipality.num_parcel in gdf.columns:
-            gdf["centroid"] = gdf.geometry.centroid
-            gdf_parcels = gdf[[municipality.section, municipality.num_parcel, "centroid"]].copy()
+        # OPTIMIZATION 4: Filter valid rows once upfront
+        if section_col in gdf.columns and parcel_col in gdf.columns:
+            # Create boolean mask for valid rows
+            valid_mask = (
+                gdf[section_col].notna() & 
+                gdf[parcel_col].notna() &
+                (gdf[section_col].astype(str).str.strip() != '') &
+                (gdf[parcel_col].astype(str).str.strip() != '') &
+                gdf["centroid"].notna()
+            )
+            gdf_valid = gdf[valid_mask].copy()
 
-            gdf_parcels = gdf_parcels.dropna(subset=[municipality.section, municipality.num_parcel, "centroid"])
-            gdf_parcels = gdf_parcels[
-                (gdf_parcels[municipality.section].astype(str).str.strip() != '') &
-                (gdf_parcels[municipality.num_parcel].astype(str).str.strip() != '')
-            ]
+            # OPTIMIZATION 5: Vectorized operations using groupby + apply
+            if len(gdf_valid) > 0:
+                # Compute section bboxes efficiently
+                if section_col in gdf_valid.columns:
+                    section_bounds = gdf_valid.groupby(section_col)['geometry'].apply(
+                        lambda x: x.total_bounds.tolist()
+                    )
+                    result["sections"] = {
+                        sec: {"bbox": bbox} 
+                        for sec, bbox in section_bounds.items()
+                    }
 
-            if "parcels" not in result:
-                result["parcels"] = {}
-
-            for idx, row in gdf_parcels.iterrows():
-                sec = row[municipality.section]
-                parcel = row[municipality.num_parcel]
-                centroid = row["centroid"]
+                # OPTIMIZATION 6: Build parcels dict using vectorized operations
+                # Group by section first, then create nested dict
+                gdf_parcels = gdf_valid[[section_col, parcel_col, "centroid"]].copy()
                 
-                # Store centroid and parcel info
-                if sec not in result["parcels"]:
-                    result["parcels"][sec] = {}
-
-                result["parcels"][sec][parcel] = {
-                    "lat": centroid.y,
-                    "lng": centroid.x,
-                    "section": sec
-                }
+                # Convert to records for faster iteration
+                for sec, group in gdf_parcels.groupby(section_col):
+                    result["parcels"][sec] = {
+                        row[parcel_col]: {
+                            "lat": row["centroid"].y,
+                            "lng": row["centroid"].x,
+                            "section": sec
+                        }
+                        for _, row in group.iterrows()
+                    }
 
     except Exception:
         frappe.log_error(frappe.get_traceback(), "GeoServer WFS fetch failed")
