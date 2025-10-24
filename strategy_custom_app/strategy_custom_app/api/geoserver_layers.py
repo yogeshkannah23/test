@@ -156,7 +156,7 @@ def get_thematic_layer_map_name_and_url():
     }
 
 @frappe.whitelist()
-def get_thematic_map_polygons_and_url(region, parcel_status=None, economic_activity=None):
+def get_thematic_map_parcel_status(region, parcel_status):
 
     style_field = ""
 
@@ -193,6 +193,81 @@ def get_thematic_map_polygons_and_url(region, parcel_status=None, economic_activ
         "style": [g.get(style_field) for g in geoserver_layer_name_dict if g.get(style_field)]
     }
 
+
+@frappe.whitelist()
+def get_thematic_map_assigned_status(region, assigned_status):
+
+    style_field = ""
+
+    if isinstance(assigned_status, str):
+        assigned_status = tuple(json.loads(assigned_status))
+    else:
+        assigned_status = tuple(assigned_status) if assigned_status else tuple()
+
+    if assigned_status:
+        if 'thematic_map' in assigned_status:
+            style_field = 'default_style'
+        elif "Yes" in assigned_status and "No" not in assigned_status:
+            style_field = "assigned_yes"
+        elif "Yes" not in assigned_status and "No" in assigned_status:
+            style_field = "assigned_no"
+        elif "Yes" in assigned_status and "No" in assigned_status:
+            style_field = "assigned_style"
+
+    if not style_field:
+        frappe.throw(_('Layer Name Not Available'))
+
+    fields = ['geoserver_thematic_map_layer', style_field]
+
+    geoserver_layer_name_dict = frappe.db.get_list(
+        "Municipality",
+        fields=fields,
+        filters={"region": region}
+    )
+
+    return {
+        "url": GEO_SERVER_URL,
+        "layers": [g.get('geoserver_thematic_map_layer') for g in geoserver_layer_name_dict if g.get('geoserver_thematic_map_layer')],
+        "style": [g.get(style_field) for g in geoserver_layer_name_dict if g.get(style_field)]
+    }
+
+
+@frappe.whitelist()
+def get_thematic_map_economic_activity(region, economic_activity):
+
+    style_field = ""
+
+    if isinstance(economic_activity, str):
+        economic_activity = tuple(json.loads(economic_activity))
+    else:
+        economic_activity = tuple(economic_activity) if economic_activity else tuple()
+
+    if economic_activity:
+        if 'thematic_map' in economic_activity:
+            style_field = 'default_style'
+        elif "Yes" in economic_activity and "No" not in economic_activity:
+            style_field = "ecomonic_activity_yes"
+        elif "Yes" not in economic_activity and "No" in economic_activity:
+            style_field = "ecomonic_activity_no"
+        elif "Yes" in economic_activity and "No" in economic_activity:
+            style_field = "ecomonic_activity_both"
+
+    if not style_field:
+        frappe.throw(_('Layer Name Not Available'))
+
+    fields = ['geoserver_thematic_map_layer', style_field]
+
+    geoserver_layer_name_dict = frappe.db.get_list(
+        "Municipality",
+        fields=fields,
+        filters={"region": region}
+    )
+
+    return {
+        "url": GEO_SERVER_URL,
+        "layers": [g.get('geoserver_thematic_map_layer') for g in geoserver_layer_name_dict if g.get('geoserver_thematic_map_layer')],
+        "style": [g.get(style_field) for g in geoserver_layer_name_dict if g.get(style_field)]
+    }
 
 @frappe.whitelist()
 def load_municipality_data(region_name: str):

@@ -29,10 +29,13 @@
   "to_visit",
   "ecomonic_activity_yes",
   "ecomonic_activity_both",
+  "assigned_yes",
+  "assigned_no",
   "column_break_cwql",
   "visited",
   "visited_to_visit",
-  "ecomonic_activity_no"
+  "ecomonic_activity_no",
+  "assigned_style"
  ],
  "fields": [
   {
@@ -164,11 +167,26 @@
    "fieldname": "default_style",
    "fieldtype": "Data",
    "label": "Default Style"
+  },
+  {
+   "fieldname": "assigned_yes",
+   "fieldtype": "Data",
+   "label": "Assigned Status Yes Style"
+  },
+  {
+   "fieldname": "assigned_no",
+   "fieldtype": "Data",
+   "label": "Assigned Status No Style"
+  },
+  {
+   "fieldname": "assigned_style",
+   "fieldtype": "Data",
+   "label": "Assigned Status Style"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-23 15:12:28.921155",
+ "modified": "2025-10-24 07:44:15.742124",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Municipality",
