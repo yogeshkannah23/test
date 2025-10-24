@@ -23,6 +23,9 @@
   "srs",
   "thematic_map_layer_list_section",
   "geoserver_thematic_map_layer",
+  "col_brk_10",
+  "default_style",
+  "section_break_0",
   "to_visit",
   "ecomonic_activity_yes",
   "ecomonic_activity_both",
@@ -112,25 +115,23 @@
    "label": "Geoserver Thematic Map Layer"
   },
   {
-   "collapsible": 1,
    "fieldname": "thematic_map_layer_list_section",
-   "fieldtype": "Section Break",
-   "label": "Thematic Map Layer List "
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "to_visit",
    "fieldtype": "Data",
-   "label": "To Visit Map Layer"
+   "label": "To Visit Map Style"
   },
   {
    "fieldname": "ecomonic_activity_yes",
    "fieldtype": "Data",
-   "label": "Ecomonic Activity Yes Layer"
+   "label": "Ecomonic Activity Yes Style"
   },
   {
    "fieldname": "ecomonic_activity_both",
    "fieldtype": "Data",
-   "label": "Ecomonic Activity Both Layer"
+   "label": "Ecomonic Activity Both Style"
   },
   {
    "fieldname": "column_break_cwql",
@@ -139,22 +140,35 @@
   {
    "fieldname": "visited",
    "fieldtype": "Data",
-   "label": "Visited Map Layer"
+   "label": "Visited Map Style"
   },
   {
    "fieldname": "visited_to_visit",
    "fieldtype": "Data",
-   "label": "Visited and To Visit Layer"
+   "label": "Visited and To Visit Style"
   },
   {
    "fieldname": "ecomonic_activity_no",
    "fieldtype": "Data",
-   "label": "Ecomonic Activity No Layer"
+   "label": "Ecomonic Activity No Style"
+  },
+  {
+   "fieldname": "section_break_0",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "col_brk_10",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_style",
+   "fieldtype": "Data",
+   "label": "Default Style"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-17 19:46:32.875501",
+ "modified": "2025-10-23 15:12:28.921155",
  "modified_by": "Administrator",
  "module": "Strategy Custom App",
  "name": "Municipality",

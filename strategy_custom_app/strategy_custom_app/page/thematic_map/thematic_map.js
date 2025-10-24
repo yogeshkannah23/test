@@ -87,9 +87,10 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
 
     let cadastralLayers = []; 
 
-    function tilelayer(geoserver_url, workspace, layer_name) {
+    function tilelayer(geoserver_url, workspace, layer_name, style) {
         const layer = L.tileLayer.wms(`${geoserver_url}/geoserver/${workspace}/wms`, {
             maxZoom: 35,
+            styles: style,  
             layers: layer_name,
             format: 'image/png',
             transparent: true,
@@ -106,11 +107,15 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
             method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_layer_map_name_and_url",
             callback: function (r) {
                 if (r.message) {
-                    let { url: geoserver_url, layers } = r.message;
-                    layers.forEach(layer => {
+                    let { url: geoserver_url, layers, style } = r.message;
+                
+                    layers.forEach((layer, index) => {
                         const namespace = layer.split(':')[0];
-                        const tileLayer = tilelayer(geoserver_url, namespace, layer);
-                        tileLayer.addTo(map);  // Add each layer to the map
+                        const layerName = layer.split(':')[1];
+                        const layerStyle = style[index] || 'polygon'; 
+                
+                        const tileLayer = tilelayer(geoserver_url, namespace, layerName, layerStyle);
+                        tileLayer.addTo(map);
                     });
                 }
             }
@@ -381,6 +386,7 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
             return;
         }
         values =filterState.parcel_status.length ? filterState.parcel_status : ['thematic_map']
+       
         frappe.call({
             method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_map_polygons_and_url",
             args:{region:filterState.region,
@@ -388,12 +394,16 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
             },
             callback: function (r) {
                 if (r.message) {
-                    removeCadastralLayers();
-                    let { url: geoserver_url, layers } = r.message;
-                    layers.forEach(layer => {
+                    removeCadastralLayers(); 
+                    let { url: geoserver_url, layers, style } = r.message;
+                
+                    layers.forEach((layer, index) => {
                         const namespace = layer.split(':')[0];
-                        const tileLayer = tilelayer(geoserver_url, namespace, layer);
-                        tileLayer.addTo(map);  // Add each layer to the map
+                        const layerName = layer.split(':')[1];
+                        const layerStyle = style[index] || 'polygon'; 
+                
+                        const tileLayer = tilelayer(geoserver_url, namespace, layerName, layerStyle);
+                        tileLayer.addTo(map);
                     });
                 }
             }

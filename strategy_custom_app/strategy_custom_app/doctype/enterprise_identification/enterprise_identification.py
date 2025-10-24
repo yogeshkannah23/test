@@ -5,6 +5,7 @@ import frappe
 import json
 from frappe.model.document import Document
 from frappe import _
+from strategy_custom_app.strategy_custom_app.api.utilities_property_update import update_cadastral_status
 
 
 def get_permission_query_conditions(user):
@@ -18,39 +19,53 @@ def get_permission_query_conditions(user):
 
 class EnterpriseIdentification(Document):
 
-	def validate(self):
-		self.update_workflow_details()
-		self.validate_dublicate_entry()
+    def validate(self):
+        self.update_workflow_details()
+        self.validate_dublicate_entry()
     
-	def update_workflow_details(self):
-		user = frappe.get_user()
-		
-		full_name = user.doc.full_name
-		email = user.name
-		cur_date_time = frappe.utils.get_datetime()
-		
-		if "Survey Admin" in user.get_roles():
-			self.survey_admin__check_carried_out_time = cur_date_time
-			self.survey_admin_check_completed_time = cur_date_time
-			self.survey_admin_email = email
-			self.survey_admin_name = full_name
-				
-		elif "Investigator" in user.get_roles():
-			self.investigation_time = cur_date_time
-			self.investigation_completion_time = cur_date_time
-			self.investigator_name = full_name
-			self.investigator_email = email
+    def update_workflow_details(self):
+        user = frappe.get_user()
+        
+        full_name = user.doc.full_name
+        email = user.name
+        cur_date_time = frappe.utils.get_datetime()
+        
+        if "Survey Admin" in user.get_roles():
+            self.survey_admin__check_carried_out_time = cur_date_time
+            self.survey_admin_check_completed_time = cur_date_time
+            self.survey_admin_email = email
+            self.survey_admin_name = full_name
+                
+        elif "Investigator" in user.get_roles():
+            self.investigation_time = cur_date_time
+            self.investigation_completion_time = cur_date_time
+            self.investigator_name = full_name
+            self.investigator_email = email
 
-	def validate_dublicate_entry(self):
-		if not self._doc_before_save:
-			enterprises_identification = frappe.db.sql(f""" 
-					SELECT name_or_trade_name 
-					FROM `tabEnterprise Identification` tei 
-					WHERE tei.cadastral_parent = '{self.cadastral_parent}' AND tei.name_or_trade_name = '{self.name_or_trade_name}' 
-			""")
+    def validate_dublicate_entry(self):
+        if not self._doc_before_save:
+            enterprises_identification = frappe.db.sql(f""" 
+                SELECT name_or_trade_name 
+                FROM `tabEnterprise Identification` tei 
+                WHERE tei.cadastral_parent = '{self.cadastral_parent}' 
+                  AND tei.name_or_trade_name = '{self.name_or_trade_name}' 
+            """)
 
-			if enterprises_identification:
-				frappe.throw(_("The 'Name or Trade Name' already exists for this enterprise identification under the cadastral parcel {0}").format(self.cadastral_parent))
+            if enterprises_identification:
+                frappe.throw(_(
+                    "The 'Name or Trade Name' already exists for this enterprise identification under the cadastral parcel {0}"
+                ).format(self.cadastral_parent))
+    
+    def after_insert(self):
+        if self.cadastral_parent:
+            frappe.enqueue(
+                update_cadastral_status,
+                queue='long',  
+                timeout=600,   
+                cadastral_parent=self.cadastral_parent,
+                doc = self.name
+            )
+
 
 
 
