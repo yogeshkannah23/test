@@ -1,9 +1,5 @@
 frappe.pages['thematic-map'].on_page_load = function (wrapper) {
     
-    // ============================================================================
-    // PAGE INITIALIZATION
-    // ============================================================================
-    
     const page = frappe.ui.make_app_page({
         parent: wrapper,
         title: __('Thematic Map'),
@@ -15,10 +11,6 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
     let root_element = $(wrapper).get(0);
     if (!root_element) return;
 
-    // ============================================================================
-    // STATE MANAGEMENT
-    // ============================================================================
-    
     const filterState = {
         region: null,
         municipalities: [],
@@ -196,12 +188,9 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         const btn = document.getElementById("toggleFiltersBtn");
         const icon = document.getElementById("toggleIcon");
     
-        // Toggle panel
         section.classList.toggle("active");
-        // Toggle button position
         btn.classList.toggle("active");
-    
-        // Swap icon
+
         if (icon.classList.contains("fa-chevron-right")) {
             icon.classList.remove("fa-chevron-right");
             icon.classList.add("fa-chevron-left");
@@ -327,23 +316,33 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
     // ============================================================================
 
     function fetchAssignedParcels(selectedValues) {
-        if (!selectedValues.length) return;
+        // if (!selectedValues.length) {
+        //     selectedValues='thematic_map'
+        // };
         if ((!filterState.sections.length) || (!filterState.municipalities.length)) {
             frappe.msgprint(__("Select Municipality and Section"));
             resetParcel();
             return;
         }
-
+        values =filterState.assigned.length ? filterState.assigned : ['thematic_map']
         frappe.call({
-            method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_assigned_parcels",
-            args: {
-                assigned: selectedValues,
-                sections: filterState.sections,
-                municipality: filterState.municipalities
+            method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_map_assigned_status",
+            args:{region:filterState.region,
+                assigned_status: values
             },
-            callback: function (res) {
-                if (res.message) {
-                    renderMarkersForType("assigned", selectedValues, res.message);
+            callback: function (r) {
+                if (r.message) {
+                    removeCadastralLayers(); 
+                    let { url: geoserver_url, layers, style } = r.message;
+                
+                    layers.forEach((layer, index) => {
+                        const namespace = layer.split(':')[0];
+                        const layerName = layer.split(':')[1];
+                        const layerStyle = style[index] || 'polygon'; 
+                
+                        const tileLayer = tilelayer(geoserver_url, namespace, layerName, layerStyle);
+                        tileLayer.addTo(map);
+                    });
                 }
             }
         });
@@ -372,14 +371,10 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         });
     }
 
-    // const StatusParcelsId = root_element.querySelector('#multiSelectParcelStatus');
-    // StatusParcelsId.addEventListener('change', function () {
-    //     fetchStatusParcels(filterState.parcel_status)
-    // });
     function fetchStatusParcels(selectedValues) {
-        if (!selectedValues.length) {
-            selectedValues='thematic_map'
-        };
+        // if (!selectedValues.length) {
+        //     selectedValues='thematic_map'
+        // };
         if ((!filterState.sections.length) || (!filterState.municipalities.length)) {
             frappe.msgprint(__("Select Municipality and Section"));
             resetParcel();
@@ -388,7 +383,7 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         values =filterState.parcel_status.length ? filterState.parcel_status : ['thematic_map']
        
         frappe.call({
-            method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_map_polygons_and_url",
+            method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_map_parcel_status",
             args:{region:filterState.region,
                 parcel_status: values
             },
@@ -1226,10 +1221,7 @@ if (refreshParcelButton) {
                 } else if (containerSelector.includes('assigned')) {
                     key = "assigned";
                     filterState.assigned = filterState.assigned.filter(i => i !== value);
-                    if (markerGroups.assigned[value]) {
-                        map.removeLayer(markerGroups.assigned[value]);
-                        delete markerGroups.assigned[value];
-                    }
+                    fetchAssignedParcels(filterState.assigned)
                 } else if (containerSelector.includes('parcel-status')) {
                     key = "parcel_status";
                     filterState.parcel_status = filterState.parcel_status.filter(i => i !== value);
