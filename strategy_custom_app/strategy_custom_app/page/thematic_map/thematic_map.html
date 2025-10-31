@@ -1,53 +1,59 @@
 <div class="container-fluid p-0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet MarkerCluster CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/rowanwins/Leaflet.SvgShapeMarkers@latest/dist/leaflet-svg-shape-markers.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
     <script src="https://unpkg.com/leaflet-label-text-collision"></script>
     <!-- Map Container Full Width -->
     <div id="thematic-map-container">
-
+ 
+ 
         <div id="cadastral-map" style="height: 100%; width: 100%;"></div>
         <div class="map-cards-overlay">
-
+ 
+ 
             <div class="cards-block">
               <div class="map-card">
                 <div class="card-label"><i class="fa-solid fa-map"></i>  {{ __("Total Parcels") }}</div>
                 <div class="card-value total-parcel">0</div>
             </div>
-              
+             
               <div class="map-card">
                 <div class="card-label"><i class="fa-solid fa-map"></i>  {{ __("Parcels Visited") }}</div>
                 <div class="card-value parcel-visited">0</div>
-            </div> 
-              
             </div>
-          
+             
+            </div>
+         
             <div class="cards-block">
               <div class="map-card">
                 <div class="card-label"><i class="fa-solid fa-house-user"></i>  {{ __("Enterprises Listed") }}</div>
                 <div class="card-value enterprise-survey">0</div>
             </div>
                 <div class="arrow-card"><i class="fas fa-arrow-right"></i></div>
-              
+             
               <div class="map-card">
                 <div class="card-label"><i class="fa-solid fa-house-user"></i>  {{ __("Enterprises Inspected") }}</div>
                 <div class="card-value enterprise-control">0</div>
             </div>
-              
+             
               <div class="map-card">
                 <div class="card-label"><i class="fa-solid fa-house-user"></i>  {{ __("Enterprises Identified") }}</div>
                 <div class="card-value enterprise-identification">0</div>
             </div>
             </div>
         </div>
-  
-        <!-- Map Loading Overlay -->
+         <!-- Map Loading Overlay -->
         <div id="map-loading" class="map-loader hidden">...</div>
-        
+       
         <button id="toggleFiltersBtn" class="btn btn-light">
             <i id="toggleIcon" class="fas fa-chevron-left"></i>
         </button>
-          
+         
         <!-- Filter Panel Overlay -->
         <!-- Filter Panel Overlay -->
         <div class="filter-panel-overlay my-section">
@@ -68,7 +74,8 @@
                     <button id="resetFilter" class="filter-btn">{{ __("Reset Filter") }}</button>
                 </div>
             </div>
-
+ 
+ 
             <!-- 🔹 Section 2: Scrollable Filters -->
             <div class="filter-scroll-section" style="margin: 3px; background: #fff; padding: 8px; border: 1px solid #dee2e6; border-radius: 6px; margin-top: 6px; margin-bottom: 5px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);">
                 <!-- Date Filters -->
@@ -82,7 +89,8 @@
                         <input id="end-date" class="form-control form-control-sm date-control" type="date" value="2025-09-30">
                     </div>
                 </div>
-
+ 
+ 
                 <!-- Location Filters -->
                 <div class="row mb-3 filter-layout">
                     <div class="col-12">
@@ -92,7 +100,8 @@
                         </select>
                     </div>
                 </div>
-
+ 
+ 
                 <div class="row mb-3 filter-layout">
                     <div class="col-12">
                         <label>{{ __("Municipality") }}</label>
@@ -102,7 +111,8 @@
                         </select>
                     </div>
                 </div>
-
+ 
+ 
                 <div class="row mb-3 filter-layout">
                     <div class="col-12">
                         <label>{{ __("Section") }}</label>
@@ -115,7 +125,8 @@
                         </div>
                     </div>
                 </div>
-
+ 
+ 
                 <div class="row mb-4 filter-layout">
                     <div class="col-12">
                         <label>{{ __("Cadastral Parcel") }}</label>
@@ -129,6 +140,20 @@
                     </div>
                 </div>
 
+                
+                <div class="row mb-4 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Assigned") }}</label>
+                        <div id="multiselect-assigned-container" class="selected-option"></div>
+                        <select id="multiSelectAssigned" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Assigned") }}</option>
+                            <option value="Yes">{{ __("Yes") }}</option>
+                            <option value="No">{{ __("No") }}</option>
+                        </select>
+                    </div>
+                </div>
+ 
+ 
                 <!-- Status Filters -->
                 <div class="row mb-4 filter-layout">
                     <div class="col-12">
@@ -141,32 +166,26 @@
                         </select>
                     </div>
                 </div>
-
-                <div class="row mb-4 filter-layout">
-                    <div class="col-12">
-                        <label>{{ __("Assigned") }}</label>
-                        <div id="multiselect-assigned-container" class="selected-option"></div>
-                        <select id="multiSelectAssigned" class="form-control form-control-lg filter-select-box">
-                            <option value="">{{ __("Select Assigned") }}</option>
-                            <option value="Yes">{{ __("Yes") }}</option>
-                            <option value="No">{{ __("No") }}</option>
-                        </select>
-                    </div>
-                </div>
-
+ 
+ 
+                
+ 
+ 
                 <hr class="title-divider">
-
+ 
+ 
                 <!-- Survey Options (Styled section with background color #E3EFEE) -->
                 <div class="survey-options-section" style="background-color: #E3EFEE; padding: 10px 2px; border-radius: 6px;">
                     <div class="row mb-4 filter-layout">
                         <div class="col-12">
                             <div style="margin-bottom: 10px;"><label class="form-label">{{ __("Economic activity census surveys") }}</label><br></div>
-                            
+                           
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="enterprise_control" id="enterpriseControl" value="Enterprise">
                                 <label class="form-check-label">{{ __("Enterprise") }}</label>
                             </div>
-
+ 
+ 
                             <div class="col-12" style="margin-bottom: 10px;">
                                 <label>{{ __("Type of Taxpayer") }}</label>
                                 <div id="multiselect-taxpayer-container" class="selected-option"></div>
@@ -189,116 +208,137 @@
                                     <option value="Submitted">{{ __("Submitted") }}</option>
                                 </select>
                             </div><br>
-
+ 
+ 
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="enterprise_identification" id="enterpriseIdentification" value="Enterprise Identification">
                                 <label class="form-check-label">{{ __("Enterprise Identification") }}</label>
                             </div>
-
+ 
+ 
                             <label class="form-label">{{ __("Absence of economic activity on the cadastral parcel") }}</label><br>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="no_activity_yes" id="noActivityYes" value="yes">
+                                <input class="form-check-input" type="checkbox" name="no_activity_yes" id="noActivityYes" value="Yes">
                                 <label class="form-check-label">{{ __("Yes") }}</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="no_activity_no" id="noActivityNo" value="no">
+                                <input class="form-check-input" type="checkbox" name="no_activity_no" id="noActivityNo" value="No">
                                 <label class="form-check-label">{{ __("No") }}</label>
                             </div>
                         </div>
                     </div>
+ 
+ 
+                   
+                </div>
+            </div>
+        </div>
+ 
+ 
+        <!-- Marker Legend Button -->
+        <div class="legend-toggle marker-legend-toggle" id="markerLegendToggle">
+            <span><i class="fas fa-map-marker-alt"></i></span>
+        </div>
+        <!-- Marker Legend Popup -->
+        <div class="map-legend-popup marker-legend-popup shadow-lg" id="markerLegendPopup">
+            <!-- Marker Legends Section -->
+            <div class="legend-section">
+                <h6 style="font-size: 13px; margin-bottom: 6px;">{{ __("Marker Legend") }}</h6>
+                <div class="legend-items">
+                    <!-- Enterprise Taxpayer Types (Border Style) -->
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: transparent; border: 3px solid #C71585; border-radius:50%;"></span>
+                        <span class="legend-text">{{ __("Legal entity") }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: transparent; border: 3px dashed #C71585; border-radius:50%;"></span>
+                        <span class="legend-text">{{ __("Natural person") }}</span>
+                    </div>
+       
+                    <!-- Enterprise Status (Fill Color) -->
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #9370DB; border-radius:50%;"></span>
+                        <span class="legend-text">{{ __("Pending Verification") }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #FFA500; border-radius:50%;"></span>
+                        <span class="legend-text">{{ __("Pending Supervisor Approval") }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #8B0000; border-radius:50%;"></span>
+                        <span class="legend-text">{{ __("Rejected by Supervisor") }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #DC143C; border-radius:50%;"></span>
+                        <span class="legend-text">{{ __("Rejected by SAID Manager") }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #4169E1; border-radius:50%;"></span>
+                        <span class="legend-text">{{ __("Pending SAID Manager Approval") }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #32CD32; border-radius:50%;"></span>
+                        <span class="legend-text">{{ __("Submitted") }}</span>
+                    </div>
+       
+                    <!-- Enterprise Identification -->
+                    <div class="legend-item">
+                        <img class="legend-color" src="https://portail-repae.com/files/Pasted%20image.png" style="width:20px; height:20px; border:none; object-fit:contain;">
 
-                    
+                        <span class="legend-text">{{ __("Enterprise Identification") }}</span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Mini Legend Button -->
-        <div class="legend-toggle" id="legendToggle">
-            <span><i class="fas fa-bookmark"></i></span>
+        <!-- Polygon Legend Button -->
+        <div class="legend-toggle polygon-legend-toggle" id="polygonLegendToggle">
+            <span><i class="fas fa-draw-polygon"></i></span>
         </div>
-
-        <!-- Full Legend Popup -->
-        <div class="map-legend-popup shadow-lg" id="mapLegendPopup">
-            <!-- Copy your legend items as before -->
-            <h6 style="font-size: 13px; margin-bottom: 6px;">{{ __("Legend") }}</h6>
-            <div class="legend-items">
-        
-                <!-- Existing -->
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #106123;"></span>
-                    <span class="legend-text">{{ __("Visited") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #f3be20;"></span>
-                    <span class="legend-text">{{ __("To Visit") }}</span>
-                </div>
-        
-                <!-- Assigned -->
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #DDD06A; border-radius:50%;"></span>
-                    <span class="legend-text">{{ __("Assigned") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #049494; border-radius:50%;"></span>
-                    <span class="legend-text">{{ __("Not Assigned") }}</span>
-                </div>
-        
-                <!-- Absence of Economic Activity -->
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #142d9b;  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);"></span>
-                    <span class="legend-text">{{ __("Economic Inactivity - Yes") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #6b1391; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);"></span>
-                    <span class="legend-text">{{ __("Economic Inactivity - No") }}</span>
-                </div>
-        
-                <!-- Enterprise -->
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #3C1414; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border:1px solid #000;"></span>
-                    <span class="legend-text">{{ __("Enterprise Identification") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #34495E;clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border:1px solid #000;"></span>
-                    <span class="legend-text">{{ __("Enterprise") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #0070FF;"></span>
-                    <span class="legend-text">{{ __("Pending Verification") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #3B00DB; "></span>
-                    <span class="legend-text">{{ __("Pending Supervisor Approval") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #7C0902; "></span>
-                    <span class="legend-text">{{ __("Rejected by Supervisor") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #d41919; "></span>
-                    <span class="legend-text">{{ __("Rejected by SAID Manager") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #C04000; "></span>
-                    <span class="legend-text">{{ __("Pending SAID Manager Approval") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #004953; "></span>
-                    <span class="legend-text">{{ __("Submitted") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #00FF00; border-radius:50%;"></span>
-                    <span class="legend-text">{{ __("Legal entity") }}</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: #CD7F32; border-radius:50%;"></span>
-                    <span class="legend-text">{{ __("Natural person") }}</span>
+        <!-- Polygon Legend Popup -->
+        <div class="map-legend-popup polygon-legend-popup shadow-lg" id="polygonLegendPopup">
+            <!-- Polygon Legends Section -->
+            <div class="legend-section">
+                <h6 style="font-size: 13px; margin-bottom: 6px;">{{ __("Polygon Legend") }}</h6>
+                <div class="legend-items">
+                    <!-- Existing -->
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #FFA500;"></span>
+                        <span class="legend-text">{{ __("Visited") }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #32CD32;"></span>
+                        <span class="legend-text">{{ __("To Visit") }}</span>
+                    </div>
+       
+                    <!-- Assigned -->
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #966919;"></span>
+                        <span class="legend-text">{{ __("Assigned") }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #E53935;"></span>
+                        <span class="legend-text">{{ __("Not Assigned") }}</span>
+                    </div>
+       
+                    <!-- Absence of Economic Activity -->
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #03A9F4;"></span>
+                        <span class="legend-text">{{ __("Economic Inactivity - Yes") }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background-color: #A10D47;"></span>
+                        <span class="legend-text">{{ __("Economic Inactivity - No") }}</span>
+                    </div>
                 </div>
             </div>
         </div>
-
-
-
+ 
+ 
+ 
+ 
+ 
+ 
         <!-- Section Loader -->
         <div class="section-loader hidden">
             <div class="loader-dialog">
@@ -313,4 +353,8 @@
             </div>
         </div>
     </div>
-</div>
+ </div>
+ 
+ 
+ 
+ 

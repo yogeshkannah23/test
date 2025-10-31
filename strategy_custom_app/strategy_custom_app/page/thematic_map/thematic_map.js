@@ -1,1188 +1,1050 @@
 frappe.pages['thematic-map'].on_page_load = function (wrapper) {
-    
     const page = frappe.ui.make_app_page({
         parent: wrapper,
         title: __('Thematic Map'),
         single_column: true
     });
-
+ 
+ 
     $(wrapper).html(frappe.render_template("thematic_map", {}));
+ 
+ 
+    // Initialize the Thematic Map Application
+    new ThematicMapApp(wrapper);
+ };
+ 
+ 
+ // ============================================================================
+ // MAIN APPLICATION CLASS
+ // ============================================================================
+ class ThematicMapApp {
+    constructor(wrapper) {
+        this.wrapper = wrapper;
+        this.root_element = $(wrapper).get(0);
+ 
+ 
+        // State management
+        this.filterState = {
+            region: null,
+            municipalities: [],
+            sections: [],
+            parcels: [],
+            parcel_status: [],
+            assigned: [],
+            enterprise: false,  // Changed from activity array to boolean
+            enterprise_identification: false,  // New separate field
+            economic_inactivity: [],
+            status_ent: [],  // Now used as filter for enterprise
+            tax_payer: [],   // Now used as filter for enterprise
+            start_date: null,
+            end_date: null
+        };
+ 
+ 
+        this.full_section = [];
+        this.cacheStore = {
+            municipality: null,
+            sections: {},
+            parcels: {}
+        };
+ 
+ 
+        // Map layers
+        this.map = null;
+        this.cadastralLayers = [];
+ 
+ 
+        // Marker configurations
+        this.markerColors = {
+            enterprise: "#34495E",
+            enterprise_identification: "#3C1414",
+            status_ent: {
+                "pending verification": "#9370DB",  // Purple
+                "pending supervisor approval": "#FFA500",  // Orange
+                "rejected by supervisor": "#8B0000",  // Dark red
+                "rejected by said manager": "#DC143C",  // Red
+                "pending said manager approval": "#4169E1",  // Blue
+                "submitted": "#32CD32"  // Green (Soumis)
+            },
+            tax_payer: {
+                "personne physique": "#C71585",  // Dark pink for Natural person border
+                "personne morale": "#C71585"  // Dark pink for Legal entity border
+            }
+        };
+ 
+ 
+        this.markerGroups = {
+            enterprise: null,  // Single layer group for all enterprise markers
+            enterprise_identification: null  // Single layer group for all enterprise identification markers
+        };
+ 
+ 
+        this.markerOffsets = {
+            enterprise: { lat: 0, lng: 0 },
+            enterprise_identification: { lat: -0.00004, lng: 0 }
+        };
 
-    let root_element = $(wrapper).get(0);
-    if (!root_element) return;
-
-    const filterState = {
-        region: null,
-        municipalities: [],
-        sections: [],
-        parcels: [],
-        parcel_status: [],
-        assigned: [],
-        activity: [],
-        economic_inactivity: [],
-        status_ent: [],
-        tax_payer: [],
-        start_date: null,
-        end_date: null
-    };
-    
-    let full_section = []; 
-    const legend = {
-        assigned: {
-            "Yes": "Assigned",
-            "No": "Not Assigned"
-        },
-        status: {
-            "à visiter": "To Visit",
-            "visitée": "Visited"  
-        },
-        economic: {
-            "yes": "Economic Inactivity - Yes",
-            "no": "Economic Inactivity - No"
-        },
-        activity: {
-            "enterprise identification": "Enterprise Identification",
-            "enterprise": "Enterprise"
-        },
-        status_ent: {},
-        tax_payer: {
-            "personne physique": "#2E8B57",
-            "personne morale": "#3C1414"
-        }
+        // Store marker data for combined rendering
+        this.enterpriseData = [];
+        this.enterpriseIdentificationData = [];
+ 
+ 
+        this.legend = {
+            activity: {
+                "enterprise identification": "Enterprise Identification",
+                "enterprise": "Enterprise"
+            },
+            status_ent: {},
+            tax_payer: {
+                "personne physique": "#2E8B57",
+                "personne morale": "#3C1414"
+            }
+        };
+ 
+ 
+        // Initialize the application
+        this.init();
     }
-
-    const cacheStore = {
-        municipality: null,
-        sections: {},
-        parcels: {}
-    };
-
+ 
+ 
+    // ============================================================================
+    // INITIALIZATION
+    // ============================================================================
+    init() {
+        this.initMap();
+        this.initEventListeners();
+        this.fetchRegion();
+        this.setMonthStartEndDates();
+        this.loadCadastralLayers();
+        this.setCardValues(0);
+        this.disableApplyResetButtons();
+    }
+ 
+ 
     // ============================================================================
     // MAP SETUP AND CONFIGURATION
     // ============================================================================
-    
-    let map = L.map('cadastral-map', {
-        zoomControl: false,
-        maxZoom: 22,
-      }).setView([5.3063, -3.8026], 10);
-      
-
-      L.control.zoom({
-        position: 'topright'
-      }).addTo(map);
-      
-    setTimeout(() => map.invalidateSize(), 200);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-
-    let cadastralLayers = []; 
-
-    function tilelayer(geoserver_url, workspace, layer_name, style) {
+    initMap() {
+        this.map = L.map('cadastral-map', {
+            zoomControl: false,
+            maxZoom: 22
+        }).setView([5.3063, -3.8026], 10);
+ 
+ 
+        L.control.zoom({
+            position: 'topright'
+        }).addTo(this.map);
+ 
+ 
+        setTimeout(() => this.map.invalidateSize(), 200);
+ 
+ 
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(this.map);
+ 
+ 
+        this.map.on("zoomend", () => this.updateMarkerVisibility());
+    }
+ 
+ 
+    async loadCadastralLayers() {
+        frappe.call({
+            method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_layer_map_name_and_url",
+            callback: (r) => {
+                if (r.message) {
+                    let { url: geoserver_url, layers, style } = r.message;
+ 
+ 
+                    layers.forEach((layer, index) => {
+                        const namespace = layer.split(':')[0];
+                        const layerName = layer.split(':')[1];
+                        const layerStyle = style[index] || 'polygon';
+ 
+ 
+                        const tileLayer = this.createTileLayer(geoserver_url, namespace, layerName, layerStyle);
+                        tileLayer.addTo(this.map);
+                    });
+                }
+            }
+        });
+    }
+ 
+ 
+    createTileLayer(geoserver_url, workspace, layer_name, style) {
         const layer = L.tileLayer.wms(`${geoserver_url}/geoserver/${workspace}/wms`, {
             maxZoom: 35,
-            styles: style,  
+            styles: style,
             layers: layer_name,
             format: 'image/png',
             transparent: true,
             version: '1.1.0',
             attribution: 'GeoServer WMS'
         });
-    
-        cadastralLayers.push(layer);  
+ 
+ 
+        this.cadastralLayers.push(layer);
         return layer;
     }
-
-    function loadCadastralLayers() {
-        frappe.call({
-            method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_layer_map_name_and_url",
-            callback: function (r) {
-                if (r.message) {
-                    let { url: geoserver_url, layers, style } = r.message;
-                
-                    layers.forEach((layer, index) => {
-                        const namespace = layer.split(':')[0];
-                        const layerName = layer.split(':')[1];
-                        const layerStyle = style[index] || 'polygon'; 
-                
-                        const tileLayer = tilelayer(geoserver_url, namespace, layerName, layerStyle);
-                        tileLayer.addTo(map);
-                    });
-                }
-            }
+ 
+ 
+    removeCadastralLayers() {
+        this.cadastralLayers.forEach(layer => {
+            this.map.removeLayer(layer);
         });
+        this.cadastralLayers = [];
     }
-    
-    
-    function removeCadastralLayers() {
-        cadastralLayers.forEach(layer => {
-            map.removeLayer(layer);
-        });
-        cadastralLayers = [];  
-    }
-
+ 
+ 
     // ============================================================================
     // MARKER MANAGEMENT SYSTEM
     // ============================================================================
-    const markerColors = {
-        assigned: {
-            "yes": "#DDD06A",
-            "no": "#049494"
-        },
-        status: {
-            "à visiter": "#f3be20", 
-            "visitée": "Green"
-        },
-        economic: {
-            "yes": "Blue",
-            "no": "#8B008B"
-        },
-        activity: {
-            "enterprise identification": "#3C1414",
-            "enterprise": "#34495E"
-        },
-        status_ent: {
-            "pending verification": "#0070FF", // blue violet
-            "pending supervisor approval": "#3B00DB", //#8B4513 Brown orange
-            "rejected by supervisor": "#7C0902", // crimson red
-            "rejected by said manager": "#d41919", // dark red
-            "pending said manager approval": "#C04000", // dodger blue
-            
-            "submitted": "#004953" // forest green
-        },
-        tax_payer: {
-            "personne physique": "#CD7F32",
-            "personne morale": "#00FF00"
+
+    // Distribute markers within a parcel's bounding box
+    distributeMarkersInParcel(parcelList, markerType) {
+        if (!parcelList || parcelList.length === 0) return [];
+
+        const firstParcel = parcelList[0];
+
+        // Note: Bounding box from cache could be used here in future for grid distribution
+        // Currently using spiral pattern which works well for all cases
+
+        const positions = [];
+        const count = parcelList.length;
+
+        // If we have only one marker, use original position
+        if (count === 1) {
+            const lat = parseFloat(firstParcel.latitude || firstParcel.lat);
+            const lng = parseFloat(firstParcel.longitude || firstParcel.lng);
+            positions.push({ lat, lng });
+            return positions;
         }
-    };
 
-    const markerGroups = {
-        assigned: {},
-        status: {},
-        economic: {},
-        activity: {},
-        status_ent: {},
-        tax_payer: {}
-    };
+        else {
+            // Fallback: use spiral pattern around center point
+            const centerLat = parseFloat(firstParcel.latitude || firstParcel.lat);
+            const centerLng = parseFloat(firstParcel.longitude || firstParcel.lng);
 
-    const markerOffsets = {
-        assigned: { lat: 0.00004, lng: 0 }, // Up
-        status: { lat: 0, lng: -0.00004 }, // Left  
-        economic: { lat: 0, lng: 0.00004 }, // Right
-        activity: { lat: -0.00004, lng: 0 }, // Down
-        status_ent: { lat: 0.00004, lng: -0.00004 }, // Up-Left diagonal
-        tax_payer: { lat: 0.00004, lng: 0.00004 } // Up-Right diagonal
-    };
+            // Base radius in degrees (approximately 1-2 meters at equator)
+            const baseRadius = 0.00001;  // Smaller base radius for tighter spacing
+            const maxRadius = 0.0002;
 
-    function getMarkerSize(zoom) {
+            for (let i = 0; i < count; i++) {
+                if (i === 0) {
+                    positions.push({ lat: centerLat, lng: centerLng });
+                } else {
+                    // Golden angle for the spiral pattern
+                    const angle = (i * 137.508) * (Math.PI / 180);
+
+                    // Limit the radius growth by adjusting the scaling factor
+                    let radius = baseRadius * Math.sqrt(i) * 0.8;
+
+                    // Ensure the radius doesn't exceed the max limit
+                    radius = Math.min(radius, maxRadius);
+
+                    // Calculate the lat, lng position
+                    const lat = centerLat + radius * Math.cos(angle);
+                    const lng = centerLng + radius * Math.sin(angle);
+
+                    positions.push({ lat, lng });
+                }
+            }
+        }
+
+        return positions;
+    }
+
+    getMarkerSize(zoom) {
         if (zoom < 14) return 0;
         if (zoom >= 14 && zoom <= 16) return 2;
         if (zoom >= 17 && zoom <= 19) return 5;
-        if (zoom >= 21) return 12;
+        if (zoom >= 20 && zoom <=21) return 7;
+        if (zoom > 21) return 12;
         return 7;
     }
-
-    document.getElementById("toggleFiltersBtn").addEventListener("click", function () {
-        const section = document.querySelector(".my-section");
-        const btn = document.getElementById("toggleFiltersBtn");
-        const icon = document.getElementById("toggleIcon");
-    
-        section.classList.toggle("active");
-        btn.classList.toggle("active");
-
-        if (icon.classList.contains("fa-chevron-right")) {
-            icon.classList.remove("fa-chevron-right");
-            icon.classList.add("fa-chevron-left");
-        } else {
-            icon.classList.remove("fa-chevron-left");
-            icon.classList.add("fa-chevron-right");
-        }
-    });
-    
-      
-      
-    function updateMarkerVisibility() {
-        const zoom = map.getZoom();
-        Object.values(markerGroups).forEach(groupByValue => {
-            Object.values(groupByValue).forEach(layerGroup => {
+ 
+ 
+    // Get icon size based on zoom level (for Enterprise Identification)
+    getIconSize(zoom) {
+        if (zoom < 14) return [0, 0];
+        if (zoom >= 14 && zoom <= 16) return [14, 14];
+        if (zoom >= 17 && zoom <= 19) return [24, 24];
+        if (zoom >= 20 && zoom <=21) return [26, 26];
+        if (zoom > 21) return [30, 30];
+        return [28, 28];
+    }
+ 
+ 
+    updateMarkerVisibility() {
+        const zoom = this.map.getZoom();
+ 
+ 
+        Object.values(this.markerGroups).forEach(layerGroup => {
+            if (layerGroup) {
                 layerGroup.eachLayer(marker => {
-                    const newSize = getMarkerSize(zoom);
-                    if (newSize === 0) {
-                        marker.setStyle({ opacity: 0, fillOpacity: 0 });
+                    // Check if this is an icon marker (Enterprise Identification)
+                    if (marker.options && marker.options.isIconMarker) {
+                        const iconSize = this.getIconSize(zoom);
+                        if (iconSize[0] === 0) {
+                            // Hide icon marker
+                            marker.setOpacity(0);
+                        } else {
+                            // Update icon size and show
+                            const newIcon = L.icon({
+                                iconUrl: 'https://portail-repae.com/files/Pasted%20image.png',
+                                iconSize: iconSize,
+                                iconAnchor: [iconSize[0] / 2, iconSize[1] / 2],
+                                popupAnchor: [0, -iconSize[1] / 2]
+                            });
+                            marker.setIcon(newIcon);
+                            marker.setOpacity(1);
+                        }
                     } else {
-                        marker.setStyle({
-                            radius: newSize,
-                            opacity: 1, 
-                            fillOpacity: 0.9
-                        });
+                        // Regular shape markers (triangle, square, circle)
+                        const newSize = this.getMarkerSize(zoom);
+                        if (newSize === 0) {
+                            marker.setStyle({ opacity: 0, fillOpacity: 0 });
+                        } else {
+                            marker.setStyle({
+                                radius: newSize,
+                                opacity: 1,
+                                fillOpacity: 0.9
+                            });
+                        }
                     }
                 });
+            }
+        });
+    }
+ 
+ 
+renderEnterpriseMarkers(parcels) {
+        // Store enterprise data for combined rendering
+        this.enterpriseData = parcels;
+
+        // Trigger combined rendering of both marker types
+        this.renderCombinedMarkers();
+    }
+ 
+ 
+    renderEnterpriseIdentificationMarkers(parcels) {
+        // Store identification data for combined rendering
+        this.enterpriseIdentificationData = parcels;
+
+        // Trigger combined rendering of both marker types
+        this.renderCombinedMarkers();
+    }
+
+    // Combined rendering method - distributes all markers together to avoid overlap
+    // Uses chunking and async processing to prevent browser freezing
+    async renderCombinedMarkers() {
+        // Remove old marker layers
+        if (this.markerGroups.enterprise) {
+            this.map.removeLayer(this.markerGroups.enterprise);
+        }
+        if (this.markerGroups.enterprise_identification) {
+            this.map.removeLayer(this.markerGroups.enterprise_identification);
+        }
+
+        
+
+        // Create single unified MarkerCluster group for both Enterprise and Identification
+        const unifiedMarkerGroup = L.markerClusterGroup({
+            maxClusterRadius: 80,  // Cluster radius in pixels
+            spiderfyOnMaxZoom: true,  // Spread markers at max zoom
+            showCoverageOnHover: false,  // Don't show polygon on hover
+            zoomToBoundsOnClick: true,  // Zoom when clicking cluster
+            disableClusteringAtZoom: 18,  // Stop clustering at zoom 18 (show all markers)
+            iconCreateFunction: function(cluster) {
+                const markers = cluster.getAllChildMarkers();
+                const count = markers.length;
+
+                // Count enterprise vs identification markers in this cluster
+                let enterpriseCount = 0;
+                let identificationCount = 0;
+                markers.forEach(marker => {
+                    if (marker.options.markerType === 'enterprise') {
+                        enterpriseCount++;
+                    } else if (marker.options.markerType === 'enterprise_identification') {
+                        identificationCount++;
+                    }
+                });
+
+                // Determine size class based on total count
+                let sizeClass = 'marker-cluster-small';
+                if (count > 100) sizeClass = 'marker-cluster-large';
+                else if (count > 10) sizeClass = 'marker-cluster-medium';
+
+                // Create cluster icon showing total count and breakdown
+                return L.divIcon({
+                    html: '<div><span class="cluster-total">' + count + '</span></div>',
+                    className: 'marker-cluster marker-cluster-unified ' + sizeClass,
+                    iconSize: L.point(40, 40)
+                });
+            }
+        });
+
+        // Combine both datasets and group by parcel
+        const parcelGroups = {};
+
+        // Add enterprise markers to groups
+        if (this.enterpriseData && this.enterpriseData.length > 0) {
+            this.enterpriseData.forEach(parcel => {
+                const parcelKey = parcel.name || `${parcel.latitude}_${parcel.longitude}`;
+                if (!parcelGroups[parcelKey]) {
+                    parcelGroups[parcelKey] = { enterprise: [], identification: [] };
+                }
+                parcelGroups[parcelKey].enterprise.push(parcel);
             });
-        });
-    }
-    
-    map.on("zoomend", updateMarkerVisibility);
+        }
 
-    function renderMarkersForType(type, values, parcels) {
-        Object.keys(markerGroups[type]).forEach(val => {
-            if (!values.includes(val)) {
-                map.removeLayer(markerGroups[type][val]);
-                delete markerGroups[type][val];
-            }
-        });
-        values.forEach(val => {
-            if (markerGroups[type][val]) {
-                map.removeLayer(markerGroups[type][val]);
-            }
-            const group = L.layerGroup();
-            parcels
-                .filter(parcel => {
-                    let prop = parcel[type];
-                    return prop && (prop.toLowerCase() === val.toLowerCase());
-                })
-                .forEach(parcel => {
-                    const lat = parseFloat(parcel.latitude || parcel.lat);
-                    const lng = parseFloat(parcel.longitude || parcel.lng);
-                    if (isNaN(lat) || isNaN(lng)) return;
-                    
-                    const color = markerColors[type]?.[(val.toLowerCase())] || "black";
-                    const offset = markerOffsets[type] || { lat: 0, lng: 0 };
+        // Add identification markers to groups
+        if (this.enterpriseIdentificationData && this.enterpriseIdentificationData.length > 0) {
+            this.enterpriseIdentificationData.forEach(parcel => {
+                const parcelKey = parcel.name || `${parcel.latitude}_${parcel.longitude}`;
+                if (!parcelGroups[parcelKey]) {
+                    parcelGroups[parcelKey] = { enterprise: [], identification: [] };
+                }
+                parcelGroups[parcelKey].identification.push(parcel);
+            });
+        }
 
-                    let marker;
-                    if (type === 'status') {
-                        marker = L.shapeMarker([lat + offset.lat, lng + offset.lng], {
-                            shape: 'square',
-                            radius: getMarkerSize(map.getZoom()),
-                            color: color,
-                            weight: 2,
-                            fillColor: color,
-                            fillOpacity: 0.9
-                        });
-                    } else if (type === 'activity') {
-                        marker = L.shapeMarker([lat + offset.lat, lng + offset.lng], {
-                            shape: 'triangle',
-                            radius: getMarkerSize(map.getZoom()),
-                            color: color,
-                            weight: 2,
-                            fillColor: color,
-                            fillOpacity: 0.9
-                        });
-                    } else if (type === 'economic') {
-                        marker = L.shapeMarker([lat + offset.lat, lng + offset.lng], {
-                            shape: 'diamond',
-                            radius: getMarkerSize(map.getZoom()),
-                            color: color,
-                            weight: 2,
-                            fillColor: color,
-                            fillOpacity: 0.9
-                        });
-                    } else if (type === 'status_ent') {
-                        marker = L.shapeMarker([lat + offset.lat, lng + offset.lng], {
-                            shape: 'square',
-                            radius: getMarkerSize(map.getZoom()),
-                            color: color,
-                            weight: 2,
-                            fillColor: color,
-                            fillOpacity: 0.9,
-                        });
-                    }else {
-                        marker = L.circleMarker([lat + offset.lat, lng + offset.lng], {
-                            radius: getMarkerSize(map.getZoom()),
-                            color: color,
-                            weight: 2,
-                            fillColor: color,
-                            fillOpacity: 0.9
-                        });
-                    }
+        // Convert to array for chunked processing
+        const parcelKeys = Object.keys(parcelGroups);
+        const totalParcels = parcelKeys.length;
 
-                    const legendLabel = legend[type] && legend[type][val] ? legend[type][val] : val; // fallback if not found
-                    marker.bindPopup(`
-                        <b>${__("Parcel")}:</b> ${parcel.name || ""}<br>
-                        <b>${__("Legend")}:</b> ${__(legendLabel)}
-                    `);
-                    
-                    group.addLayer(marker);
+        // Process in chunks to avoid freezing
+        const CHUNK_SIZE = 50; // Process 50 parcels at a time
+        let processedCount = 0;
+
+        for (let i = 0; i < totalParcels; i += CHUNK_SIZE) {
+            const chunk = parcelKeys.slice(i, i + CHUNK_SIZE);
+
+            // Process chunk
+            chunk.forEach(parcelKey => {
+                const { enterprise, identification } = parcelGroups[parcelKey];
+
+                // Combine both types into single array with type info
+                const combinedMarkers = [];
+
+                enterprise.forEach(parcel => {
+                    combinedMarkers.push({ ...parcel, markerType: 'enterprise' });
                 });
-                
-            markerGroups[type][val] = group;
-            group.addTo(map);
-        }); 
-        updateMarkerVisibility();
+
+                identification.forEach(parcel => {
+                    combinedMarkers.push({ ...parcel, markerType: 'enterprise_identification' });
+                });
+
+                // Mix/shuffle the array to alternate between types for better distribution
+                this.shuffleArray(combinedMarkers);
+
+                // Get total count and distribute positions for ALL markers at once
+                const totalCount = combinedMarkers.length;
+                if (totalCount > 0) {
+                    const positions = this.distributeMarkersInParcel(combinedMarkers, 'combined');
+
+                    // Create markers based on their type with assigned positions
+                    // Add all markers to the unified cluster group
+                    combinedMarkers.forEach((markerData, index) => {
+                        let marker = null;
+                        if (markerData.markerType === 'enterprise') {
+                            marker = this.createEnterpriseMarker(markerData, positions[index]);
+                        } else if (markerData.markerType === 'enterprise_identification') {
+                            marker = this.createEnterpriseIdentificationMarker(markerData, positions[index]);
+                        }
+
+                        if (marker) {
+                            // Store marker type in options for cluster icon function
+                            marker.options.markerType = markerData.markerType;
+                            unifiedMarkerGroup.addLayer(marker);
+                        }
+                    });
+                }
+            });
+
+            processedCount += chunk.length;
+            const progress = Math.round((processedCount / totalParcels) * 100);
+           
+
+            // Yield to browser every chunk to prevent freezing
+            if (i + CHUNK_SIZE < totalParcels) {
+                await this.sleep(0); // Let browser breathe
+            }
+        }
+
+        // Add unified cluster group to map if we have any data
+        if ((this.enterpriseData && this.enterpriseData.length > 0) ||
+            (this.enterpriseIdentificationData && this.enterpriseIdentificationData.length > 0)) {
+
+            // Store in both references for backward compatibility
+            this.markerGroups.enterprise = unifiedMarkerGroup;
+            this.markerGroups.enterprise_identification = unifiedMarkerGroup;
+
+            unifiedMarkerGroup.addTo(this.map);
+        }
+
+        this.updateMarkerVisibility();
+
+
     }
 
+    // Helper to yield to browser
+    sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Helper function to shuffle array for better marker mixing
+    shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+ 
+ 
+    createEnterpriseMarker(parcel, position) {
+        // Use provided position or fall back to parcel coordinates
+        let lat, lng;
+        if (position) {
+            lat = position.lat;
+            lng = position.lng;
+        } else {
+            lat = parseFloat(parcel.latitude || parcel.lat);
+            lng = parseFloat(parcel.longitude || parcel.lng);
+        }
+ 
+ 
+        if (isNaN(lat) || isNaN(lng)) return null;
+ 
+ 
+        const offset = this.markerOffsets.enterprise;
+ 
+ 
+        // Determine border color and style based on tax payer type
+        let borderColor = this.markerColors.enterprise;  // Default
+        let borderStyle = 'solid';
+        let fillColor = '#FFFFFF';  // Default: white fill
+        let fillOpacity = 0;  // Default: transparent
+ 
+ 
+        let popupInfo = `<b>${__("Parcel")}:</b> ${parcel.name || ""}<br><b>${__("Type")}:</b> ${__("Enterprise")}`;
+ 
+ 
+        if (this.filterState.status_ent.length == 0 && this.filterState.tax_payer.length == 0){
+            if (parcel.tax_payer) {
+                const taxpayerLower = parcel.tax_payer.toLowerCase();
+                borderColor = this.markerColors.tax_payer[taxpayerLower] || borderColor;
+ 
+ 
+                // Dashed border for Natural Person, solid for Legal Entity
+                if (taxpayerLower === 'personne physique') {
+                    borderStyle = 'dashed';
+                } else if (taxpayerLower === 'personne morale') {
+                    borderStyle = 'solid';
+                }
+ 
+ 
+                popupInfo += `<br><b>${__("Tax Payer")}:</b> ${__(parcel.tax_payer)}`;
+            }
+            if (parcel.status_ent) {
+                const statusLower = parcel.status_ent.toLowerCase();
+                fillColor = this.markerColors.status_ent[statusLower] || fillColor;
+                fillOpacity = 0.7;
+                popupInfo += `<br><b>${__("Status")}:</b> ${__(parcel.status_ent)}`;
+            }
+        }
+ 
+ 
+        // Set border color and style based on taxpayer type
+        if (this.filterState.tax_payer.length > 0 && parcel.tax_payer) {
+            const taxpayerLower = parcel.tax_payer.toLowerCase();
+            borderColor = this.markerColors.tax_payer[taxpayerLower] || borderColor;
+ 
+ 
+            // Dashed border for Natural Person, solid for Legal Entity
+            if (taxpayerLower === 'personne physique') {
+                borderStyle = 'dashed';
+            } else if (taxpayerLower === 'personne morale') {
+                borderStyle = 'solid';
+            }
+ 
+ 
+            popupInfo += `<br><b>${__("Tax Payer")}:</b> ${__(parcel.tax_payer)}`;
+        }
+ 
+ 
+        // Set fill color ONLY if status filter is applied AND parcel has status
+        if (this.filterState.status_ent.length > 0 && parcel.status_ent) {
+            const statusLower = parcel.status_ent.toLowerCase();
+            fillColor = this.markerColors.status_ent[statusLower] || fillColor;
+            fillOpacity = 0.7;
+            popupInfo += `<br><b>${__("Status")}:</b> ${__(parcel.status_ent)}`;
+        }
+ 
+ 
+        const markerConfig = {
+            radius: this.getMarkerSize(this.map.getZoom()),
+            color: borderColor,
+            weight: 3,
+            fillColor: fillColor,
+            fillOpacity: fillOpacity,
+            dashArray: borderStyle === 'dashed' ? '5, 5' : null
+        };
+ 
+ 
+        // Don't add offset if position was provided (already distributed)
+        const finalLat = position ? lat : lat + offset.lat;
+        const finalLng = position ? lng : lng + offset.lng;
+        const marker = L.circleMarker([finalLat, finalLng], markerConfig);
+ 
+ 
+        marker.bindPopup(popupInfo);
+        return marker;
+    }
+ 
+ 
+    createEnterpriseIdentificationMarker(parcel, position) {
+        // Use provided position or fall back to parcel coordinates
+        let lat, lng;
+        if (position) {
+            lat = position.lat;
+            lng = position.lng;
+        } else {
+            lat = parseFloat(parcel.latitude || parcel.lat);
+            lng = parseFloat(parcel.longitude || parcel.lng);
+        }
+ 
+ 
+        if (isNaN(lat) || isNaN(lng)) return null;
+ 
+ 
+        const offset = this.markerOffsets.enterprise_identification;
+        const iconSize = this.getIconSize(this.map.getZoom());
+ 
+ 
+        const customIcon = L.icon({
+            iconUrl: 'https://portail-repae.com/files/Pasted%20image.png',
+            iconSize: iconSize,
+            iconAnchor: [iconSize[0] / 2, iconSize[1] / 2],
+            popupAnchor: [0, -iconSize[1] / 2]
+        });
+ 
+ 
+        // Don't add offset if position was provided (already distributed)
+        const finalLat = position ? lat : lat + offset.lat;
+        const finalLng = position ? lng : lng + offset.lng;
+        const marker = L.marker([finalLat, finalLng], {
+            icon: customIcon,
+            isIconMarker: true
+        });
+ 
+ 
+        // Set initial opacity based on zoom
+        if (iconSize[0] === 0) {
+            marker.setOpacity(0);
+        }
+ 
+ 
+        marker.bindPopup(`
+            <b>${__("Parcel")}:</b> ${parcel.name || ""}<br>
+            <b>${__("Type")}:</b> ${__("Enterprise Identification")}
+        `);
+ 
+ 
+        return marker;
+    }
+ 
+ 
+    clearAllMarkerGroups() {
+        Object.values(this.markerGroups).forEach(layerGroup => {
+            if (layerGroup) {
+                this.map.removeLayer(layerGroup);
+            }
+        });
+        this.markerGroups.enterprise = null;
+        this.markerGroups.enterprise_identification = null;
+    }
+ 
+ 
     // ============================================================================
     // BACKEND DATA FETCHING FUNCTIONS
     // ============================================================================
-
-    function fetchAssignedParcels(selectedValues) {
-        // if (!selectedValues.length) {
-        //     selectedValues='thematic_map'
-        // };
-        if ((!filterState.sections.length) || (!filterState.municipalities.length)) {
+    fetchAssignedParcels() {
+        if (!this.filterState.sections.length || !this.filterState.municipalities.length) {
             frappe.msgprint(__("Select Municipality and Section"));
-            resetParcel();
+            this.resetParcel();
             return;
         }
-        values =filterState.assigned.length ? filterState.assigned : ['thematic_map']
+ 
+ 
+        const values = this.filterState.assigned.length ? this.filterState.assigned : ['thematic_map'];
+ 
+ 
         frappe.call({
             method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_map_assigned_status",
-            args:{region:filterState.region,
+            args: {
+                region: this.filterState.region,
                 assigned_status: values
             },
-            callback: function (r) {
+            callback: (r) => {
                 if (r.message) {
-                    removeCadastralLayers(); 
+                    this.removeCadastralLayers();
                     let { url: geoserver_url, layers, style } = r.message;
-                
+ 
+ 
                     layers.forEach((layer, index) => {
                         const namespace = layer.split(':')[0];
                         const layerName = layer.split(':')[1];
-                        const layerStyle = style[index] || 'polygon'; 
-                
-                        const tileLayer = tilelayer(geoserver_url, namespace, layerName, layerStyle);
-                        tileLayer.addTo(map);
+                        const layerStyle = style[index] || 'polygon';
+ 
+ 
+                        const tileLayer = this.createTileLayer(geoserver_url, namespace, layerName, layerStyle);
+                        tileLayer.addTo(this.map);
                     });
                 }
             }
         });
     }
-
-    function fetchEntStatus(selectedValues) {
-        if (!selectedValues.length) return;
-        if ((!filterState.sections.length) || (!filterState.municipalities.length)) {
+ 
+ 
+    fetchStatusParcels() {
+        if (!this.filterState.sections.length || !this.filterState.municipalities.length) {
             frappe.msgprint(__("Select Municipality and Section"));
-            resetParcel();
+            this.resetParcel();
             return;
         }
-
-        frappe.call({
-            method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_enetrprise_status_parcels",
-            args: {
-                status_ent: selectedValues,
-                sections: filterState.sections,
-                municipality: filterState.municipalities
-            },
-            callback: function (res) {
-                if (res.message) {
-                    renderMarkersForType("status_ent", selectedValues, res.message);
-                }
-            }
-        });
-    }
-
-    function fetchStatusParcels(selectedValues) {
-        // if (!selectedValues.length) {
-        //     selectedValues='thematic_map'
-        // };
-        if ((!filterState.sections.length) || (!filterState.municipalities.length)) {
-            frappe.msgprint(__("Select Municipality and Section"));
-            resetParcel();
-            return;
-        }
-        values =filterState.parcel_status.length ? filterState.parcel_status : ['thematic_map']
-       
+ 
+ 
+        const values = this.filterState.parcel_status.length ? this.filterState.parcel_status : ['thematic_map'];
+ 
+ 
         frappe.call({
             method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_map_parcel_status",
-            args:{region:filterState.region,
+            args: {
+                region: this.filterState.region,
                 parcel_status: values
             },
-            callback: function (r) {
+            callback: (r) => {
                 if (r.message) {
-                    removeCadastralLayers(); 
+                    this.removeCadastralLayers();
                     let { url: geoserver_url, layers, style } = r.message;
-                
+ 
+ 
                     layers.forEach((layer, index) => {
                         const namespace = layer.split(':')[0];
                         const layerName = layer.split(':')[1];
-                        const layerStyle = style[index] || 'polygon'; 
-                
-                        const tileLayer = tilelayer(geoserver_url, namespace, layerName, layerStyle);
-                        tileLayer.addTo(map);
+                        const layerStyle = style[index] || 'polygon';
+ 
+ 
+                        const tileLayer = this.createTileLayer(geoserver_url, namespace, layerName, layerStyle);
+                        tileLayer.addTo(this.map);
                     });
                 }
             }
         });
     }
-
-    function fetchEconomicParcels(selectedValues) {
-        if (!selectedValues.length) return;
-        if ((!filterState.sections.length) || (!filterState.municipalities.length)) {
+ 
+ 
+    fetchEconomicParcels() {
+        if (!this.filterState.sections.length || !this.filterState.municipalities.length) {
             frappe.msgprint(__("Select Municipality and Section"));
-            resetParcel();
+            this.resetParcel();
             return;
         }
-
+ 
+ 
+        const values = this.filterState.economic_inactivity.length ? this.filterState.economic_inactivity : ['thematic_map'];
+ 
+ 
         frappe.call({
-            method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_economic_parcels",
+            method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.get_thematic_map_economic_activity",
             args: {
-                economic: selectedValues,
-                sections: filterState.sections,
-                municipality: filterState.municipalities
+                region: this.filterState.region,
+                economic_activity: values
             },
-            callback: function (res) {
-                if (res.message) {
-                    renderMarkersForType("economic", selectedValues, res.message);
+            callback: (r) => {
+                if (r.message) {
+                    this.removeCadastralLayers();
+                    let { url: geoserver_url, layers, style } = r.message;
+ 
+ 
+                    layers.forEach((layer, index) => {
+                        const namespace = layer.split(':')[0];
+                        const layerName = layer.split(':')[1];
+                        const layerStyle = style[index] || 'polygon';
+ 
+ 
+                        const tileLayer = this.createTileLayer(geoserver_url, namespace, layerName, layerStyle);
+                        tileLayer.addTo(this.map);
+                    });
                 }
             }
         });
     }
-
-    function fetchActivityParcels(selectedValues) {
-        if (!selectedValues.length) return;
-        if ((!filterState.sections.length) || (!filterState.municipalities.length)) {
+ 
+ 
+    fetchEnterpriseMarkers() {
+        if (!this.filterState.sections.length || !this.filterState.municipalities.length) {
             frappe.msgprint(__("Select Municipality and Section"));
-            resetParcel();
             return;
         }
-
+ 
+ 
         frappe.call({
-            method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_activity_parcels",
+            method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_enterprise_markers",
             args: {
-                activity: selectedValues,
-                sections: filterState.sections,
-                municipality: filterState.municipalities
+                sections: this.filterState.sections,
+                municipality: this.filterState.municipalities,
+                status_ent: this.filterState.status_ent,
+                tax_payer: this.filterState.tax_payer
             },
-            callback: function (res) {
+            callback: (res) => {
                 if (res.message) {
-                    renderMarkersForType("activity", selectedValues, res.message);
+                    this.renderEnterpriseMarkers(res.message);
                 }
             }
         });
     }
-
-    function fetchTaxPayer(selectedValues) {
-        if (!selectedValues.length) return;
-        if ((!filterState.sections.length) || (!filterState.municipalities.length)) {
+ 
+ 
+    fetchEnterpriseIdentificationMarkers() {
+        if (!this.filterState.sections.length || !this.filterState.municipalities.length) {
             frappe.msgprint(__("Select Municipality and Section"));
-            resetParcel();
             return;
         }
-
+ 
+ 
         frappe.call({
-            method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_tax_payer",
+            method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_enterprise_identification_markers",
             args: {
-                tax_payer: selectedValues,
-                sections: filterState.sections,
-                municipality: filterState.municipalities
+                sections: this.filterState.sections,
+                municipality: this.filterState.municipalities
             },
-            callback: function (res) {
+            callback: (res) => {
                 if (res.message) {
-                    renderMarkersForType("tax_payer", selectedValues, res.message);
+                    this.renderEnterpriseIdentificationMarkers(res.message);
                 }
             }
         });
     }
-    
+ 
+ 
     // ============================================================================
     // FILTER RESET FUNCTIONS
     // ============================================================================
+    resetEconomicInactivity() {
+        const noActivityYes = this.root_element.querySelector('#noActivityYes');
+        const noActivityNo = this.root_element.querySelector('#noActivityNo');
 
-    function clearAllMarkerGroups() {
-        Object.values(markerGroups).forEach(groupByValue => {
-            Object.values(groupByValue).forEach(layerGroup => {
-                map.removeLayer(layerGroup);
-            });
-        });
-        Object.keys(markerGroups).forEach(type => {
-            markerGroups[type] = {};
-        });
-    }
-
-    function resetEconomicInactivity() {
-        const noActivityYes = root_element.querySelector('#noActivityYes');
-        const noActivityNo = root_element.querySelector('#noActivityNo');
 
         if (noActivityYes) noActivityYes.checked = false;
         if (noActivityNo) noActivityNo.checked = false;
 
-        filterState.economic_inactivity = []; 
-        resetEnterpriseStatus();
+
+        this.filterState.economic_inactivity = [];
     }
 
-    function resetEnterprise() {
-        const enterpriseControl = root_element.querySelector('#enterpriseControl');
-        const enterpriseIdentification = root_element.querySelector('#enterpriseIdentification');
 
-        if (enterpriseIdentification) enterpriseIdentification.checked = false;
-        if (enterpriseControl) enterpriseControl.checked = false;
-
-        filterState.activity = [];
-        resetEconomicInactivity();
-    }
-
-    function resetEnterpriseStatus() {
-        filterState.status_ent = [];
-        const multiSelectEntStatus = root_element.querySelector('#multiSelectEntStatus');
-        if (multiSelectEntStatus) multiSelectEntStatus.value = "";
-        const entStatusContainer = root_element.querySelector("#multiselect-entstatus-container");
-        if (entStatusContainer) entStatusContainer.innerHTML = "";
-        resetTaxPayer();
-    }
-
-    function resetTaxPayer() {
-        filterState.tax_payer = [];
-        const multiSelectTaxpayer = root_element.querySelector('#multiSelectTaxpayer');
-        if (multiSelectTaxpayer) multiSelectTaxpayer.value = "";
-        const taxpayerContainer = root_element.querySelector("#multiselect-taxpayer-container");
-        if (taxpayerContainer) taxpayerContainer.innerHTML = "";
-    }
-
-    function resetParcel() {
-        filterState.parcels = [];
-        filterState.parcel_status = [];
-        filterState.assigned = [];
-        filterState.activity = [];
-        filterState.economic_inactivity = [];
-        filterState.status_ent = [];
-        filterState.tax_payer = [];
-
-        const multiSelectParcel = root_element.querySelector('#multiSelectParcel');
-        const multiSelectParcelStatus = root_element.querySelector('#multiSelectParcelStatus');
-        const multiSelectAssigned = root_element.querySelector('#multiSelectAssigned');
-
-        if (multiSelectParcel) multiSelectParcel.innerHTML = '<option value="">' + __('Select Parcel') + '</option>';
-        if (multiSelectParcelStatus) multiSelectParcelStatus.value = "";
+    resetAssignedFilter() {
+        this.filterState.assigned = [];
+        const multiSelectAssigned = this.root_element.querySelector('#multiSelectAssigned');
         if (multiSelectAssigned) multiSelectAssigned.value = "";
 
-        const parcelContainer = root_element.querySelector("#multiselect-parcel-container");
-        const statusContainer = root_element.querySelector("#multiselect-parcel-status-container");
-        const assignedContainer = root_element.querySelector("#multiselect-assigned-container");
+
+        const assignedContainer = this.root_element.querySelector("#multiselect-assigned-container");
+        if (assignedContainer) assignedContainer.innerHTML = "";
+    }
+
+
+    resetParcelStatusFilter() {
+        this.filterState.parcel_status = [];
+        const multiSelectParcelStatus = this.root_element.querySelector('#multiSelectParcelStatus');
+        if (multiSelectParcelStatus) multiSelectParcelStatus.value = "";
+
+
+        const statusContainer = this.root_element.querySelector("#multiselect-parcel-status-container");
+        if (statusContainer) statusContainer.innerHTML = "";
+    }
+
+
+    resetAllCadastralLayerFilters() {
+        // Reset all three cadastral layer filters (called only on region change)
+        this.resetAssignedFilter();
+        this.resetParcelStatusFilter();
+        this.resetEconomicInactivity();
+    }
+ 
+ 
+    resetEnterprise() {
+        const enterpriseControl = this.root_element.querySelector('#enterpriseControl');
+
+
+        if (enterpriseControl) enterpriseControl.checked = false;
+        this.filterState.enterprise = false;
+
+
+        // Clear enterprise data and re-render combined markers
+        this.enterpriseData = [];
+        this.renderCombinedMarkers();
+
+
+        // Reset filters
+        this.resetEnterpriseFilters();
+    }
+ 
+ 
+    resetEnterpriseIdentification() {
+        const enterpriseIdentification = this.root_element.querySelector('#enterpriseIdentification');
+
+
+        if (enterpriseIdentification) enterpriseIdentification.checked = false;
+        this.filterState.enterprise_identification = false;
+
+
+        // Clear enterprise identification data and re-render combined markers
+        this.enterpriseIdentificationData = [];
+        this.renderCombinedMarkers();
+    }
+ 
+ 
+    resetEnterpriseFilters() {
+        this.filterState.status_ent = [];
+        const multiSelectEntStatus = this.root_element.querySelector('#multiSelectEntStatus');
+        if (multiSelectEntStatus) multiSelectEntStatus.value = "";
+ 
+ 
+        const entStatusContainer = this.root_element.querySelector("#multiselect-entstatus-container");
+        if (entStatusContainer) entStatusContainer.innerHTML = "";
+ 
+ 
+        this.filterState.tax_payer = [];
+        const multiSelectTaxpayer = this.root_element.querySelector('#multiSelectTaxpayer');
+        if (multiSelectTaxpayer) multiSelectTaxpayer.value = "";
+ 
+ 
+        const taxpayerContainer = this.root_element.querySelector("#multiselect-taxpayer-container");
+        if (taxpayerContainer) taxpayerContainer.innerHTML = "";
+ 
+ 
+        // Disable the filter dropdowns
+        if (multiSelectEntStatus) multiSelectEntStatus.disabled = true;
+        if (multiSelectTaxpayer) multiSelectTaxpayer.disabled = true;
+    }
+ 
+ 
+    resetParcel() {
+        this.filterState.parcels = [];
+
+
+        const multiSelectParcel = this.root_element.querySelector('#multiSelectParcel');
+
+
+        if (multiSelectParcel) multiSelectParcel.innerHTML = '<option value="">' + __('Select Parcel') + '</option>';
+
+
+        const parcelContainer = this.root_element.querySelector("#multiselect-parcel-container");
+
 
         if (parcelContainer) parcelContainer.innerHTML = "";
-        if (statusContainer) statusContainer.innerHTML = "";
-        if (assignedContainer) assignedContainer.innerHTML = "";
 
-        resetEnterprise();
-        clearAllMarkerGroups();
+
+        this.resetEnterprise();
+        this.resetEnterpriseIdentification();
+        this.clearAllMarkerGroups();
     }
-
-    function resetSection() {
-        filterState.sections = [];
-        filterState.parcels = [];
-        filterState.parcel_status = [];
-        filterState.assigned = [];
-        filterState.activity = [];
-        filterState.economic_inactivity = [];
-        filterState.status_ent = [];
-        filterState.tax_payer = [];
-
-        const multiSelectSection = root_element.querySelector('#multiSelectSection');
-        const sectionContainer = root_element.querySelector("#multiselect-section-container");
-
+ 
+ 
+    resetSection() {
+        this.filterState.sections = [];
+        this.filterState.parcels = [];
+ 
+ 
+        const multiSelectSection = this.root_element.querySelector('#multiSelectSection');
+        const sectionContainer = this.root_element.querySelector("#multiselect-section-container");
+ 
+ 
         if (multiSelectSection) multiSelectSection.innerHTML = '<option value="">' + __('Select Section') + '</option>';
         if (sectionContainer) sectionContainer.innerHTML = "";
-
-        resetParcel();
+ 
+ 
+        this.resetParcel();
     }
-
-    function resetMunicipality() {
-        filterState.municipalities = [];
-        filterState.sections = [];
-        filterState.parcels = [];
-        filterState.parcel_status = [];
-        filterState.assigned = [];
-        filterState.activity = [];
-        filterState.economic_inactivity = [];
-        filterState.status_ent = [];
-        filterState.tax_payer = [];
-
-        const multiSelectMunicipality = root_element.querySelector('#multiSelectMunicipality');
-        const municipalityContainer = root_element.querySelector("#multiselect-municipality-container");
-
+ 
+ 
+    resetMunicipality() {
+        this.filterState.municipalities = [];
+        this.filterState.sections = [];
+        this.filterState.parcels = [];
+ 
+ 
+        const multiSelectMunicipality = this.root_element.querySelector('#multiSelectMunicipality');
+        const municipalityContainer = this.root_element.querySelector("#multiselect-municipality-container");
+ 
+ 
         if (multiSelectMunicipality) multiSelectMunicipality.innerHTML = '<option value="">' + __('Select Municipality') + '</option>';
         if (municipalityContainer) municipalityContainer.innerHTML = "";
-
-        resetSection();
+ 
+ 
+        this.resetSection();
     }
-
+ 
+ 
     // ============================================================================
     // REGION FILTER MANAGEMENT
     // ============================================================================
-
-
-    function fetchRegion() {
+    fetchRegion() {
         frappe.call({
             method: "strategy_custom_app.strategy_custom_app.api.dashboard.get_all_region",
-            callback: function (r) {
+            callback: (r) => {
                 let regions = r.message || [];
                 let options = '<option value="">' + __('Select Region') + '</option>';
                 regions.forEach(item => {
                     options += `<option value="${item}">${item}</option>`;
                 });
-
-                const filterRegion = root_element.querySelector('#filterRegion');
+ 
+ 
+                const filterRegion = this.root_element.querySelector('#filterRegion');
                 if (filterRegion) filterRegion.innerHTML = options;
             }
         });
-
-        const filterRegionElement = root_element.querySelector('#filterRegion');
-        if (filterRegionElement) {
-            filterRegionElement.addEventListener('change', function () {
-                filterState.region = this.value || null;
-                enableBtn()
-                resetMunicipality();
-
-            if (this.value) {
-                fetchMunicipality(this.value);
-                showSectionLoader();
-                
-                frappe.call({
-                    method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.load_municipality_data",
-                    args: { region_name: this.value },
-                    callback: function (res) {
-                        if (res.message) {
-                            cacheStore.municipality = res.message.municipality;
-                            cacheStore.sections = res.message.sections;
-                            cacheStore.parcels = res.message.parcels;
-                        }
-                        hideSectionLoader();
-                    },
-                    error: function () {
-                        hideSectionLoader();
-                    }
-                });
-                loadCadastralLayers()
-            }
-            });
-        }
     }
-
+ 
+ 
     // ============================================================================
-    // MUNICIPALITY FILTER MANAGEMENT  
+    // MUNICIPALITY FILTER MANAGEMENT
     // ============================================================================
-    
-    function fetchMunicipality(region) {
+    fetchMunicipality(region) {
         if (!region) return;
-
+ 
+ 
         frappe.call({
             method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_municipality_based_on_region",
             args: { region },
-            callback: function (r) {
+            callback: (r) => {
                 let municipalities = r.message || [];
                 let options = '<option value="">' + __('Select Municipality') + '</option>';
                 municipalities.forEach(item => {
                     options += `<option value="${item}">${item}</option>`;
                 });
-
-                const select = root_element.querySelector('#multiSelectMunicipality');
+ 
+ 
+                const select = this.root_element.querySelector('#multiSelectMunicipality');
                 if (select) {
                     select.innerHTML = options;
-                    select.addEventListener('change', function () {
-                        const value = this.value;
-                        // resetSection();
-
-                        if (value && !filterState.municipalities.includes(value)) {
-                            filterState.municipalities.push(value);
-                            renderSelectedItems("#multiselect-municipality-container", filterState.municipalities);
-                            // fetchSections(value);
-
-                            if (filterState.municipalities.length === 1) {
-                                let municipalityData = cacheStore.municipality;
-                                if (municipalityData && municipalityData.bbox) {
-                                    let [minX, minY, maxX, maxY] = municipalityData.bbox;
-                                    map.flyToBounds([[minY, minX], [maxY, maxX]], { duration: 1, maxZoom: 16 });
-                                } else {
-                                    map.flyTo(map.getCenter(), 15, { animate: true, duration: 1 });
-                                }
-                            }
-                        }
-                        this.value = "";
-                    });
                 }
             }
         });
     }
-    // Section Refresh Button Handler
-const refreshSectionButton = root_element.querySelector('#refreshSectionButton');
-if (refreshSectionButton) {
-    refreshSectionButton.addEventListener('click', function() {
-        // Hide button and show spinner
-        this.style.display = 'none';
-        const selectBox = root_element.querySelector('.select-box');
-        const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
-            <span class="sr-only">Loading...</span>
-        </div>`;
-        selectBox.insertAdjacentHTML('beforeend', loaderHTML);
-        
-        // Get selected municipalities
-        let selectedValues = [];
-        root_element.querySelectorAll('#multiselect-municipality-container .selected-item a').forEach(item => {
-            selectedValues.push(item.dataset.value);
-        });
-        
-        let tablebody = `<option value="">Select Section</option><option value="all_sections">All Sections</option>`;
-        let completedCalls = 0;
-        full_section = [];
-        
-        if (selectedValues.length > 0) {
-            selectedValues.forEach(municipality => {
-                frappe.call({
-                    method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_section_based_on_municipality',
-                    args: { municipality: municipality },
-                    callback: function(r) {
-                        if (r.message) {
-                            r.message.forEach(item => {
-                                const value = `${municipality}:${item}`;
-                                tablebody += `<option value="${value}">${item}</option>`;
-                                full_section.push(value);
-                            });
-                        }
-                        completedCalls++;
-                        
-                        // After all calls complete
-                        if (completedCalls === selectedValues.length) {
-                            const selectElement = root_element.querySelector('#multiSelectSection');
-                            if (selectElement) selectElement.innerHTML = tablebody;
-                            
-                            // Restore button and remove spinner
-                            refreshSectionButton.style.display = 'block';
-                            const loader = selectBox.querySelector('.spinner-border');
-                            if (loader) loader.remove();
-                        }
-                    }
-                });
-            });
-        } else {
-            const selectElement = root_element.querySelector('#multiSelectSection');
-            if (selectElement) selectElement.innerHTML = tablebody;
-            
-            refreshSectionButton.style.display = 'block';
-            const loader = selectBox.querySelector('.spinner-border');
-            if (loader) loader.remove();
-            frappe.msgprint('Please select municipality first');
-        }
-    });
-}
-
-
-    
-// Parcel Refresh Button Handler
-const refreshParcelButton = root_element.querySelector('#refreshParcelButton');
-if (refreshParcelButton) {
-    refreshParcelButton.addEventListener('click', function() {
-        this.style.display = 'none';
-        const selectBoxParcel = root_element.querySelectorAll('.select-box')[1]; // Second select-box is for parcels
-        const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
-            <span class="sr-only">Loading...</span>
-        </div>`;
-        selectBoxParcel.insertAdjacentHTML('beforeend', loaderHTML);
-        
-        let selectedValues = [];
-        root_element.querySelectorAll('#multiselect-section-container .selected-item a').forEach(item => {
-            selectedValues.push(item.dataset.value);
-        });
-        
-        let tablebody = `<option value="">Select Parcel</option>`;
-        let completedCalls = 0;
-        
-        if (selectedValues.length > 0) {
-            selectedValues.forEach(sectionValue => {
-                const parts = sectionValue.split(':');
-                const municipality = parts[0];
-                const section = parts[1];
-                
-                frappe.call({
-                    method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcel_based_on_section',
-                    args: { municipality: municipality, section: section },
-                    callback: function(r) {
-                        if (r.message) {
-                            r.message.forEach(item => {
-                                tablebody += `<option value="${municipality}:${section}:${item}">${section}: ${item}</option>`;
-                            });
-                        }
-                        completedCalls++;
-                        
-                        // After all calls complete
-                        if (completedCalls === selectedValues.length) {
-                            const selectElement = root_element.querySelector('#multiSelectParcel');
-                            if (selectElement) selectElement.innerHTML = tablebody;
-                            
-                            // Restore button and remove spinner
-                            refreshParcelButton.style.display = 'block';
-                            const loader = selectBoxParcel.querySelector('.spinner-border');
-                            if (loader) loader.remove();
-                        }
-                    }
-                });
-            });
-        } else {
-            // No sections selected
-            const selectElement = root_element.querySelector('#multiSelectParcel');
-            if (selectElement) selectElement.innerHTML = tablebody;
-            
-            // Restore button and remove spinner
-            refreshParcelButton.style.display = 'block';
-            const loader = selectBoxParcel.querySelector('.spinner-border');
-            if (loader) loader.remove();
-            
-            frappe.msgprint('Please select sections first');
-        }
-    });
-}
-
-
-
-    // ============================================================================
-    // SECTION FILTER MANAGEMENT
-    // ============================================================================
-
-    const multiSelectSection = root_element.querySelector('#multiSelectSection');
-    if (multiSelectSection) {
-        multiSelectSection.addEventListener('change', function() {
-            const value = this.value;
-            if (value === "all_sections") {
-                // Select all sections
-                filterState.sections = [...full_section]; 
-                renderSelectedItems("#multiselect-section-container", filterState.sections);
-            }
-            else{
-            const parts = value.split(':');
-            const mun = parts[0];
-            const sect = parts[1];
-            // const parcel = parts[2];
-            resetParcel();
-
-            if (value && !filterState.sections.includes(value)) {
-                filterState.sections.push(value);
-                renderSelectedItems("#multiselect-section-container", filterState.sections);
-
-                // let municipality = filterState.municipalities[filterState.municipalities.length - 1];
-                let municipality = mun
-                if (municipality) {
-                    // fetchParcels(municipality, value);
-                    
-                    if (filterState.sections.length === 1 && cacheStore.sections) {
-                        let sec = sect;
-                        let sectionData = cacheStore.sections[sec];      
-                        if (sectionData && sectionData.bbox) {
-                            let [minX, minY, maxX, maxY] = sectionData.bbox;
-                            map.flyToBounds([[minY, minX], [maxY, maxX]], { duration: 1, maxZoom: 17.5 });
-                        } 
-                    }
-                    else {
-                        map.flyTo(map.getCenter(), 15, { animate: true, duration: 1 });
-                    }
-                }
-            }
-        }
-            this.value = "";
-            
-        });
-    }
-    // function fetchSections(municipality) {
-    //     frappe.call({
-    //         method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_section_based_on_municipality",
-    //         args: { municipality },
-    //         callback: function (r) {
-    //             let sections = r.message || [];
-    //             let options = '<option value="">' + __('Select Section') + '</option>';
-    //             sections.forEach(item => {
-    //                 options += `<option value="${item}">${item}</option>`;
-    //             });
-
-    //             const select = root_element.querySelector('#multiSelectSection');
-    //             if (select) {
-    //                 select.innerHTML = options;
-
-    //                 select.addEventListener('change', function () {
-    //                     const value = this.value;
-    //                     resetParcel();
-
-    //                     if (value && !filterState.sections.includes(value)) {
-    //                         filterState.sections.push(value);
-    //                         renderSelectedItems("#multiselect-section-container", filterState.sections);
-
-    //                         let municipality = filterState.municipalities[filterState.municipalities.length - 1];
-    //                         if (municipality) {
-    //                             fetchParcels(municipality, value);
-                                
-    //                             if (filterState.sections.length === 1 && cacheStore.sections) {
-    //                                 let sec = value;
-    //                                 let sectionData = cacheStore.sections[sec];      
-    //                                 if (sectionData && sectionData.bbox) {
-    //                                     let [minX, minY, maxX, maxY] = sectionData.bbox;
-    //                                     map.flyToBounds([[minY, minX], [maxY, maxX]], { duration: 1, maxZoom: 17.5 });
-    //                                 } else {
-    //                                     map.flyTo(map.getCenter(), 15, { animate: true, duration: 1 });
-    //                                 }
-    //                             }
-    //                         }
-    //                     }
-    //                     this.value = "";
-    //                 });
-    //             }
-    //         }
-    //     });
-    // }
-    // // Refresh parcels when refresh button clicked
-    // document.getElementById('refreshParcelButton').addEventListener('click', function() {
-    //     const button = this;
-    //     button.classList.add('rotate');
-    //     let municipality = filterState.municipalities[filterState.municipalities.length - 1];
-    //     let section = filterState.sections[filterState.sections.length - 1];
-    //     if (municipality && section) {
-    //         resetParcel();
-    //         fetchParcels(municipality, section, function() {
-    //             button.classList.remove('rotate');
-    //         });
-    //     }
-    //     else {
-    //         button.classList.remove('rotate');
-    //         frappe.msgprint(__("Please select Municipality and Section first"));
-    //     }
-    // });
-
-
-    // ============================================================================
-    // PARCEL FILTER MANAGEMENT
-    // ============================================================================
-
-    const multiSelectParcel = root_element.querySelector('#multiSelectParcel');
-    if (multiSelectParcel) {
-        multiSelectParcel.addEventListener('change', function() {
-            const value = this.value;
-            const parts = value.split(':');
-            const mun = parts[0];
-            const sec = parts[1];
-            const par = parts[2];
-            // Reset dependent filters
-            // filterState.parcel_status = [];
-            // filterState.assigned = [];
-
-            // const multiSelectParcelStatus = root_element.querySelector('#multiSelectParcelStatus');
-            // const multiSelectAssigned = root_element.querySelector('#multiSelectAssigned');
-            // const statusContainer = root_element.querySelector("#multiselect-parcel-status-container");
-            // const assignedContainer = root_element.querySelector("#multiselect-assigned-container");
-
-            // if (multiSelectParcelStatus) multiSelectParcelStatus.value = "";
-            // if (multiSelectAssigned) multiSelectAssigned.value = "";
-            // if (statusContainer) statusContainer.innerHTML = "";
-            // if (assignedContainer) assignedContainer.innerHTML = "";
-
-            // resetEnterprise();
-
-            if (value && !filterState.parcels.includes(value)) {
-                filterState.parcels.push(value);
-                renderSelectedItems("#multiselect-parcel-container", filterState.parcels);
-
-                let municipality = mun;
-                let section = sec;
-                
-                if (municipality && section) {
-                    if (filterState.parcels.length === 1) {
-                        cacheStore.parcels = cacheStore.parcels;
-                        let parcel = par;
-                        let parcelData = cacheStore.parcels[section][parcel];
-                        if (parcelData) {
-                            map.flyTo([parcelData.lat, parcelData.lng], 21, { animate: true, duration: 1.5 });
-                        } 
-                    }
-                    else {
-                        map.flyTo(map.getCenter(), 17, { animate: true, duration: 1 });
-                    }
-                }
-            }
-            this.value = "";
-        });
-    }
-    // function fetchParcels(municipality, section) {
-    //     frappe.call({
-    //         method: "strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcel_based_on_section",
-    //         args: { municipality, section },
-    //         callback: function (r) {
-    //             let parcels = r.message || [];
-    //             let options = '<option value="">' + __('Select Parcel') + '</option>';
-    //             parcels.forEach(item => {
-    //                 options += `<option value="${item}">${item}</option>`;
-    //             });
-
-    //             const select = root_element.querySelector('#multiSelectParcel');
-    //             if (select) {
-    //                 select.innerHTML = options;
-    //                 select.addEventListener('change', function () {
-    //                     const value = this.value;
-
-    //                     // Reset dependent filters
-    //                     filterState.parcel_status = [];
-    //                     filterState.assigned = [];
-
-    //                     const multiSelectParcelStatus = root_element.querySelector('#multiSelectParcelStatus');
-    //                     const multiSelectAssigned = root_element.querySelector('#multiSelectAssigned');
-    //                     const statusContainer = root_element.querySelector("#multiselect-parcel-status-container");
-    //                     const assignedContainer = root_element.querySelector("#multiselect-assigned-container");
-
-    //                     if (multiSelectParcelStatus) multiSelectParcelStatus.value = "";
-    //                     if (multiSelectAssigned) multiSelectAssigned.value = "";
-    //                     if (statusContainer) statusContainer.innerHTML = "";
-    //                     if (assignedContainer) assignedContainer.innerHTML = "";
-
-    //                     resetEnterprise();
-
-    //                     if (value && !filterState.parcels.includes(value)) {
-    //                         filterState.parcels.push(value);
-    //                         renderSelectedItems("#multiselect-parcel-container", filterState.parcels);
-
-    //                         let municipality = filterState.municipalities[filterState.municipalities.length - 1];
-    //                         let section = filterState.sections[filterState.sections.length - 1];
-
-    //                         if (municipality && section) {
-    //                             if (filterState.parcels.length === 1) {
-    //                                 cacheStore.parcels = cacheStore.parcels;
-    //                                 let parcel = value;
-    //                                 let parcelData = cacheStore.parcels[section][parcel];
-    //                                 if (parcelData) {
-    //                                     map.flyTo([parcelData.lat, parcelData.lng], 21, { animate: true, duration: 1.5 });
-    //                                 } else {
-    //                                     map.flyTo(map.getCenter(), 17.5, { animate: true, duration: 1 });
-    //                                 }
-    //                             }
-    //                         }
-    //                     }
-    //                     this.value = "";
-    //                 });
-    //             }
-    //         }
-    //     });
-    // }
-
-    // ============================================================================
-    // PARCEL STATUS FILTER MANAGEMENT
-    // ============================================================================
-    const parcelStatusSelect = root_element.querySelector('#multiSelectParcelStatus');
-    if (parcelStatusSelect) {
-        parcelStatusSelect.addEventListener('change', function () {
-            const value = this.value;
-            if (value && !filterState.parcel_status.includes(value)) {
-                filterState.parcel_status.push(value);
-                renderSelectedItems("#multiselect-parcel-status-container", filterState.parcel_status);
-            }
-            this.value = "";
-            fetchStatusParcels(filterState.parcel_status);
-        });
-    }
-
-    // ============================================================================
-    // TAX PAYER STATUS FILTER MANAGEMENT
-    // ============================================================================
-    const taxPayerSelect = root_element.querySelector('#multiSelectTaxpayer');
-    if (taxPayerSelect) {
-        taxPayerSelect.addEventListener('change', function () {
-            const value = this.value;
-            if (value && !filterState.tax_payer.includes(value)) {
-                filterState.tax_payer.push(value);
-                renderSelectedItems("#multiselect-taxpayer-container", filterState.tax_payer);
-            }
-            this.value = "";
-            fetchTaxPayer(filterState.tax_payer);
-        });
-    }
-
-    // ============================================================================
-    // ASSIGNED FILTER MANAGEMENT  
-    // ============================================================================
-    const assignedSelect = root_element.querySelector('#multiSelectAssigned');
-    if (assignedSelect) {
-        assignedSelect.addEventListener('change', function () {
-            const value = this.value;
-            if (value && !filterState.assigned.includes(value)) {
-                filterState.assigned.push(value);
-                renderSelectedItems("#multiselect-assigned-container", filterState.assigned);
-            }
-            this.value = "";
-            fetchAssignedParcels(filterState.assigned);
-        });
-    }
-
-    // ============================================================================
-    // STATUS OF ENTERPRISE FILTER MANAGEMENT (IMPROVED TO MATCH TAXPAYER)
-    // ============================================================================
-    const entStatusSelect = root_element.querySelector('#multiSelectEntStatus');
-    if (entStatusSelect) {
-        entStatusSelect.addEventListener('change', function () {
-            const value = this.value;
-            if (value && !filterState.status_ent.includes(value)) {
-                filterState.status_ent.push(value);
-                renderSelectedItems("#multiselect-entstatus-container", filterState.status_ent);
-            }
-            this.value = "";
-            fetchEntStatus(filterState.status_ent);
-        });
-    }
-
-    // ============================================================================
-    // ECONOMIC INACTIVITY FILTER MANAGEMENT FIXED
-    // ============================================================================
-    const noActivityYes = root_element.querySelector('#noActivityYes');
-    const noActivityNo = root_element.querySelector('#noActivityNo');
-
-    
-    function fetchEconomicInactivityMarkers() {
-        if (!filterState.economic_inactivity.length) {
-            // remove all economic markers if nothing is selected
-            Object.values(markerGroups.economic).forEach(group => {
-                map.removeLayer(group);
-            });
-            markerGroups.economic = {}; // reset
-            return;
-        }
-        fetchEconomicParcels(filterState.economic_inactivity);
-    }
-
-    // Update economic inactivity state and fetch markers
-    function updateEconomicInactivity() {
-        let selected = [];
-        if (noActivityYes && noActivityYes.checked) selected.push('yes');
-        if (noActivityNo && noActivityNo.checked) selected.push('no');
-
-        filterState.economic_inactivity = selected;
-        fetchEconomicInactivityMarkers();
-    }
-
-    // Assign event listeners if elements exist
-    if (noActivityYes) noActivityYes.addEventListener('change', updateEconomicInactivity);
-    if (noActivityNo) noActivityNo.addEventListener('change', updateEconomicInactivity);
-
-    // ============================================================================
-    // ACTIVITY FILTER MANAGEMENT
-    // ============================================================================
-    const enterpriseIdentification = root_element.querySelector('#enterpriseIdentification');
-    const enterpriseControl = root_element.querySelector('#enterpriseControl');
-
-    // Single, corrected function for fetching enterprise and identification markers  
-    function fetchEnterpriseMarkers() {
-        if (!filterState.activity.length) {
-            // remove all enterprise and identification markers if nothing is selected
-            Object.values(markerGroups.activity).forEach(group => {
-                map.removeLayer(group);
-            });
-            markerGroups.activity = {}; // reset
-            return;
-        }
-        fetchActivityParcels(filterState.activity);
-    }
-
-    // Update enterprise and identification state and fetch markers
-    function updateEnterpriseActivity() {
-        let selected = [];
-        if (enterpriseControl && enterpriseControl.checked) selected.push('Enterprise');
-        if (enterpriseIdentification && enterpriseIdentification.checked) selected.push('Enterprise Identification');
-
-        filterState.activity = selected;
-        fetchEnterpriseMarkers();
-    }
-
-    // Assign event listeners if elements exist
-    if (enterpriseIdentification) enterpriseIdentification.addEventListener('change', updateEnterpriseActivity);
-    if (enterpriseControl) enterpriseControl.addEventListener('change', updateEnterpriseActivity);
-
+ 
+ 
     // ============================================================================
     // UTILITY HELPER FUNCTIONS
     // ============================================================================
-    function renderSelectedItems(containerSelector, items) {
-        const container = root_element.querySelector(containerSelector);
-        if (!container) return; // Safety check
-
+    renderSelectedItems(containerSelector, items) {
+        const container = this.root_element.querySelector(containerSelector);
+        if (!container) return;
+ 
+ 
         container.innerHTML = "";
         items.forEach(item => {
             container.innerHTML += `
@@ -1190,205 +1052,731 @@ if (refreshParcelButton) {
                     ${item} <a href="#" data-value="${item}" class="remove-item">×</a>
                 </span>`;
         });
-
-        // Add event listeners to remove buttons
+ 
+ 
         container.querySelectorAll('.remove-item').forEach(el => {
-            el.addEventListener('click', function (e) {
-                e.preventDefault();
-                const value = this.dataset.value;
-                let key;
-
-                if (containerSelector.includes('region')) {
-                    key = "region";
-                    filterState.region = null;
-                    resetMunicipality();
-                    $("#filterRegion").val("");
-                    $(".selected-item").remove();
-                } else if (containerSelector.includes('municipality')) {
-                    key = "municipalities";
-                    resetSection();
-                    filterState.municipalities = filterState.municipalities.filter(i => i !== value);
-                    map.flyTo(map.getCenter(), 13, { animate: true, duration: 1 });
-                } else if (containerSelector.includes('section')) {
-                    key = "sections";
-                    resetParcel();
-                    filterState.sections = filterState.sections.filter(i => i !== value);
-                    map.flyTo(map.getCenter(), 15, { animate: true, duration: 1 });
-                } else if (containerSelector.includes('parcel') && !containerSelector.includes('status')) {
-                    key = "parcels";
-                    filterState.parcels = filterState.parcels.filter(i => i !== value);
-                    map.flyTo(map.getCenter(), 17, { animate: true, duration: 1 });
-                } else if (containerSelector.includes('assigned')) {
-                    key = "assigned";
-                    filterState.assigned = filterState.assigned.filter(i => i !== value);
-                    fetchAssignedParcels(filterState.assigned)
-                } else if (containerSelector.includes('parcel-status')) {
-                    key = "parcel_status";
-                    filterState.parcel_status = filterState.parcel_status.filter(i => i !== value);
-                    fetchStatusParcels(filterState.parcel_status)
-                } else if (containerSelector.includes('activity')) {
-                    key = "activity";
-                    filterState.activity = filterState.activity.filter(i => i !== value);
-                    if (markerGroups.activity[value]) {
-                        map.removeLayer(markerGroups.activity[value]);
-                        delete markerGroups.activity[value];
-                    }
-                } else if (containerSelector.includes('entstatus')) {
-                    key = "status_ent";
-                    filterState.status_ent = filterState.status_ent.filter(i => i !== value);
-                    if (markerGroups.status_ent[value]) {
-                        map.removeLayer(markerGroups.status_ent[value]);
-                        delete markerGroups.status_ent[value];
-                    }
-                } else if (containerSelector.includes('economic')) {
-                    key = "economic_inactivity"; // Fixed: Use correct key
-                    if (value === 'yes' || value === 'no') {
-                        filterState.economic_inactivity = filterState.economic_inactivity.filter(i => i !== value);
-                        if (markerGroups.economic[value]) {
-                            map.removeLayer(markerGroups.economic[value]);
-                            delete markerGroups.economic[value];
-                        }
-
-                        // Uncheck checkbox if this value was checked
-                        if (value === 'yes' && noActivityYes) noActivityYes.checked = false;
-                        if (value === 'no' && noActivityNo) noActivityNo.checked = false;
-                    }
-                } else if (containerSelector.includes('taxpayer')) {
-                    key = "tax_payer";
-                    filterState.tax_payer = filterState.tax_payer.filter(i => i !== value);
-                    // Add marker removal logic if needed
-                    if (markerGroups.tax_payer[value]) {
-                        map.removeLayer(markerGroups.tax_payer[value]);
-                        delete markerGroups.tax_payer[value];
-                    }
-                }
-
-                renderSelectedItems(containerSelector, filterState[key] || []);
-            });
+            el.addEventListener('click', (e) => this.handleRemoveItem(e, containerSelector));
         });
     }
+ 
+ 
+    handleRemoveItem(e, containerSelector) {
+        e.preventDefault();
+        const value = e.target.dataset.value;
+ 
+ 
+        if (containerSelector.includes('region')) {
+            this.filterState.region = null;
+            this.resetMunicipality();
+            $("#filterRegion").val("");
+            $(".selected-item").remove();
+        } else if (containerSelector.includes('municipality')) {
+            this.resetSection();
+            this.filterState.municipalities = this.filterState.municipalities.filter(i => i !== value);
+            this.map.flyTo(this.map.getCenter(), 13, { animate: true, duration: 1 });
+        } else if (containerSelector.includes('section')) {
+            this.resetParcel();
+            this.filterState.sections = this.filterState.sections.filter(i => i !== value);
+            this.map.flyTo(this.map.getCenter(), 15, { animate: true, duration: 1 });
+        } else if (containerSelector.includes('parcel') && !containerSelector.includes('status')) {
+            this.filterState.parcels = this.filterState.parcels.filter(i => i !== value);
+            this.map.flyTo(this.map.getCenter(), 17, { animate: true, duration: 1 });
+        } else if (containerSelector.includes('assigned')) {
+            this.filterState.assigned = this.filterState.assigned.filter(i => i !== value);
+            if (this.filterState.assigned.length === 0) {
+                // Reload default cadastral layers when filter is cleared
+                this.loadCadastralLayers();
+            } else {
+                this.fetchAssignedParcels();
+            }
+        } else if (containerSelector.includes('parcel-status')) {
+            this.filterState.parcel_status = this.filterState.parcel_status.filter(i => i !== value);
+            if (this.filterState.parcel_status.length === 0) {
+                // Reload default cadastral layers when filter is cleared
+                this.loadCadastralLayers();
+            } else {
+                this.fetchStatusParcels();
+            }
+        } else if (containerSelector.includes('entstatus')) {
+            this.filterState.status_ent = this.filterState.status_ent.filter(i => i !== value);
+            // Re-fetch enterprise markers with updated filter
+            if (this.filterState.enterprise) {
+                this.fetchEnterpriseMarkers();
+            }
+        } else if (containerSelector.includes('economic')) {
+            if (value === 'yes' || value === 'no') {
+                this.filterState.economic_inactivity = this.filterState.economic_inactivity.filter(i => i !== value);
 
-    function showSectionLoader() {
-        const loader = root_element.querySelector('.section-loader');
+
+                const noActivityYes = this.root_element.querySelector('#noActivityYes');
+                const noActivityNo = this.root_element.querySelector('#noActivityNo');
+                if (value === 'yes' && noActivityYes) noActivityYes.checked = false;
+                if (value === 'no' && noActivityNo) noActivityNo.checked = false;
+
+
+                if (this.filterState.economic_inactivity.length === 0) {
+                    // Reload default cadastral layers when filter is cleared
+                    this.loadCadastralLayers();
+                } else {
+                    this.fetchEconomicParcels();
+                }
+            }
+        } else if (containerSelector.includes('taxpayer')) {
+            this.filterState.tax_payer = this.filterState.tax_payer.filter(i => i !== value);
+            // Re-fetch enterprise markers with updated filter
+            if (this.filterState.enterprise) {
+                this.fetchEnterpriseMarkers();
+            }
+        }
+ 
+ 
+        const key = this.getFilterStateKey(containerSelector);
+        if (key) {
+            this.renderSelectedItems(containerSelector, this.filterState[key] || []);
+        }
+    }
+ 
+ 
+    getFilterStateKey(containerSelector) {
+        if (containerSelector.includes('municipality')) return 'municipalities';
+        if (containerSelector.includes('section')) return 'sections';
+        if (containerSelector.includes('parcel') && !containerSelector.includes('status')) return 'parcels';
+        if (containerSelector.includes('assigned')) return 'assigned';
+        if (containerSelector.includes('parcel-status')) return 'parcel_status';
+        if (containerSelector.includes('entstatus')) return 'status_ent';
+        if (containerSelector.includes('economic')) return 'economic_inactivity';
+        if (containerSelector.includes('taxpayer')) return 'tax_payer';
+        return null;
+    }
+ 
+ 
+    showSectionLoader() {
+        const loader = this.root_element.querySelector('.section-loader');
         if (loader) loader.classList.remove('hidden');
     }
-
-    function hideSectionLoader() {
-        const loader = root_element.querySelector('.section-loader');
+ 
+ 
+    hideSectionLoader() {
+        const loader = this.root_element.querySelector('.section-loader');
         if (loader) loader.classList.add('hidden');
     }
-
-    function setMonthStartEndDates() {
+ 
+ 
+    setMonthStartEndDates() {
         let today = new Date();
         let start = new Date(today.getFullYear(), today.getMonth(), 1);
         let end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
         let fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        
-        filterState.start_date = fmt(start);
-        filterState.end_date = fmt(end);
-
-        const startDate = root_element.querySelector('#start-date');
-        const endDate = root_element.querySelector('#end-date');
-
-        if (startDate) startDate.value = filterState.start_date;
-        if (endDate) endDate.value = filterState.end_date;
-
-        if (startDate && endDate && !startDate.dataset.listenerAdded) {
-            startDate.addEventListener('change', updateFilterDates);
-            endDate.addEventListener('change', updateFilterDates);
-            startDate.dataset.listenerAdded = "true";
-        }
+ 
+ 
+        this.filterState.start_date = fmt(start);
+        this.filterState.end_date = fmt(end);
+ 
+ 
+        const startDate = this.root_element.querySelector('#start-date');
+        const endDate = this.root_element.querySelector('#end-date');
+ 
+ 
+        if (startDate) startDate.value = this.filterState.start_date;
+        if (endDate) endDate.value = this.filterState.end_date;
     }
-
-    function updateFilterDates() {
-        const startDate = root_element.querySelector('#start-date').value;
-        const endDate = root_element.querySelector('#end-date').value;
-    
-        filterState.start_date = startDate;
-        filterState.end_date = endDate;
-    
-        console.log("Updated filterState:", filterState);
-    
-        // Optional: auto-refresh data when dates change
-        // $("#applyFilter").click();
-    }
-
-    // ============================================================================
-    // FILTER RESET AND APPLY ACTIONS
-    // ============================================================================
-    $("#resetFilter").click(function () {
-        filterState.region = null;
-        resetMunicipality();
-        $("#filterRegion").val("");
-        $(".selected-item").remove();
-        setMonthStartEndDates();
-        setCardValues(0);
-        map.flyTo([5.3063, -3.8026], 10, { animate: true, duration: 1.5 });
-        disableBtn()
-    });
-
-    $("#applyFilter").click(function () {
-        // if (!filterState.region){
-        //     frappe.msgprint(__('Please select an Filter to apply.'))
-        //     return
-        // }
-        console.log("Applied Filter:", filterState);
-        setCardValues(1);
-    });
-
-    function setCardValues(value){
-        showSectionLoader();
-        let argsToSend = (value > 0) ? filterState : { default: true };
-
+ 
+ 
+    setCardValues(value) {
+        this.showSectionLoader();
+        let argsToSend = (value > 0) ? this.filterState : { default: true };
+ 
+ 
         frappe.call({
             method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_filtered_data",
             args: argsToSend,
-            callback: function (r) {
+            callback: (r) => {
                 if (r.message) {
                     const data = r.message;
-                    
-                    // Dynamically update values
                     $(".total-parcel").text(data.total_parcels || 0);
                     $(".parcel-visited").text(data.visited_parcels || 0);
                     $(".enterprise-survey").text(data.ent_listed || 0);
                     $(".enterprise-control").text(data.ent_inspeted || 0);
                     $(".enterprise-identification").text(data.ent_idn || 0);
                 } else {
-                    // Optional: reset values if no data
                     $(".total-parcel").text(0);
                     $(".parcel-visited").text(0);
                 }
-                hideSectionLoader();
+                this.hideSectionLoader();
             },
-            error: function () {
-                hideSectionLoader();
+            error: () => {
+                this.hideSectionLoader();
             }
         });
     }
-    function disableBtn(){
-        const applyBtn = document.getElementById('applyFilter');
-        const resetBtn = document.getElementById('resetFilter');
-        applyBtn.disabled = true;
-        resetBtn.disabled = true;
+ 
+ 
+    disableApplyResetButtons() {
+        const applyBtn = this.root_element.querySelector('#applyFilter');
+        const resetBtn = this.root_element.querySelector('#resetFilter');
+        if (applyBtn) applyBtn.disabled = true;
+        if (resetBtn) resetBtn.disabled = true;
     }
-    function enableBtn(){
-        const applyBtn = document.getElementById('applyFilter');
-        const resetBtn = document.getElementById('resetFilter');
-        applyBtn.disabled = false;
-        resetBtn.disabled = false;
+ 
+ 
+    enableApplyResetButtons() {
+        const applyBtn = this.root_element.querySelector('#applyFilter');
+        const resetBtn = this.root_element.querySelector('#resetFilter');
+        if (applyBtn) applyBtn.disabled = false;
+        if (resetBtn) resetBtn.disabled = false;
     }
-
+ 
+ 
     // ============================================================================
-    // INITIALIZATION
+    // EVENT LISTENERS
     // ============================================================================
-
-    function init() {
-        fetchRegion();
-        setCardValues(0);
-        setMonthStartEndDates();
-        loadCadastralLayers();
-        disableBtn()
+    initEventListeners() {
+        this.initToggleFiltersButton();
+        this.initRegionFilter();
+        this.initMunicipalityFilter();
+        this.initSectionFilter();
+        this.initParcelFilter();
+        this.initParcelStatusFilter();
+        this.initAssignedFilter();
+        this.initEntStatusFilter();
+        this.initTaxPayerFilter();
+        this.initEconomicInactivityFilter();
+        this.initActivityFilter();
+        this.initDateFilters();
+        this.initRefreshButtons();
+        this.initApplyResetButtons();
     }
+ 
+ 
+    initToggleFiltersButton() {
+        const toggleBtn = this.root_element.querySelector("#toggleFiltersBtn");
+        if (toggleBtn) {
+            toggleBtn.addEventListener("click", () => {
+                const section = this.root_element.querySelector(".my-section");
+                const icon = this.root_element.querySelector("#toggleIcon");
+ 
+ 
+                section.classList.toggle("active");
+                toggleBtn.classList.toggle("active");
+ 
+ 
+                if (icon.classList.contains("fa-chevron-right")) {
+                    icon.classList.remove("fa-chevron-right");
+                    icon.classList.add("fa-chevron-left");
+                } else {
+                    icon.classList.remove("fa-chevron-left");
+                    icon.classList.add("fa-chevron-right");
+                }
+            });
+        }
+    }
+ 
+ 
+    initRegionFilter() {
+        const filterRegionElement = this.root_element.querySelector('#filterRegion');
+        if (filterRegionElement) {
+            filterRegionElement.addEventListener('change', (e) => {
+                this.filterState.region = e.target.value || null;
+                this.enableApplyResetButtons();
+                this.resetMunicipality();
 
-    init();
-};
+                // Reset all cadastral layer filters when region changes
+                this.resetAllCadastralLayerFilters();
+                this.removeCadastralLayers();
+                this.loadCadastralLayers();
+
+
+                if (e.target.value) {
+                    this.fetchMunicipality(e.target.value);
+                    this.showSectionLoader();
+
+
+                    frappe.call({
+                        method: "strategy_custom_app.strategy_custom_app.api.geoserver_layers.load_municipality_data",
+                        args: { region_name: e.target.value },
+                        callback: (res) => {
+                            if (res.message) {
+                                this.cacheStore.municipality = res.message.municipality;
+                                this.cacheStore.sections = res.message.sections;
+                                this.cacheStore.parcels = res.message.parcels;
+                            }
+                            this.hideSectionLoader();
+                        },
+                        error: () => {
+                            this.hideSectionLoader();
+                        }
+                    });
+                    this.loadCadastralLayers();
+                }
+            });
+        }
+    }
+ 
+ 
+    initMunicipalityFilter() {
+        const select = this.root_element.querySelector('#multiSelectMunicipality');
+        if (select) {
+            select.addEventListener('change', (e) => {
+                const value = e.target.value;
+ 
+ 
+                if (value && !this.filterState.municipalities.includes(value)) {
+                    this.filterState.municipalities.push(value);
+                    this.renderSelectedItems("#multiselect-municipality-container", this.filterState.municipalities);
+ 
+ 
+                    if (this.filterState.municipalities.length === 1) {
+                        let municipalityData = this.cacheStore.municipality;
+                        if (municipalityData && municipalityData.bbox) {
+                            let [minX, minY, maxX, maxY] = municipalityData.bbox;
+                            this.map.flyToBounds([[minY, minX], [maxY, maxX]], { duration: 1, maxZoom: 16 });
+                        } else {
+                            this.map.flyTo(this.map.getCenter(), 15, { animate: true, duration: 1 });
+                        }
+                    }
+                }
+                e.target.value = "";
+            });
+        }
+    }
+ 
+ 
+    initSectionFilter() {
+        const multiSelectSection = this.root_element.querySelector('#multiSelectSection');
+        if (multiSelectSection) {
+            multiSelectSection.addEventListener('change', (e) => {
+                const value = e.target.value;
+ 
+ 
+                if (value === "all_sections") {
+                    this.filterState.sections = [...this.full_section];
+                    this.renderSelectedItems("#multiselect-section-container", this.filterState.sections);
+                } else {
+                    const parts = value.split(':');
+                    const mun = parts[0];
+                    const sect = parts[1];
+                    this.resetParcel();
+ 
+ 
+                    if (value && !this.filterState.sections.includes(value)) {
+                        this.filterState.sections.push(value);
+                        this.renderSelectedItems("#multiselect-section-container", this.filterState.sections);
+ 
+ 
+                        let municipality = mun;
+                        if (municipality) {
+                            if (this.filterState.sections.length === 1 && this.cacheStore.sections) {
+                                let sec = sect;
+                                let sectionData = this.cacheStore.sections[sec];
+                                if (sectionData && sectionData.bbox) {
+                                    let [minX, minY, maxX, maxY] = sectionData.bbox;
+                                    this.map.flyToBounds([[minY, minX], [maxY, maxX]], { duration: 1, maxZoom: 17.5 });
+                                }
+                            } else {
+                                this.map.flyTo(this.map.getCenter(), 15, { animate: true, duration: 1 });
+                            }
+                        }
+                    }
+                }
+                e.target.value = "";
+            });
+        }
+    }
+ 
+ 
+    initParcelFilter() {
+        const multiSelectParcel = this.root_element.querySelector('#multiSelectParcel');
+        if (multiSelectParcel) {
+            multiSelectParcel.addEventListener('change', (e) => {
+                const value = e.target.value;
+                const parts = value.split(':');
+                const mun = parts[0];
+                const sec = parts[1];
+                const par = parts[2];
+ 
+ 
+                if (value && !this.filterState.parcels.includes(value)) {
+                    this.filterState.parcels.push(value);
+                    this.renderSelectedItems("#multiselect-parcel-container", this.filterState.parcels);
+ 
+ 
+                    let municipality = mun;
+                    let section = sec;
+ 
+ 
+                    if (municipality && section) {
+                        if (this.filterState.parcels.length === 1) {
+                            let parcel = par;
+                            let parcelData = this.cacheStore.parcels[section][parcel];
+                            if (parcelData) {
+                                this.map.flyTo([parcelData.lat, parcelData.lng], 21, { animate: true, duration: 1.5 });
+                            }
+                        } else {
+                            this.map.flyTo(this.map.getCenter(), 17, { animate: true, duration: 1 });
+                        }
+                    }
+                }
+                e.target.value = "";
+            });
+        }
+    }
+ 
+ 
+    initParcelStatusFilter() {
+        const parcelStatusSelect = this.root_element.querySelector('#multiSelectParcelStatus');
+        if (parcelStatusSelect) {
+            parcelStatusSelect.addEventListener('change', (e) => {
+                const value = e.target.value;
+                if (value && !this.filterState.parcel_status.includes(value)) {
+                    // Reset other parcel layer filters (mutual exclusivity)
+                    this.resetAssignedFilter();
+                    this.resetEconomicInactivity();
+
+
+                    this.filterState.parcel_status.push(value);
+                    this.renderSelectedItems("#multiselect-parcel-status-container", this.filterState.parcel_status);
+                }
+                e.target.value = "";
+                this.fetchStatusParcels();
+            });
+        }
+    }
+ 
+ 
+    initAssignedFilter() {
+        const assignedSelect = this.root_element.querySelector('#multiSelectAssigned');
+        if (assignedSelect) {
+            assignedSelect.addEventListener('change', (e) => {
+                const value = e.target.value;
+                if (value && !this.filterState.assigned.includes(value)) {
+                    // Reset other parcel layer filters (mutual exclusivity)
+                    this.resetParcelStatusFilter();
+                    this.resetEconomicInactivity();
+
+
+                    this.filterState.assigned.push(value);
+                    this.renderSelectedItems("#multiselect-assigned-container", this.filterState.assigned);
+                }
+                e.target.value = "";
+                this.fetchAssignedParcels();
+            });
+        }
+    }
+ 
+ 
+    initEntStatusFilter() {
+        const entStatusSelect = this.root_element.querySelector('#multiSelectEntStatus');
+        if (entStatusSelect) {
+            entStatusSelect.addEventListener('change', (e) => {
+                const value = e.target.value;
+                if (value && !this.filterState.status_ent.includes(value)) {
+                    this.filterState.status_ent.push(value);
+                    this.renderSelectedItems("#multiselect-entstatus-container", this.filterState.status_ent);
+ 
+ 
+                    // Re-fetch enterprise markers with updated filter
+                    if (this.filterState.enterprise) {
+                        this.fetchEnterpriseMarkers();
+                    }
+                }
+                e.target.value = "";
+            });
+        }
+    }
+ 
+ 
+    initTaxPayerFilter() {
+        const taxPayerSelect = this.root_element.querySelector('#multiSelectTaxpayer');
+        if (taxPayerSelect) {
+            taxPayerSelect.addEventListener('change', (e) => {
+                const value = e.target.value;
+                if (value && !this.filterState.tax_payer.includes(value)) {
+                    this.filterState.tax_payer.push(value);
+                    this.renderSelectedItems("#multiselect-taxpayer-container", this.filterState.tax_payer);
+ 
+ 
+                    // Re-fetch enterprise markers with updated filter
+                    if (this.filterState.enterprise) {
+                        this.fetchEnterpriseMarkers();
+                    }
+                }
+                e.target.value = "";
+            });
+        }
+    }
+ 
+ 
+    initEconomicInactivityFilter() {
+        const noActivityYes = this.root_element.querySelector('#noActivityYes');
+        const noActivityNo = this.root_element.querySelector('#noActivityNo');
+
+
+        const updateEconomicInactivity = () => {
+            // Reset other parcel layer filters (mutual exclusivity)
+            this.resetAssignedFilter();
+            this.resetParcelStatusFilter();
+
+
+            let selected = [];
+            if (noActivityYes && noActivityYes.checked) selected.push('Yes');
+            if (noActivityNo && noActivityNo.checked) selected.push('No');
+
+
+            this.filterState.economic_inactivity = selected;
+            this.fetchEconomicParcels();
+        };
+
+
+        if (noActivityYes) noActivityYes.addEventListener('change', updateEconomicInactivity);
+        if (noActivityNo) noActivityNo.addEventListener('change', updateEconomicInactivity);
+    }
+ 
+ 
+    initActivityFilter() {
+        const enterpriseIdentification = this.root_element.querySelector('#enterpriseIdentification');
+        const enterpriseControl = this.root_element.querySelector('#enterpriseControl');
+        const multiSelectEntStatus = this.root_element.querySelector('#multiSelectEntStatus');
+        const multiSelectTaxpayer = this.root_element.querySelector('#multiSelectTaxpayer');
+ 
+ 
+        if (enterpriseControl) {
+            enterpriseControl.addEventListener('change', (e) => {
+                this.filterState.enterprise = e.target.checked;
+ 
+ 
+                if (e.target.checked) {
+                    // Enable filters
+                    if (multiSelectEntStatus) multiSelectEntStatus.disabled = false;
+                    if (multiSelectTaxpayer) multiSelectTaxpayer.disabled = false;
+ 
+ 
+                    // Set default tax payer to "Legal entity" if none selected
+                    if (this.filterState.tax_payer.length === 0) {
+                        this.filterState.tax_payer = ["Personne morale"];
+                        this.renderSelectedItems("#multiselect-taxpayer-container", this.filterState.tax_payer);
+                    }
+ 
+ 
+                    // Fetch markers
+                    this.fetchEnterpriseMarkers();
+                } else {
+                    // Disable and reset filters
+                    this.resetEnterprise();
+                }
+            });
+        }
+ 
+ 
+        if (enterpriseIdentification) {
+            enterpriseIdentification.addEventListener('change', (e) => {
+                this.filterState.enterprise_identification = e.target.checked;
+ 
+ 
+                if (e.target.checked) {
+                    // Fetch markers
+                    this.fetchEnterpriseIdentificationMarkers();
+                } else {
+                    // Remove markers
+                    this.resetEnterpriseIdentification();
+                }
+            });
+        }
+ 
+ 
+        // Initially disable the filter dropdowns
+        if (multiSelectEntStatus) multiSelectEntStatus.disabled = true;
+        if (multiSelectTaxpayer) multiSelectTaxpayer.disabled = true;
+    }
+ 
+ 
+    initDateFilters() {
+        const startDate = this.root_element.querySelector('#start-date');
+        const endDate = this.root_element.querySelector('#end-date');
+ 
+ 
+        const updateFilterDates = () => {
+            this.filterState.start_date = startDate.value;
+            this.filterState.end_date = endDate.value;
+        };
+ 
+ 
+        if (startDate) startDate.addEventListener('change', updateFilterDates);
+        if (endDate) endDate.addEventListener('change', updateFilterDates);
+    }
+ 
+ 
+    initRefreshButtons() {
+        this.initSectionRefreshButton();
+        this.initParcelRefreshButton();
+    }
+ 
+ 
+    initSectionRefreshButton() {
+        const refreshSectionButton = this.root_element.querySelector('#refreshSectionButton');
+        if (refreshSectionButton) {
+            refreshSectionButton.addEventListener('click', () => {
+                refreshSectionButton.style.display = 'none';
+                const selectBox = this.root_element.querySelector('.select-box');
+                const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
+                    <span class="sr-only">Loading...</span>
+                </div>`;
+                selectBox.insertAdjacentHTML('beforeend', loaderHTML);
+ 
+ 
+                let selectedValues = [];
+                this.root_element.querySelectorAll('#multiselect-municipality-container .selected-item a').forEach(item => {
+                    selectedValues.push(item.dataset.value);
+                });
+ 
+ 
+                let tablebody = `<option value="">Select Section</option><option value="all_sections">All Sections</option>`;
+                let completedCalls = 0;
+                this.full_section = [];
+ 
+ 
+                if (selectedValues.length > 0) {
+                    selectedValues.forEach(municipality => {
+                        frappe.call({
+                            method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_section_based_on_municipality',
+                            args: { municipality: municipality },
+                            callback: (r) => {
+                                if (r.message) {
+                                    r.message.forEach(item => {
+                                        const value = `${municipality}:${item}`;
+                                        tablebody += `<option value="${value}">${item}</option>`;
+                                        this.full_section.push(value);
+                                    });
+                                }
+                                completedCalls++;
+ 
+ 
+                                if (completedCalls === selectedValues.length) {
+                                    const selectElement = this.root_element.querySelector('#multiSelectSection');
+                                    if (selectElement) selectElement.innerHTML = tablebody;
+ 
+ 
+                                    refreshSectionButton.style.display = 'block';
+                                    const loader = selectBox.querySelector('.spinner-border');
+                                    if (loader) loader.remove();
+                                }
+                            }
+                        });
+                    });
+                } else {
+                    const selectElement = this.root_element.querySelector('#multiSelectSection');
+                    if (selectElement) selectElement.innerHTML = tablebody;
+ 
+ 
+                    refreshSectionButton.style.display = 'block';
+                    const loader = selectBox.querySelector('.spinner-border');
+                    if (loader) loader.remove();
+                    frappe.msgprint('Please select municipality first');
+                }
+            });
+        }
+    }
+ 
+ 
+    initParcelRefreshButton() {
+        const refreshParcelButton = this.root_element.querySelector('#refreshParcelButton');
+        if (refreshParcelButton) {
+            refreshParcelButton.addEventListener('click', () => {
+                refreshParcelButton.style.display = 'none';
+                const selectBoxParcel = this.root_element.querySelectorAll('.select-box')[1];
+                const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
+                    <span class="sr-only">Loading...</span>
+                </div>`;
+                selectBoxParcel.insertAdjacentHTML('beforeend', loaderHTML);
+ 
+ 
+                let selectedValues = [];
+                this.root_element.querySelectorAll('#multiselect-section-container .selected-item a').forEach(item => {
+                    selectedValues.push(item.dataset.value);
+                });
+ 
+ 
+                let tablebody = `<option value="">Select Parcel</option>`;
+                let completedCalls = 0;
+ 
+ 
+                if (selectedValues.length > 0) {
+                    selectedValues.forEach(sectionValue => {
+                        const parts = sectionValue.split(':');
+                        const municipality = parts[0];
+                        const section = parts[1];
+ 
+ 
+                        frappe.call({
+                            method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcel_based_on_section',
+                            args: { municipality: municipality, section: section },
+                            callback: (r) => {
+                                if (r.message) {
+                                    r.message.forEach(item => {
+                                        tablebody += `<option value="${municipality}:${section}:${item}">${section}: ${item}</option>`;
+                                    });
+                                }
+                                completedCalls++;
+ 
+ 
+                                if (completedCalls === selectedValues.length) {
+                                    const selectElement = this.root_element.querySelector('#multiSelectParcel');
+                                    if (selectElement) selectElement.innerHTML = tablebody;
+ 
+ 
+                                    refreshParcelButton.style.display = 'block';
+                                    const loader = selectBoxParcel.querySelector('.spinner-border');
+                                    if (loader) loader.remove();
+                                }
+                            }
+                        });
+                    });
+                } else {
+                    const selectElement = this.root_element.querySelector('#multiSelectParcel');
+                    if (selectElement) selectElement.innerHTML = tablebody;
+ 
+ 
+                    refreshParcelButton.style.display = 'block';
+                    const loader = selectBoxParcel.querySelector('.spinner-border');
+                    if (loader) loader.remove();
+ 
+ 
+                    frappe.msgprint('Please select sections first');
+                }
+            });
+        }
+    }
+ 
+ 
+    initApplyResetButtons() {
+        const applyBtn = this.root_element.querySelector("#applyFilter");
+        const resetBtn = this.root_element.querySelector("#resetFilter");
+ 
+ 
+        if (resetBtn) {
+            resetBtn.addEventListener("click", () => {
+                this.filterState.region = null;
+                this.resetMunicipality();
+                // Reset all cadastral layer filters when resetting all filters
+                this.resetAllCadastralLayerFilters();
+                $("#filterRegion").val("");
+                $(".selected-item").remove();
+                this.setMonthStartEndDates();
+                this.setCardValues(0);
+                this.map.flyTo([5.3063, -3.8026], 10, { animate: true, duration: 1.5 });
+                this.disableApplyResetButtons();
+            });
+        }
+ 
+ 
+        if (applyBtn) {
+            applyBtn.addEventListener("click", () => {
+                console.log("Applied Filter:", this.filterState);
+                this.setCardValues(1);
+            });
+        }
+    }
+ }
+ 
+ 
+ 
+ 
