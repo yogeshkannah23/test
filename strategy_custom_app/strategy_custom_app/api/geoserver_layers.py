@@ -366,7 +366,7 @@ def load_municipality_data(region_name: str):
 
                 # OPTIMIZATION 6: Build parcels dict using vectorized operations
                 # Group by section first, then create nested dict
-                gdf_parcels = gdf_valid[[section_col, parcel_col, "centroid"]].copy()
+                gdf_parcels = gdf_valid[[section_col, parcel_col, "centroid", "geometry"]].copy()
                 
                 # Convert to records for faster iteration
                 for sec, group in gdf_parcels.groupby(section_col):
@@ -374,7 +374,8 @@ def load_municipality_data(region_name: str):
                         row[parcel_col]: {
                             "lat": row["centroid"].y,
                             "lng": row["centroid"].x,
-                            "section": sec
+                            "section": sec,
+                            "bbox": list(row["geometry"].bounds)
                         }
                         for _, row in group.iterrows()
                     }
