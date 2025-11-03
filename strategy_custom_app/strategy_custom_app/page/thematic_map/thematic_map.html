@@ -201,10 +201,10 @@
                                 <select id="multiSelectEntStatus" class="form-control form-control-lg filter-select-box">
                                     <option value="">{{ __("Select a type of Taxpayer") }}</option>
                                     <option value="Pending Verification">{{ __("Pending Verification") }}</option>
-                                    <option value="Pending Supervisor Approval">{{ __("Pending Supervisor Approval") }}</option>
-                                    <option value="Rejected by Supervisor">{{ __("Rejected by Supervisor") }}</option>
-                                    <option value="Rejected by SAID Manager">{{ __("Rejected by SAID Manager") }}</option>
-                                    <option value="Pending SAID Manager Approval">{{ __("Pending SAID Manager Approval") }}</option>
+                                    <option value="Pending Supervisor Validation">{{ __("Pending Supervisor Approval") }}</option>
+                                    <option value="Supervisor Rejected">{{ __("Rejected by Supervisor") }}</option>
+                                    <option value="SAID Chief Rejected">{{ __("Rejected by SAID Manager") }}</option>
+                                    <option value="Pending SAID Chief Approval">{{ __("Pending SAID Manager Approval") }}</option>
                                     <option value="Submitted">{{ __("Submitted") }}</option>
                                 </select>
                             </div><br>
@@ -349,6 +349,144 @@
                     <img src="https://portail.groupstrategy7.com/files/logo-1.png" alt="Logo 1">
                     <img src="https://portail.groupstrategy7.com/files/logo-2.png" alt="Logo 2">
                     <img src="https://portail.groupstrategy7.com/files/logo-3.png" alt="Logo 3">
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Marker Details Popup -->
+        <div id="markerDetailsPopup" class="marker-details-popup hidden">
+            <div class="marker-details-header">
+                <h5 id="markerDetailsTitle" class="marker-details-title">{{ __("Details") }}</h5>
+                <button id="closeMarkerDetails" class="close-marker-details">&times;</button>
+            </div>
+            <div class="marker-details-body">
+                <div id="markerDetailsLoading" class="marker-details-loading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="sr-only">{{ __("Loading...") }}</span>
+                    </div>
+                </div>
+                <div id="markerDetailsContent" class="marker-details-content hidden">
+                    <!-- Template for Enterprise Details -->
+                    <div id="enterpriseTemplate" class="detail-template" style="display: none;">
+                        <div class="detail-divider"></div>
+                        <div class="detail-info-row primary-field center-field" data-field="taxpayer_type">
+                            <span data-label="taxpayer_type">{{ __("Type of Tax Payer") }}</span> : <span class="detail-info-value" data-value="taxpayer_type"></span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-info-row split" data-field="parcel_said">
+                            <span data-value="cadastral_parcel"></span>
+                            <span class="split-separator"></span>
+                            {{ __("SAID") }} : <span class="detail-info-value" data-value="said"></span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-info-row center-field" data-field="name">
+                            <span class="detail-info-value" data-value="name"></span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-info-row center-field" data-field="date_inspection">
+                            {{ __("Date and time of inspection") }} : <span class="detail-info-value" data-value="date_and_time_of_the_inspection"></span>
+                        </div>
+                        <div class="detail-info-row center-field" data-field="status">
+                            <span class="status-badge" data-value="status"></span>
+                        </div>
+                        <div class="detail-divider-strong"></div>
+                        <div class="detail-info-row" data-field="ncc">
+                            {{ __("NCC (Taxpayer Account Number)") }} : <span class="detail-info-value" data-value="ncc_combined"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="start_of_activity">
+                            {{ __("Start of activity") }} : <span class="detail-info-value" data-value="start_of_activity"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="activity_type">
+                            {{ __("Industry sector") }} : <span class="detail-info-value" data-value="activity_type"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="main_activity">
+                            {{ __("Main activity") }} : <span class="detail-info-value" data-value="main_activity"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="turnover">
+                            {{ __("Turnover") }} : <span class="detail-info-value" data-value="turnover"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="tax_regime">
+                            {{ __("Tax regime") }} : <span class="detail-info-value" data-value="tax_regime"></span>
+                        </div>
+                        <div class="detail-divider-strong"></div>
+                        <div class="detail-info-row" data-field="latitude">
+                            {{ __("Latitude") }} : <span class="detail-info-value" data-value="latitude"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="longitude">
+                            {{ __("Longitude") }} : <span class="detail-info-value" data-value="longitude"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="postal_address">
+                            {{ __("Postal Address") }} : <span class="detail-info-value" data-value="postal_address"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="region">
+                            {{ __("Region") }} : <span class="detail-info-value" data-value="region"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="municipality">
+                            {{ __("Municipality") }} : <span class="detail-info-value" data-value="municipality"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="cadastral_parcel_address">
+                            {{ __("Cadastral parcel address:") }} : <span class="detail-info-value" data-value="cadastral_parcel_address"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="cadastral_parent">
+                            {{ __("Cadastral parcel") }} : <span class="detail-info-value" data-value="cadastral_parent"></span>
+                        </div>
+                    </div>
+
+                    <!-- Template for Enterprise Identification Details -->
+                    <div id="enterpriseIdentificationTemplate" class="detail-template" style="display: none;">
+                        <div class="detail-divider"></div>
+                        <div class="detail-info-row primary-field center-field" data-field="name_or_trade_name">
+                            {{ __("Name or Trade Name") }} : <span class="detail-info-value" data-value="name_or_trade_name"></span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-info-row split" data-field="parcel_said">
+                            <span data-value="cadastral_parcel"></span>
+                            <span class="split-separator"></span>
+                            {{ __("SAID") }} : <span class="detail-info-value" data-value="said"></span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-info-row center-field" data-field="name">
+                            <span class="detail-info-value" data-value="name"></span>
+                        </div>
+                        <div class="detail-divider"></div>
+                        <div class="detail-info-row center-field" data-field="date_appointment">
+                            {{ __("Date and time of Appointment") }} : <span class="detail-info-value" data-value="date_and_time_of_the_appointment"></span>
+                        </div>
+                        <div class="detail-info-row center-field" data-field="status">
+                            <span class="status-badge" data-value="status"></span>
+                        </div>
+                        <div class="detail-divider-strong"></div>
+                        <div class="detail-info-row" data-field="investigator_name">
+                            {{ __("Investigator Name") }} : <span class="detail-info-value" data-value="investigator_name"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="type_of_land">
+                            {{ __("Type of Land") }} : <span class="detail-info-value" data-value="type_of_land"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="geographical_location">
+                            {{ __("Geographical Location") }} : <span class="detail-info-value" data-value="geographical_location"></span>
+                        </div>
+                        <div class="detail-divider-strong"></div>
+                        <div class="detail-info-row" data-field="latitude">
+                            {{ __("Latitude") }} : <span class="detail-info-value" data-value="latitude"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="longitude">
+                            {{ __("Longitude") }} : <span class="detail-info-value" data-value="longitude"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="company_address">
+                            {{ __("Company Address") }} : <span class="detail-info-value" data-value="company_address"></span>
+                        </div>
+                        <div class="detail-info-row split" data-field="region_municipality">
+                            {{ __("Region") }} : <span class="detail-info-value" data-value="region"></span>
+                            <span class="split-separator"></span>
+                            {{ __("Municipality") }} : <span class="detail-info-value" data-value="municipality"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="cadastral_parcel_address">
+                            {{ __("Cadastral parcel address:") }} : <span class="detail-info-value" data-value="cadastral_parcel_address"></span>
+                        </div>
+                        <div class="detail-info-row" data-field="cadastral_parent">
+                            {{ __("Cadastral parcel") }} : <span class="detail-info-value" data-value="cadastral_parent"></span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

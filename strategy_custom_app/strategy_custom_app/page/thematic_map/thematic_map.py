@@ -11,16 +11,8 @@ import json
 def get_filtered_data(region=None, municipalities=None, sections=None, parcels=None,
                      parcel_status=None, assigned=None, economic_inactivity=None,
                      start_date=None, end_date=None, default=False):
-   """
-   Optimized function to get filtered parcel and enterprise data.
-   Major performance improvements:
-   - Reduced database queries
-   - Optimized pandas operations
-   - Better caching strategy
-   - Eliminated redundant operations
-   """
-   default = str(default).lower() == "true"
 
+   default = str(default).lower() == "true"
 
    # ---------- Redis Cache Early Exit ----------
    cache = frappe.cache()
@@ -126,7 +118,7 @@ def get_filtered_data(region=None, municipalities=None, sections=None, parcels=N
            "ent_idn": 0
        }
        if default:
-           cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
+           cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=6000)
        return result
 
 
@@ -152,7 +144,7 @@ def get_filtered_data(region=None, municipalities=None, sections=None, parcels=N
            "ent_idn": 0
        }
        if default:
-           cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
+           cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=6000)
        return result
 
 
@@ -169,7 +161,7 @@ def get_filtered_data(region=None, municipalities=None, sections=None, parcels=N
            "ent_idn": 0
        }
        if default:
-           cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
+           cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=6000)
        return result
 
 
@@ -194,21 +186,14 @@ def get_filtered_data(region=None, municipalities=None, sections=None, parcels=N
        ent_idn = 0
        visited = parcels_df[parcels_df["is_absence_of_economic_activity"] == "Yes"]["name"].nunique()
    else:
-       # Fix for __array_struct__ error
        enterprise_df = pd.DataFrame([dict(d) for d in enterprise_data])
 
-
-       # Count efficiently using groupby
        type_counts = enterprise_df.groupby("type").size()
        ent_inspected = type_counts.get("Enterprise", 0)
        ent_idn = type_counts.get("Enterprise Identification", 0)
 
-
-       # Get unique visited parcels
        visited_parcel_names = set(enterprise_df["cadastral_parent"].unique())
 
-
-       # Calculate visited count
        parcels_df["visited"] = (
            parcels_df["name"].isin(visited_parcel_names) |
            (parcels_df["is_absence_of_economic_activity"] == "Yes")
@@ -224,34 +209,28 @@ def get_filtered_data(region=None, municipalities=None, sections=None, parcels=N
        "ent_idn": int(ent_idn)
    }
 
-
    if default:
-       cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=600)
-
+       cache.set_value(cache_key, frappe.as_json(result), expires_in_sec=6000)
 
    return result
 
 
 
-
 # ============================================================================
-# ASSIGNED PARCELS - OPTIMIZED
+# ASSIGNED PARCELS 
 # ============================================================================
 @frappe.whitelist()
 def get_assigned_parcels(assigned, sections, municipality):
-   """Optimized to reduce DataFrame operations"""
+   
    values = json.loads(assigned) if assigned else []
    sections = json.loads(sections) if sections else []
    sections = [s.split(":")[1] for s in sections]
    municipality = json.loads(municipality) if municipality else []
 
-
    if not sections:
        frappe.msgprint(_("Select Sections to see the Assigned values."))
        return []
 
-
-   # Build filters
    filters = {}
    if values:
        filters['assigned'] = ('in', values)
@@ -260,20 +239,16 @@ def get_assigned_parcels(assigned, sections, municipality):
    if municipality:
        filters['municipality'] = ('in', municipality)
 
-
-   # Fetch data with only needed fields
    parcels_val = frappe.get_all(
        "Cadastral Parcel",
        filters=filters,
        fields=["name", "municipality", "region", "latitude", "longitude", "assigned"]
    )
 
-
    if not parcels_val:
        return []
 
 
-   # Process data efficiently
    for parcel in parcels_val:
        parcel["assigned"] = parcel["assigned"].lower() if parcel["assigned"] else ""
        parcel["type"] = "assigned"
@@ -284,23 +259,20 @@ def get_assigned_parcels(assigned, sections, municipality):
 
 
 
-
 # ============================================================================
-# ECONOMIC PARCELS - OPTIMIZED
+# ECONOMIC PARCELS 
 # ============================================================================
 @frappe.whitelist()
 def get_economic_parcels(economic, sections, municipality):
-   """Optimized economic activity parcels retrieval"""
+   
    economic = json.loads(economic) if economic else []
    sections = json.loads(sections) if sections else []
    sections = [s.split(":")[1] for s in sections]
    municipality = json.loads(municipality) if municipality else []
 
-
    if not sections:
        frappe.msgprint(_("Select Sections to see the Status of Parcel."))
        return []
-
 
    filters = {}
    if economic:
@@ -310,19 +282,16 @@ def get_economic_parcels(economic, sections, municipality):
    if municipality:
        filters['municipality'] = ('in', municipality)
 
-
    parcels_val = frappe.get_all(
        "Cadastral Parcel",
        filters=filters,
        fields=["name", "municipality", "region", "latitude", "longitude", "is_absence_of_economic_activity"]
    )
 
-
    if not parcels_val:
        return []
 
 
-   # Process efficiently without DataFrame
    for parcel in parcels_val:
        activity = parcel.get("is_absence_of_economic_activity", "")
        parcel["economic"] = activity.lower() if activity else ""
@@ -330,20 +299,16 @@ def get_economic_parcels(economic, sections, municipality):
        parcel["value"] = parcel["economic"]
        del parcel["is_absence_of_economic_activity"]
 
-
    return parcels_val
 
 
 
-
 # ============================================================================
-# ENTERPRISE MARKERS - NEW OPTIMIZED FUNCTION
+# ENTERPRISE MARKERS 
 # ============================================================================
 @frappe.whitelist()
 def get_enterprise_markers(sections, municipality, status_ent=None, tax_payer=None):
-   """
-   Get Enterprise markers with optional status and tax payer filters
-   """
+
    sections = json.loads(sections) if sections else []
    sections = [s.split(":")[1] for s in sections]
    municipality = json.loads(municipality) if municipality else []
@@ -363,6 +328,7 @@ def get_enterprise_markers(sections, municipality, status_ent=None, tax_payer=No
    query = """
        SELECT
            cp.name,
+           e.name as ent_name,
            cp.latitude,
            cp.longitude,
            e.status as status_ent,
@@ -437,6 +403,7 @@ def get_enterprise_identification_markers(sections, municipality):
    query = """
        SELECT
            cp.name,
+           ei.name as ent_idn_name,
            cp.latitude,
            cp.longitude,
            cp.cadastral_parcel_number
@@ -520,6 +487,107 @@ def get_tax_payer(tax_payer, sections, municipality):
    return parcels
 
 
+# ============================================================================
+# GET ENTERPRISE OR ENTERPRISE IDENTIFICATION DETAILS - NEW FUNCTION
+# ============================================================================
+@frappe.whitelist()
+def get_marker_details(entity_name, entity_type):
+	"""
+	Get detailed information for Enterprise or Enterprise Identification
+	Args:
+		entity_name: Name of the Enterprise or Enterprise Identification
+		entity_type: Either "Enterprise" or "Enterprise Identification"
+	Returns:
+		Dictionary with detailed information
+	"""
+	try:
+		if entity_type == "Enterprise":
+			# Fetch Enterprise details with related information
+			enterprise = frappe.get_doc("Enterprise", entity_name)
+
+			# Get cadastral parcel info
+			parcel_info = frappe.db.get_value(
+				"Cadastral Parcel",
+				enterprise.cadastral_parent,
+				["municipality", "section","said", "region","cadastral_parcel","cadastral_parcel_address"],
+				as_dict=True
+			) if enterprise.cadastral_parent else {}
+
+			return {
+				"success": True,
+				"type": "Enterprise",
+				"data": {
+					"name": enterprise.name,
+					"taxpayer_type": enterprise.taxpayer_type or "",
+					"status": enterprise.status or "",
+					"ncc_tan": enterprise.ncc_tan or "",
+					"ncc_taxpayer_account_number": enterprise.ncc_taxpayer_account_number or "",
+					"postal_address": enterprise.postal_address or "",
+					"date_and_time_of_the_inspection": enterprise.date_and_time_of_the_inspection or "",
+					"said": parcel_info.get("said", ""),
+					"cadastral_parent": enterprise.cadastral_parent or "",
+					"cadastral_parcel": parcel_info.get("cadastral_parcel", ""),
+					"start_of_activity": str(enterprise.start_of_activity) if enterprise.start_of_activity else "",
+					"main_activity": enterprise.main_activity or "",
+					"activity_type": enterprise.activity_type or "",
+					"turnover": enterprise.turnover or "",
+					"tax_regime": enterprise.tax_regime or "",
+					"latitude": enterprise.latitude or "",
+					"longitude": enterprise.longitude or "",
+                    "region": parcel_info.get("region", ""),
+                    "municipality": parcel_info.get("municipality", ""),
+                    "cadastral_parcel_address": parcel_info.get("cadastral_parcel_address", ""),
+				}
+			}
+
+		elif entity_type == "Enterprise Identification":
+			# Fetch Enterprise Identification details
+			ent_idn = frappe.get_doc("Enterprise Identification", entity_name)
+
+			# Get cadastral parcel info
+			parcel_info = frappe.db.get_value(
+				"Cadastral Parcel",
+				ent_idn.cadastral_parent,
+				["municipality", "section","region","said","cadastral_parcel_address","cadastral_parcel"],
+				as_dict=True
+			) if ent_idn.cadastral_parent else {}
+
+			return {
+				"success": True,
+				"type": "Enterprise Identification",
+				"data": {
+					"name": ent_idn.name,
+					"status": ent_idn.status or "",
+					"company_address": ent_idn.company_address or "",
+					"date_and_time_of_the_appointment": ent_idn.date_and_time_of_the_appointment or "",
+					"said": parcel_info.get("said", ""),
+					"cadastral_parent": ent_idn.cadastral_parent or "",
+					"cadastral_parcel": parcel_info.get("cadastral_parcel", ""),
+					"converted_to_enterprise": ent_idn.converted_to_enterprise or "",
+					"name_or_trade_name": ent_idn.name_or_trade_name or "",
+					"geographical_location": ent_idn.geographical_location or "",
+					"type_of_land": ent_idn.type_of_land or "",
+					"investigator_name": ent_idn.investigator_name or "",
+					"latitude": ent_idn.latitude or "",
+					"longitude": ent_idn.longitude or "",
+                    "region": parcel_info.get("region", ""),
+                    "municipality": parcel_info.get("municipality", ""),
+                    "cadastral_parcel_address": parcel_info.get("cadastral_parcel_address", ""),
+				}
+			}
+
+		else:
+			return {
+				"success": False,
+				"error": "Invalid entity type"
+			}
+
+	except Exception as e:
+		frappe.log_error(frappe.get_traceback(), "Get Marker Details Error")
+		return {
+			"success": False,
+			"error": str(e)
+		}
 
 
 # ============================================================================
