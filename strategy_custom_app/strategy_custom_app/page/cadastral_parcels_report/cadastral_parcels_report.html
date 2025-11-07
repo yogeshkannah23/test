@@ -39,24 +39,12 @@
         <div class="filter-panel-overlay my-section">
  
             <!-- 🔹 Section 1: Scrollable Filters -->
-            <div class="filter-scroll-section" style="margin: 3px; background: #fff; padding: 8px; border: 1px solid #dee2e6; border-radius: 6px; margin-top: 6px; margin-bottom: 5px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);">
+            <div class="filter-scroll-section">
                 <div class="collapsible-header" id="reportFiltersHeader">
                     <span>Report on cadastral parcels</span>
                     <i class="fas fa-chevron-down collapse-arrow"></i>
                 </div>
-                <div class="collapsible-content" id="reportFiltersContent">
-                <!-- Date Filters -->
-                <!-- <div class="row mb-3 d-flex">
-                    <div class="col-6 pe-1">
-                        <label>{{ __("Start Date") }}</label>
-                        <input id="start-date" class="form-control form-control-sm date-control" type="date" value="2025-01-01">
-                    </div>
-                    <div class="col-6 ps-1">
-                        <label>{{ __("End Date") }}</label>
-                        <input id="end-date" class="form-control form-control-sm date-control" type="date" value="2025-09-30">
-                    </div>
-                </div> -->
- 
+                <div class="collapsible-content" id="reportFiltersContent"> 
  
                 <!-- Location Filters -->
                 <div class="row mb-3 filter-layout">
@@ -92,115 +80,192 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("LOTS") }}</label>
+                        <div id="multiselect-lots-container" class="selected-option"></div>
+                        <div class="select-box">
+                            <select id="multiSelectLots" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select LOTS") }}</option>
+                            </select>
+                            <button class="refresh-btn" id="refreshLotsButton">&#8635;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("ILOTS") }}</label>
+                        <div id="multiselect-ilots-container" class="selected-option"></div>
+                        <div class="select-box">
+                            <select id="multiSelectIlots" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select ILOTS") }}</option>
+                            </select>
+                            <button class="refresh-btn" id="refreshIlotsButton">&#8635;</button>
+                        </div>
+                    </div>
+                </div>
  
  
                 <div class="row mb-4 filter-layout">
                     <div class="col-12">
-                        <label>{{ __("Cadastral Parcel") }}</label>
+                        <label>{{ __("Cadastral Parcel ID") }}</label>
                         <div id="multiselect-parcel-container" class="selected-option"></div>
                         <div class="select-box">
                             <select id="multiSelectParcel" class="form-control form-control-lg filter-select-box">
-                                <option value="">{{ __("Select Parcel") }}</option>
+                                <option value="">{{ __("Select Parcel ID") }}</option>
                             </select>
                             <button class="refresh-btn" id="refreshParcelButton">&#8635;</button>
                         </div>
                     </div>
                 </div>
 
-                
                 <div class="row mb-4 filter-layout">
                     <div class="col-12">
-                        <label>{{ __("Assigned") }}</label>
-                        <div id="multiselect-assigned-container" class="selected-option"></div>
-                        <select id="multiSelectAssigned" class="form-control form-control-lg filter-select-box">
-                            <option value="">{{ __("Select Assigned") }}</option>
-                            <option value="Yes">{{ __("Yes") }}</option>
-                            <option value="No">{{ __("No") }}</option>
-                        </select>
-                    </div>
-                </div>
-                
- 
-                <!-- Status Filters -->
-                <div class="row mb-4 filter-layout">
-                    <div class="col-12">
-                        <label>{{ __("Cadastral Parcel Status") }}</label>
-                        <div id="multiselect-parcel-status-container" class="selected-option"></div>
-                        <select id="multiSelectParcelStatus" class="form-control form-control-lg filter-select-box">
-                            <option value="">{{ __("Select Parcel Status") }}</option>
-                            <option value="À Visiter">{{ __("To Visit") }}</option>
-                            <option value="Visitée">{{ __("Visited") }}</option>
-                        </select>
-                    </div>
-                </div>
- 
- 
-                
- 
- 
-                <hr class="title-divider">
- 
- 
-                <!-- Survey Options (Styled section with background color #E3EFEE) -->
-                <div class="survey-options-section" style="background-color: #E3EFEE; padding: 10px 2px; border-radius: 6px;">
-                    <div class="row mb-4 filter-layout">
-                        <div class="col-12">
-                            <div style="margin-bottom: 10px;"><label class="form-label">{{ __("Economic activity census surveys") }}</label><br></div>
-                           
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="enterprise_control" id="enterpriseControl" value="Enterprise">
-                                <label class="form-check-label">{{ __("Enterprise") }}</label>
-                            </div>
- 
- 
-                            <div class="col-12" style="margin-bottom: 10px;">
-                                <label>{{ __("Type of Taxpayer") }}</label>
-                                <div id="multiselect-taxpayer-container" class="selected-option"></div>
-                                <select id="multiSelectTaxpayer" class="form-control form-control-lg filter-select-box">
-                                    <option value="">{{ __("Select a type of Taxpayer") }}</option>
-                                    <option value="Personne morale">{{ __("Legal entity") }}</option>
-                                    <option value="Personne physique">{{ __("Natural person") }}</option>
-                                </select>
-                            </div>
-                            <div class="col-12" >
-                                <label>{{ __("Status of Enterprise") }}</label>
-                                <div id="multiselect-entstatus-container" class="selected-option"></div>
-                                <select id="multiSelectEntStatus" class="form-control form-control-lg filter-select-box">
-                                    <option value="">{{ __("Select a type of Taxpayer") }}</option>
-                                    <option value="En attente de vérification">{{ __("Pending Verification") }}</option>
-                                    <option value="En attente de validation du superviseur">{{ __("Pending Supervisor Approval") }}</option>
-                                    <option value="Rejeté par le superviseur">{{ __("Rejected by Supervisor") }}</option>
-                                    <option value="Rejeté par le Chef SAID">{{ __("Rejected by SAID Manager") }}</option>
-                                    <option value="En attente de l’approbation du Chef SAID">{{ __("Pending SAID Manager Approval") }}</option>
-                                    <option value="Soumis">{{ __("Submitted") }}</option>
-                                </select>
-                            </div><br>
- 
- 
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="enterprise_identification" id="enterpriseIdentification" value="Enterprise Identification">
-                                <label class="form-check-label">{{ __("Enterprise Identification") }}</label>
-                            </div>
- 
- 
-                            <label class="form-label">{{ __("Absence of economic activity on the cadastral parcel") }}</label><br>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="no_activity_yes" id="noActivityYes" value="Yes">
-                                <label class="form-check-label">{{ __("Yes") }}</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="no_activity_no" id="noActivityNo" value="No">
-                                <label class="form-check-label">{{ __("No") }}</label>
-                            </div>
+                        <label>{{ __("Cadastral Parcel Number") }}</label>
+                        <div id="multiselect-parcel-number-container" class="selected-option"></div>
+                        <div class="select-box">
+                            <select id="multiSelectParcelNumber" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select Parcel Number") }}</option>
+                            </select>
+                            <button class="refresh-btn" id="refreshParcelNumberButton">&#8635;</button>
                         </div>
                     </div>
+                </div>
+
+                <div class="row mb-4 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Cadastral Parcel Address") }}</label>
+                        <div id="multiselect-parcel-address" class="selected-option"></div>
+                        <div class="select-box">
+                            <select id="multiSelectParcelAddress" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select Parcel Address") }}</option>
+                            </select>
+                            <button class="refresh-btn" id="refreshParcelAddressButton">&#8635;</button>
+                        </div>
+                    </div>
+                </div>
  
- 
+                <hr class="title-divider">
+
 
                 </div>
+            </div>
+
+
+            <!-- 🔹 Section 2: Scrollable Filters -->
+            <div class="filter-scroll-section">
+                <div class="collapsible-header" id="reportFiltersHeader2">
+                    <span>Report on cadastral parcels</span>
+                    <i class="fas fa-chevron-down collapse-arrow"></i>
+                </div>
+                <div class="collapsible-content" id="reportFiltersContent2">
+
+                <!-- Date of creation of the cadastral parcel -->
+                <div class="mb-3">
+                    <label class="form-label">{{ __("Date of creation of the cadastral parcel") }}</label>
+                    <div class="row">
+                        <div class="col-6 pe-1">
+                            <label class="form-label text-muted" style="font-size: 11px; font-weight: 500;">[Between]</label>
+                            <input id="creation-date-start" class="form-control form-control-sm date-control" type="date">
+                        </div>
+                        <div class="col-6 ps-1">
+                            <label class="form-label text-muted" style="font-size: 11px; font-weight: 500;">[And]</label>
+                            <input id="creation-date-end" class="form-control form-control-sm date-control" type="date">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date of modification of the cadastral parcel -->
+                <div class="mb-3">
+                    <label class="form-label">{{ __("Date of modification of the cadastral parcel") }}</label>
+                    <div class="row">
+                        <div class="col-6 pe-1">
+                            <label class="form-label text-muted" style="font-size: 11px; font-weight: 500;">(Between)</label>
+                            <input id="modification-date-start" class="form-control form-control-sm date-control" type="date">
+                        </div>
+                        <div class="col-6 ps-1">
+                            <label class="form-label text-muted" style="font-size: 11px; font-weight: 500;">[And]</label>
+                            <input id="modification-date-end" class="form-control form-control-sm date-control" type="date">
+                        </div>
+                    </div>
+                </div>
+
+
+                </div>
+            </div>
+
+
+            <!-- 🔹 Section 3: Scrollable Filters -->
+            <div class="filter-scroll-section">
+                <div class="collapsible-header" id="reportFiltersHeader3">
+                    <span>Filter by SAID</span>
+                    <i class="fas fa-chevron-down collapse-arrow"></i>
+                </div>
+                <div class="collapsible-content" id="reportFiltersContent3">
+
+                <!-- SAID -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("SAID") }}</label>
+                        <div id="multiselect-said-container" class="selected-option"></div>
+                        <select id="multiSelectSaid" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select SAID") }}</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <!-- Chief SAID -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Chief SAID") }}</label>
+                        <div id="multiselect-chief-said-container" class="selected-option"></div>
+                        <select id="multiSelectChiefSaid" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Chief SAID") }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Supervisor -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Supervisor") }}</label>
+                        <div id="multiselect-supervisor-container" class="selected-option"></div>
+                        <select id="multiSelectSupervisor" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Supervisor") }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Investigator Assessor -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Investigator Assessor") }}</label>
+                        <div id="multiselect-investigator-assessor-container" class="selected-option"></div>
+                        <select id="multiSelectInvestigatorAssessor" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Investigator Assessor") }}</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <!-- Investigator -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Investigator") }}</label>
+                        <div id="multiselect-investigator-container" class="selected-option"></div>
+                        <select id="multiSelectInvestigator" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Investigator") }}</option>
+                        </select>
+                    </div>
+                </div>
+
                 </div>
             </div>
         </div>
+        
 
 
         <!-- Section Loader -->

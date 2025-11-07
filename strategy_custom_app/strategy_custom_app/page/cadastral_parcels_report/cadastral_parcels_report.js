@@ -176,6 +176,8 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
 
         this.initToggleFiltersButton();
         this.initCollapsibleSections();
+        this.initCollapsibleSections2();
+        this.initCollapsibleSections3();
         this.initRegionFilter();
         this.initMunicipalityFilter();
         this.initSectionFilter();
@@ -231,6 +233,30 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
     initCollapsibleSections() {
         const header = this.root_element.querySelector("#reportFiltersHeader");
         const content = this.root_element.querySelector("#reportFiltersContent");
+
+        if (header && content) {
+            header.addEventListener("click", () => {
+                header.classList.toggle("collapsed");
+                content.classList.toggle("collapsed");
+            });
+        }
+    }
+
+    initCollapsibleSections2() {
+        const header = this.root_element.querySelector("#reportFiltersHeader2");
+        const content = this.root_element.querySelector("#reportFiltersContent2");
+
+        if (header && content) {
+            header.addEventListener("click", () => {
+                header.classList.toggle("collapsed");
+                content.classList.toggle("collapsed");
+            });
+        }
+    }
+
+    initCollapsibleSections3() {
+        const header = this.root_element.querySelector("#reportFiltersHeader3");
+        const content = this.root_element.querySelector("#reportFiltersContent3");
 
         if (header && content) {
             header.addEventListener("click", () => {
