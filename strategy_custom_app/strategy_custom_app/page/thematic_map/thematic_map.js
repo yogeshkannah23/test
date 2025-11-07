@@ -240,6 +240,26 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         const title = this.root_element.querySelector('#markerDetailsTitle');
         const content = this.root_element.querySelector('#markerDetailsContent');
 
+        // Helper functions for date formatting
+        const formatDate = (dateString) => {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}-${month}-${year}`;
+        };
+
+        const formatDateTime = (dateString) => {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
+        };
+
         // Hide all active templates first
         const activeEnterpriseTemplate = content.querySelector('.active-enterprise-template');
         const activeIdentificationTemplate = content.querySelector('.active-identification-template');
@@ -252,9 +272,9 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         }
 
         if (type === "Enterprise") {
-            // Update title
+            // Update title with dynamic name_or_business_name or fallback to "Enterprise"
             if (title) {
-                title.textContent = __("Enterprise");
+                title.textContent = data.name_or_business_name || __("Enterprise");
             }
 
             // Get template and clone it
@@ -278,8 +298,9 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
             this.updateFieldValue(activeTemplate, 'cadastral_parcel', data.cadastral_parcel);
             this.updateFieldValue(activeTemplate, 'said', data.said);
             this.updateFieldValue(activeTemplate, 'name', data.name);
-            this.updateFieldValue(activeTemplate, 'date_and_time_of_the_inspection', data.date_and_time_of_the_inspection);
-
+            if (data.date_and_time_of_the_inspection) {
+                this.updateFieldValue(activeTemplate, 'date_and_time_of_the_inspection', formatDateTime(data.date_and_time_of_the_inspection));
+            }
             // Update status with badge
             this.updateStatusBadge(activeTemplate, data.status);
 
@@ -287,7 +308,9 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
             const nccValue = `${data.ncc_taxpayer_account_number || '-'}\u00A0\u00A0${data.ncc_tan || '-'}`;
             this.updateFieldValue(activeTemplate, 'ncc_combined', nccValue);
 
-            this.updateFieldValue(activeTemplate, 'start_of_activity', data.start_of_activity);
+            if (data.start_of_activity) {
+                this.updateFieldValue(activeTemplate, 'start_of_activity', formatDate(data.start_of_activity)); // Format and update start_of_activity
+            }
             this.updateFieldValue(activeTemplate, 'activity_type', data.activity_type);
             this.updateFieldValue(activeTemplate, 'main_activity', data.main_activity);
             this.updateFieldValue(activeTemplate, 'turnover', data.turnover);
@@ -302,9 +325,9 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
         }
 
         else if (type === "Enterprise Identification") {
-            // Update title
+            // Update title with dynamic name_or_trade_name or fallback to "Enterprise Identification"
             if (title) {
-                title.textContent = __("Enterprise Identification");
+                title.textContent = data.name_or_trade_name || __("Enterprise Identification");
             }
 
             // Get template and clone it
@@ -328,7 +351,9 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
             this.updateFieldValue(activeTemplate, 'cadastral_parcel', data.cadastral_parcel);
             this.updateFieldValue(activeTemplate, 'said', data.said);
             this.updateFieldValue(activeTemplate, 'name', data.name);
-            this.updateFieldValue(activeTemplate, 'date_and_time_of_the_appointment', data.date_and_time_of_the_appointment);
+            if (data.date_and_time_of_the_appointment) {
+                this.updateFieldValue(activeTemplate, 'date_and_time_of_the_appointment', formatDateTime(data.date_and_time_of_the_appointment));
+            }
 
             // Update status with badge
             this.updateStatusBadge(activeTemplate, data.status);
@@ -349,18 +374,62 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
 
     highlightMarker(marker) {
         if (marker && marker._path) {
+            // Circle marker (Enterprise)
             marker._path.classList.add('marker-highlighted');
         } else if (marker && marker._icon) {
-            marker._icon.classList.add('marker-highlighted');
+            // Icon marker (Enterprise Identification)
+            const iconElement = marker._icon;
+
+            // Store original styles to prevent movement
+            if (!iconElement.dataset.originalTransform) {
+                iconElement.dataset.originalTransform = iconElement.style.transform || '';
+            }
+
+            iconElement.classList.add('marker-highlighted');
+
+            // Add background circle element positioned relative to the marker container
+            if (!marker._icon.parentElement.querySelector('.marker-highlight-circle')) {
+                const iconSize = iconElement.offsetWidth || 28;
+                const circleSize = iconSize * 2.5;
+
+                const circle = document.createElement('div');
+                circle.className = 'marker-highlight-circle';
+                circle.style.width = circleSize + 'px';
+                circle.style.height = circleSize + 'px';
+                circle.style.position = 'absolute';
+                circle.style.left = '50%';
+                circle.style.top = '50%';
+                circle.style.transform = 'translate(-50%, -50%)';
+                circle.style.pointerEvents = 'none';
+                circle.style.zIndex = '-1';
+
+                // Insert before the icon element to avoid layout shift
+                iconElement.parentElement.insertBefore(circle, iconElement);
+            }
         }
     }
 
 
     unhighlightMarker(marker) {
         if (marker && marker._path) {
+            // Circle marker (Enterprise)
             marker._path.classList.remove('marker-highlighted');
         } else if (marker && marker._icon) {
-            marker._icon.classList.remove('marker-highlighted');
+            // Icon marker (Enterprise Identification)
+            const iconElement = marker._icon;
+            iconElement.classList.remove('marker-highlighted');
+
+            // Restore original transform
+            if (iconElement.dataset.originalTransform !== undefined) {
+                iconElement.style.transform = iconElement.dataset.originalTransform;
+                delete iconElement.dataset.originalTransform;
+            }
+
+            // Remove background circle element from parent
+            const circle = iconElement.parentElement.querySelector('.marker-highlight-circle');
+            if (circle) {
+                circle.remove();
+            }
         }
     }
 
@@ -1064,14 +1133,28 @@ renderEnterpriseMarkers(parcels) {
             frappe.msgprint(__("Select Municipality and Section"));
             return;
         }
- 
- 
+    
+        // Store the translations (same as before)
+        const translations = {
+            "Pending Verification": "En attente de vérification", 
+            "Pending Supervisor Validation": "En attente de validation du superviseur",
+            "Supervisor Rejected": "Rejeté par le superviseur",
+            "SAID Chief Rejected": "Rejeté par le Chef SAID",
+            "Pending SAID Chief Approval": "En attente de l’approbation du Chef SAID",
+            "Submitted": "Soumis"
+        };
+    
+        // Convert translated values back to their English equivalents
+        const englishStatuses = this.filterState.status_ent.map(status => {
+            return Object.keys(translations).find(key => translations[key] === status) || status;
+        });
+    
         frappe.call({
             method: "strategy_custom_app.strategy_custom_app.page.thematic_map.thematic_map.get_enterprise_markers",
             args: {
                 sections: this.filterState.sections,
                 municipality: this.filterState.municipalities,
-                status_ent: this.filterState.status_ent,
+                status_ent: englishStatuses, // Send the English status values to the backend
                 tax_payer: this.filterState.tax_payer
             },
             callback: (res) => {
@@ -1341,27 +1424,33 @@ renderEnterpriseMarkers(parcels) {
  
  
     handleRemoveItem(e, containerSelector) {
+        console.log("Here remove item called")
         e.preventDefault();
         const value = e.target.dataset.value;
  
  
         if (containerSelector.includes('region')) {
+            console.log("region")
             this.filterState.region = null;
             this.resetMunicipality();
             $("#filterRegion").val("");
             $(".selected-item").remove();
         } else if (containerSelector.includes('municipality')) {
+            console.log("municipality")
             this.resetSection();
             this.filterState.municipalities = this.filterState.municipalities.filter(i => i !== value);
             this.map.flyTo(this.map.getCenter(), 13, { animate: true, duration: 1 });
         } else if (containerSelector.includes('section')) {
+            console.log("section")
             this.resetParcel();
             this.filterState.sections = this.filterState.sections.filter(i => i !== value);
             this.map.flyTo(this.map.getCenter(), 15, { animate: true, duration: 1 });
         } else if (containerSelector.includes('parcel') && !containerSelector.includes('status')) {
+            console.log("parcel")
             this.filterState.parcels = this.filterState.parcels.filter(i => i !== value);
             this.map.flyTo(this.map.getCenter(), 17, { animate: true, duration: 1 });
         } else if (containerSelector.includes('assigned')) {
+            console.log("assigned")
             this.filterState.assigned = this.filterState.assigned.filter(i => i !== value);
             this.fetchAssignedParcels();
 
@@ -1498,6 +1587,7 @@ renderEnterpriseMarkers(parcels) {
     // EVENT LISTENERS
     // ============================================================================
     initEventListeners() {
+
         this.initToggleFiltersButton();
         this.initRegionFilter();
         this.initMunicipalityFilter();
@@ -1513,6 +1603,7 @@ renderEnterpriseMarkers(parcels) {
         this.initRefreshButtons();
         this.initApplyResetButtons();
     }
+
  
  
     initToggleFiltersButton() {

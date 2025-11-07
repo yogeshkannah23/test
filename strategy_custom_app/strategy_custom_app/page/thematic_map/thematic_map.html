@@ -8,6 +8,8 @@
     <script src="https://cdn.jsdelivr.net/gh/rowanwins/Leaflet.SvgShapeMarkers@latest/dist/leaflet-svg-shape-markers.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
     <script src="https://unpkg.com/leaflet-label-text-collision"></script>
+
+
     <!-- Map Container Full Width -->
     <div id="thematic-map-container">
  
@@ -200,12 +202,12 @@
                                 <div id="multiselect-entstatus-container" class="selected-option"></div>
                                 <select id="multiSelectEntStatus" class="form-control form-control-lg filter-select-box">
                                     <option value="">{{ __("Select a type of Taxpayer") }}</option>
-                                    <option value="Pending Verification">{{ __("Pending Verification") }}</option>
-                                    <option value="Pending Supervisor Validation">{{ __("Pending Supervisor Approval") }}</option>
-                                    <option value="Supervisor Rejected">{{ __("Rejected by Supervisor") }}</option>
-                                    <option value="SAID Chief Rejected">{{ __("Rejected by SAID Manager") }}</option>
-                                    <option value="Pending SAID Chief Approval">{{ __("Pending SAID Manager Approval") }}</option>
-                                    <option value="Submitted">{{ __("Submitted") }}</option>
+                                    <option value="En attente de vérification">{{ __("Pending Verification") }}</option>
+                                    <option value="En attente de validation du superviseur">{{ __("Pending Supervisor Approval") }}</option>
+                                    <option value="Rejeté par le superviseur">{{ __("Rejected by Supervisor") }}</option>
+                                    <option value="Rejeté par le Chef SAID">{{ __("Rejected by SAID Manager") }}</option>
+                                    <option value="En attente de l’approbation du Chef SAID">{{ __("Pending SAID Manager Approval") }}</option>
+                                    <option value="Soumis">{{ __("Submitted") }}</option>
                                 </select>
                             </div><br>
  
@@ -425,7 +427,7 @@
                             {{ __("Municipality") }} : <span class="detail-info-value" data-value="municipality"></span>
                         </div>
                         <div class="detail-info-row" data-field="cadastral_parcel_address">
-                            {{ __("Cadastral parcel address:") }} : <span class="detail-info-value" data-value="cadastral_parcel_address"></span>
+                            {{ __("Cadastral parcel address") }} : <span class="detail-info-value" data-value="cadastral_parcel_address"></span>
                         </div>
                         <div class="detail-info-row" data-field="cadastral_parent">
                             {{ __("Cadastral parcel") }} : <span class="detail-info-value" data-value="cadastral_parent"></span>
@@ -434,10 +436,6 @@
 
                     <!-- Template for Enterprise Identification Details -->
                     <div id="enterpriseIdentificationTemplate" class="detail-template" style="display: none;">
-                        <div class="detail-divider"></div>
-                        <div class="detail-info-row primary-field center-field" data-field="name_or_trade_name">
-                            {{ __("Name or Trade Name") }} : <span class="detail-info-value" data-value="name_or_trade_name"></span>
-                        </div>
                         <div class="detail-divider"></div>
                         <div class="detail-info-row split" data-field="parcel_said">
                             <span data-value="cadastral_parcel"></span>
@@ -481,7 +479,7 @@
                             {{ __("Municipality") }} : <span class="detail-info-value" data-value="municipality"></span>
                         </div>
                         <div class="detail-info-row" data-field="cadastral_parcel_address">
-                            {{ __("Cadastral parcel address:") }} : <span class="detail-info-value" data-value="cadastral_parcel_address"></span>
+                            {{ __("Cadastral parcel address") }} : <span class="detail-info-value" data-value="cadastral_parcel_address"></span>
                         </div>
                         <div class="detail-info-row" data-field="cadastral_parent">
                             {{ __("Cadastral parcel") }} : <span class="detail-info-value" data-value="cadastral_parent"></span>
