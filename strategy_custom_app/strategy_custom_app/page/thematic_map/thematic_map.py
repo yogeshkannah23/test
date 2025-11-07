@@ -492,102 +492,125 @@ def get_tax_payer(tax_payer, sections, municipality):
 # ============================================================================
 @frappe.whitelist()
 def get_marker_details(entity_name, entity_type):
-	"""
-	Get detailed information for Enterprise or Enterprise Identification
-	Args:
-		entity_name: Name of the Enterprise or Enterprise Identification
-		entity_type: Either "Enterprise" or "Enterprise Identification"
-	Returns:
-		Dictionary with detailed information
-	"""
-	try:
-		if entity_type == "Enterprise":
-			# Fetch Enterprise details with related information
-			enterprise = frappe.get_doc("Enterprise", entity_name)
+    """
+    Get detailed information for Enterprise or Enterprise Identification
+    Args:
+        entity_name: Name of the Enterprise or Enterprise Identification
+        entity_type: Either "Enterprise" or "Enterprise Identification"
+    Returns:
+        Dictionary with detailed information
+    """
+    try:
+        if entity_type == "Enterprise":
+            # Fetch Enterprise details with related information
+            enterprise = frappe.get_doc("Enterprise", entity_name)
 
-			# Get cadastral parcel info
-			parcel_info = frappe.db.get_value(
-				"Cadastral Parcel",
-				enterprise.cadastral_parent,
-				["municipality", "section","said", "region","cadastral_parcel","cadastral_parcel_address"],
-				as_dict=True
-			) if enterprise.cadastral_parent else {}
+            # Get cadastral parcel info
+            parcel_info = frappe.db.get_value(
+                "Cadastral Parcel",
+                enterprise.cadastral_parent,
+                ["municipality", "section","said", "region","cadastral_parcel","cadastral_parcel_address"],
+                as_dict=True
+            ) if enterprise.cadastral_parent else {}
 
-			return {
-				"success": True,
-				"type": "Enterprise",
-				"data": {
-					"name": enterprise.name,
-					"taxpayer_type": enterprise.taxpayer_type or "",
-					"status": enterprise.status or "",
-					"ncc_tan": enterprise.ncc_tan or "",
-					"ncc_taxpayer_account_number": enterprise.ncc_taxpayer_account_number or "",
-					"postal_address": enterprise.postal_address or "",
-					"date_and_time_of_the_inspection": enterprise.date_and_time_of_the_inspection or "",
-					"said": parcel_info.get("said", ""),
-					"cadastral_parent": enterprise.cadastral_parent or "",
-					"cadastral_parcel": parcel_info.get("cadastral_parcel", ""),
-					"start_of_activity": str(enterprise.start_of_activity) if enterprise.start_of_activity else "",
-					"main_activity": enterprise.main_activity or "",
-					"activity_type": enterprise.activity_type or "",
-					"turnover": enterprise.turnover or "",
-					"tax_regime": enterprise.tax_regime or "",
-					"latitude": enterprise.latitude or "",
-					"longitude": enterprise.longitude or "",
+            # Fetch the label for tax regime using the tax_regime code
+            if enterprise.tax_regime:
+                tax_regime_label = frappe.db.get_value(
+                    "Enterprise Tax Regime",
+                    {"name": enterprise.tax_regime},
+                    "libelle_regime"
+                )
+                tax_regime = tax_regime_label if tax_regime_label else enterprise.tax_regime
+            else:
+                tax_regime = ""
+
+            # Fetch the label for main activity using the main_activity code
+            if enterprise.main_activity:
+                main_activity_label = frappe.db.get_value(
+                    "Enterprise Main Activity",
+                    {"name": enterprise.main_activity},
+                    "libel"
+                )
+                main_activity = main_activity_label if main_activity_label else enterprise.main_activity
+            else:
+                main_activity = ""
+
+            return {
+                "success": True,
+                "type": "Enterprise",
+                "data": {
+                    "name": enterprise.name,
+                    "name_or_business_name": enterprise.name_or_business_name or "",
+                    "taxpayer_type": enterprise.taxpayer_type or "",
+                    "status": enterprise.status or "",
+                    "ncc_tan": enterprise.ncc_tan or "",
+                    "ncc_taxpayer_account_number": enterprise.ncc_taxpayer_account_number or "",
+                    "postal_address": enterprise.postal_address or "",
+                    "date_and_time_of_the_inspection": enterprise.date_and_time_of_the_inspection or "",
+                    "said": parcel_info.get("said", ""),
+                    "cadastral_parent": enterprise.cadastral_parent or "",
+                    "cadastral_parcel": parcel_info.get("cadastral_parcel", ""),
+                    "start_of_activity": str(enterprise.start_of_activity) if enterprise.start_of_activity else "",
+                    "main_activity": main_activity,
+                    "activity_type": enterprise.activity_type or "",
+                    "turnover": enterprise.turnover or "",
+                    "tax_regime": tax_regime,
+                    "latitude": enterprise.latitude or "",
+                    "longitude": enterprise.longitude or "",
                     "region": parcel_info.get("region", ""),
                     "municipality": parcel_info.get("municipality", ""),
                     "cadastral_parcel_address": parcel_info.get("cadastral_parcel_address", ""),
-				}
-			}
+                }
+            }
 
-		elif entity_type == "Enterprise Identification":
-			# Fetch Enterprise Identification details
-			ent_idn = frappe.get_doc("Enterprise Identification", entity_name)
+        elif entity_type == "Enterprise Identification":
+            # Fetch Enterprise Identification details
+            ent_idn = frappe.get_doc("Enterprise Identification", entity_name)
 
-			# Get cadastral parcel info
-			parcel_info = frappe.db.get_value(
-				"Cadastral Parcel",
-				ent_idn.cadastral_parent,
-				["municipality", "section","region","said","cadastral_parcel_address","cadastral_parcel"],
-				as_dict=True
-			) if ent_idn.cadastral_parent else {}
+            # Get cadastral parcel info
+            parcel_info = frappe.db.get_value(
+                "Cadastral Parcel",
+                ent_idn.cadastral_parent,
+                ["municipality", "section","region","said","cadastral_parcel_address","cadastral_parcel"],
+                as_dict=True
+            ) if ent_idn.cadastral_parent else {}
 
-			return {
-				"success": True,
-				"type": "Enterprise Identification",
-				"data": {
-					"name": ent_idn.name,
-					"status": ent_idn.status or "",
-					"company_address": ent_idn.company_address or "",
-					"date_and_time_of_the_appointment": ent_idn.date_and_time_of_the_appointment or "",
-					"said": parcel_info.get("said", ""),
-					"cadastral_parent": ent_idn.cadastral_parent or "",
-					"cadastral_parcel": parcel_info.get("cadastral_parcel", ""),
-					"converted_to_enterprise": ent_idn.converted_to_enterprise or "",
-					"name_or_trade_name": ent_idn.name_or_trade_name or "",
-					"geographical_location": ent_idn.geographical_location or "",
-					"type_of_land": ent_idn.type_of_land or "",
-					"investigator_name": ent_idn.investigator_name or "",
-					"latitude": ent_idn.latitude or "",
-					"longitude": ent_idn.longitude or "",
+            return {
+                "success": True,
+                "type": "Enterprise Identification",
+                "data": {
+                    "name": ent_idn.name,
+                    "status": ent_idn.status or "",
+                    "company_address": ent_idn.company_address or "",
+                    "date_and_time_of_the_appointment": ent_idn.date_and_time_of_the_appointment or "",
+                    "said": parcel_info.get("said", ""),
+                    "cadastral_parent": ent_idn.cadastral_parent or "",
+                    "cadastral_parcel": parcel_info.get("cadastral_parcel", ""),
+                    "converted_to_enterprise": ent_idn.converted_to_enterprise or "",
+                    "name_or_trade_name": ent_idn.name_or_trade_name or "",
+                    "geographical_location": ent_idn.geographical_location or "",
+                    "type_of_land": ent_idn.type_of_land or "",
+                    "investigator_name": ent_idn.investigator_name or "",
+                    "latitude": ent_idn.latitude or "",
+                    "longitude": ent_idn.longitude or "",
                     "region": parcel_info.get("region", ""),
                     "municipality": parcel_info.get("municipality", ""),
                     "cadastral_parcel_address": parcel_info.get("cadastral_parcel_address", ""),
-				}
-			}
+                }
+            }
 
-		else:
-			return {
-				"success": False,
-				"error": "Invalid entity type"
-			}
+        else:
+            return {
+                "success": False,
+                "error": "Invalid entity type"
+            }
 
-	except Exception as e:
-		frappe.log_error(frappe.get_traceback(), "Get Marker Details Error")
-		return {
-			"success": False,
-			"error": str(e)
-		}
+    except Exception as e:
+        frappe.log_error(frappe.get_traceback(), "Get Marker Details Error")
+        return {
+            "success": False,
+            "error": str(e)
+        }
 
 
 # ============================================================================

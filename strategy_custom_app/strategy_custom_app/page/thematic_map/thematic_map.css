@@ -75,6 +75,9 @@ body {
     color: #333;
     padding: 6px 15px;
     line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
 }
 
 .detail-info-row:last-child {
@@ -86,21 +89,28 @@ body {
     color: #000;
     font-weight: 500;
     margin-left: 4px;
-    display: inline-block;
-    max-width: 70%;
+    flex: 1;
     word-wrap: break-word;
+    text-align: left;
 }
 
 /* Primary and center fields */
 .detail-info-row.primary-field {
     font-weight: 700;
     text-align: center;
-    background: #f8f8f8;
+    background: #f8f8f8;;
+    justify-content: center;
 }
 
 .detail-info-row.center-field {
     text-align: center;
     justify-content: center;
+    display: block;
+}
+
+.detail-info-row.center-field .detail-info-value {
+    display: inline;
+    flex: unset;
 }
 
 /* Split style rows (if you use them) */
@@ -158,7 +168,7 @@ body {
     align-items: center;               /* vertically centers items */
     justify-content: center;           /* centers title horizontally */
     position: relative;                /* allows absolute positioning for button */
-    background: #fff;
+    background: #01ffff;
     padding: 10px 15px;
 }
 
@@ -888,4 +898,62 @@ body {
 
 .polygon-tooltip::before {
     display: none;
+}
+
+/* Selected Marker Highlight - Circle Markers (Enterprise) */
+path.marker-highlighted {
+    box-shadow: 0 0 0 8px rgba(1, 255, 255, 0.5),
+                0 0 0 16px rgba(1, 255, 255, 0.3) !important;
+    animation: pulse-marker 1.5s ease-in-out infinite;
+    z-index: 10000 !important;
+    filter: drop-shadow(0 0 8px #01ffff) drop-shadow(0 0 16px rgba(1, 255, 255, 0.6));
+}
+
+/* Selected Marker Highlight - Icon Markers (Enterprise Identification) */
+.leaflet-marker-icon.marker-highlighted {
+    filter: drop-shadow(0 0 8px #01ffff) drop-shadow(0 0 16px rgba(1, 255, 255, 0.6)) !important;
+    animation: pulse-icon-marker 1.5s ease-in-out infinite !important;
+    z-index: 2 !important;
+    position: relative !important;
+}
+
+/* Highlight circle background for icon markers */
+.marker-highlight-circle {
+    position: absolute !important;
+    border-radius: 50%;
+    background-color: rgba(1, 255, 255, 0.2);
+    border: 3px solid #01ffff;
+    pointer-events: none !important;
+    z-index: 1 !important;
+    animation: pulse-circle 1.5s ease-in-out infinite;
+    will-change: transform, box-shadow;
+}
+
+@keyframes pulse-marker {
+    0%, 100% {
+        filter: drop-shadow(0 0 8px #01ffff) drop-shadow(0 0 16px rgba(1, 255, 255, 0.6));
+    }
+    50% {
+        filter: drop-shadow(0 0 12px #01ffff) drop-shadow(0 0 20px rgba(1, 255, 255, 0.8));
+    }
+}
+
+@keyframes pulse-icon-marker {
+    0%, 100% {
+        filter: drop-shadow(0 0 8px #01ffff) drop-shadow(0 0 16px rgba(1, 255, 255, 0.6));
+    }
+    50% {
+        filter: drop-shadow(0 0 12px #01ffff) drop-shadow(0 0 20px rgba(1, 255, 255, 0.8));
+    }
+}
+
+@keyframes pulse-circle {
+    0%, 100% {
+        box-shadow: 0 0 0 4px rgba(1, 255, 255, 0.3);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(1, 255, 255, 0.5);
+        transform: scale(1.1);
+    }
 }
