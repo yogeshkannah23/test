@@ -381,6 +381,250 @@ def process_and_get_specific_geo_data(geo_data, muncipality, attr, section_value
                     return [geodata]
 
 
+# ============================================================================
+# OPTIMIZED BATCH FUNCTIONS FOR BETTER PERFORMANCE
+# ============================================================================
+
+def get_sections_batch(municipalities):
+    """
+    Get sections for multiple municipalities in one optimized call.
+
+    Args:
+        municipalities (list): List of municipality names
+
+    Returns:
+        dict: {municipality: [sections]}
+    """
+    result = {}
+    for municipality in municipalities:
+        try:
+            sections = get_the_geospatial_data_section_wise(municipality)
+            result[municipality] = list(sections) if sections is not None else []
+        except Exception as e:
+            frappe.log_error(f"Error fetching sections for {municipality}: {str(e)}")
+            result[municipality] = []
+
+    return result
+
+
+def get_parcels_batch(sections_data):
+    """
+    Get parcels for multiple sections in an optimized way.
+    Groups sections by municipality to minimize API calls.
+
+    Args:
+        sections_data (list): List of dicts with 'municipality' and 'section' keys
+        Example: [{'municipality': 'MUN1', 'section': 'SEC1'}, ...]
+
+    Returns:
+        dict: {municipality:section: [parcels]}
+    """
+    # Group sections by municipality
+    municipality_sections = {}
+    for item in sections_data:
+        mun = item['municipality']
+        sec = item['section']
+        if mun not in municipality_sections:
+            municipality_sections[mun] = []
+        municipality_sections[mun].append(sec)
+
+    result = {}
+
+    # Process each municipality only once
+    for municipality, sections in municipality_sections.items():
+        try:
+            url = get_api_data_from_municipality(municipality)
+            if not url:
+                continue
+
+            # Fetch data once for this municipality
+            geo_data = get_data_from_api(url)
+
+            # Get column names
+            section_name, cadastral_parcel_number = frappe.db.get_value(
+                'Municipality',
+                municipality,
+                ['section', 'num_parcel']
+            )
+
+            if not section_name or not cadastral_parcel_number:
+                continue
+
+            # Process all sections for this municipality
+            for section_value in sections:
+                try:
+                    # Filter data for this section
+                    section_data = geo_data[geo_data[section_name] == section_value][[cadastral_parcel_number]].dropna()
+
+                    if section_data.empty:
+                        parcels = []
+                    else:
+                        parcels_raw = section_data.squeeze().unique()
+
+                        # Clean the data
+                        cleaned_data = []
+                        for item in parcels_raw:
+                            if item is not None and str(item).strip() != "":
+                                if isinstance(item, float) and item.is_integer():
+                                    cleaned_data.append(str(int(item)))
+                                else:
+                                    cleaned_data.append(str(item).strip())
+
+                        parcels = sorted(cleaned_data, key=natural_key)
+
+                    key = f"{municipality}:{section_value}"
+                    result[key] = parcels
+
+                except Exception as e:
+                    frappe.log_error(f"Error processing section {section_value} in {municipality}: {str(e)}")
+                    result[f"{municipality}:{section_value}"] = []
+
+        except Exception as e:
+            frappe.log_error(f"Error fetching data for municipality {municipality}: {str(e)}")
+
+    return result
+
+
+def get_lots_batch(sections_data):
+    """
+    Get lots for multiple sections in an optimized way.
+    Groups sections by municipality to minimize API calls.
+
+    Args:
+        sections_data (list): List of dicts with 'municipality' and 'section' keys
+
+    Returns:
+        dict: {municipality:section: [lots]}
+    """
+    # Group sections by municipality
+    municipality_sections = {}
+    for item in sections_data:
+        mun = item['municipality']
+        sec = item['section']
+        if mun not in municipality_sections:
+            municipality_sections[mun] = []
+        municipality_sections[mun].append(sec)
+
+    result = {}
+
+    # Process each municipality only once
+    for municipality, sections in municipality_sections.items():
+        try:
+            url = get_api_data_from_municipality(municipality)
+            if not url:
+                continue
+
+            # Fetch data once for this municipality
+            geo_data = get_data_from_api(url)
+
+            # Get column names
+            section_name, lots_name = frappe.db.get_value(
+                'Municipality',
+                municipality,
+                ['section', 'lots']
+            )
+
+            if not section_name or not lots_name:
+                continue
+
+            # Process all sections for this municipality
+            for section_value in sections:
+                try:
+                    # Filter data for this section
+                    section_data = geo_data[geo_data[section_name] == section_value][[lots_name]].dropna()
+
+                    if section_data.empty:
+                        lots = []
+                    else:
+                        lots_raw = section_data.squeeze().unique()
+                        # Handle single value case
+                        if isinstance(lots_raw, str):
+                            lots = [lots_raw]
+                        else:
+                            lots = list(lots_raw)
+
+                    key = f"{municipality}:{section_value}"
+                    result[key] = lots
+
+                except Exception as e:
+                    frappe.log_error(f"Error processing section {section_value} in {municipality}: {str(e)}")
+                    result[f"{municipality}:{section_value}"] = []
+
+        except Exception as e:
+            frappe.log_error(f"Error fetching data for municipality {municipality}: {str(e)}")
+
+    return result
+
+
+def get_ilots_batch(sections_data):
+    """
+    Get ilots for multiple sections in an optimized way.
+    Groups sections by municipality to minimize API calls.
+
+    Args:
+        sections_data (list): List of dicts with 'municipality' and 'section' keys
+
+    Returns:
+        dict: {municipality:section: [ilots]}
+    """
+    # Group sections by municipality
+    municipality_sections = {}
+    for item in sections_data:
+        mun = item['municipality']
+        sec = item['section']
+        if mun not in municipality_sections:
+            municipality_sections[mun] = []
+        municipality_sections[mun].append(sec)
+
+    result = {}
+
+    # Process each municipality only once
+    for municipality, sections in municipality_sections.items():
+        try:
+            url = get_api_data_from_municipality(municipality)
+            if not url:
+                continue
+
+            # Fetch data once for this municipality
+            geo_data = get_data_from_api(url)
+
+            # Get column names
+            section_name, ilots_name = frappe.db.get_value(
+                'Municipality',
+                municipality,
+                ['section', 'ilots']
+            )
+
+            if not section_name or not ilots_name:
+                continue
+
+            # Process all sections for this municipality
+            for section_value in sections:
+                try:
+                    # Filter data for this section
+                    section_data = geo_data[geo_data[section_name] == section_value][[ilots_name]].dropna()
+
+                    if section_data.empty:
+                        ilots = []
+                    else:
+                        ilots_raw = section_data.squeeze().unique()
+                        # Handle single value case
+                        if isinstance(ilots_raw, str):
+                            ilots = [ilots_raw]
+                        else:
+                            ilots = list(ilots_raw)
+
+                    key = f"{municipality}:{section_value}"
+                    result[key] = ilots
+
+                except Exception as e:
+                    frappe.log_error(f"Error processing section {section_value} in {municipality}: {str(e)}")
+                    result[f"{municipality}:{section_value}"] = []
+
+        except Exception as e:
+            frappe.log_error(f"Error fetching data for municipality {municipality}: {str(e)}")
+
+    return result
 
 
 
