@@ -1,0 +1,290 @@
+<div class="container-fluid p-0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet MarkerCluster CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/rowanwins/Leaflet.SvgShapeMarkers@latest/dist/leaflet-svg-shape-markers.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+    <script src="https://unpkg.com/leaflet-label-text-collision"></script>
+
+
+    <!-- Map Container Full Width -->
+    <div id="thematic-map-container">
+
+        <!-- White Left Column Panel -->
+        <div class="left-white-column">
+            <button id="reportFilterPanel" class="left-column-icon">
+                <i  class="fas fa-compass"></i>
+            </button>
+            <button class="left-column-icon">
+                <i class="fas fa-history"></i>
+            </button>
+        </div>
+ 
+ 
+        <div id="cadastral-map" style="height: 100%; width: 100%;">
+
+        </div>
+
+         <!-- Map Loading Overlay -->
+        <div id="map-loading" class="map-loader hidden">...</div>
+       
+        <button id="toggleFiltersBtn" class="btn btn-light">
+            <i id="toggleIcon" class="fas fa-chevron-left"></i>
+        </button>
+         
+        <!-- Filter Panel Overlay -->
+        <div class="filter-panel-overlay my-section">
+ 
+            <!-- 🔹 Section 1: Scrollable Filters -->
+            <div class="filter-scroll-section">
+                <div class="collapsible-header" id="reportFiltersHeader">
+                    <span>Report on cadastral parcels</span>
+                    <i class="fas fa-chevron-down collapse-arrow"></i>
+                </div>
+                <div class="collapsible-content" id="reportFiltersContent"> 
+ 
+                <!-- Location Filters -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Region") }}</label>
+                        <select id="filterRegion" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Region") }}</option>
+                        </select>
+                    </div>
+                </div>
+ 
+ 
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Municipality") }}</label>
+                        <div id="multiselect-municipality-container" class="selected-option"></div>
+                        <select id="multiSelectMunicipality" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Municipality") }}</option>
+                        </select>
+                    </div>
+                </div>
+ 
+ 
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Section") }}</label>
+                        <div id="multiselect-section-container" class="selected-option"></div>
+                        <div class="select-box">
+                            <select id="multiSelectSection" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select Section") }}</option>
+                            </select>
+                            <button class="refresh-btn" id="refreshSectionButton">&#8635;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("LOTS") }}</label>
+                        <div id="multiselect-lots-container" class="selected-option"></div>
+                        <div class="select-box">
+                            <select id="multiSelectLots" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select LOTS") }}</option>
+                            </select>
+                            <button class="refresh-btn" id="refreshLotsButton">&#8635;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("ILOTS") }}</label>
+                        <div id="multiselect-ilots-container" class="selected-option"></div>
+                        <div class="select-box">
+                            <select id="multiSelectIlots" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select ILOTS") }}</option>
+                            </select>
+                            <button class="refresh-btn" id="refreshIlotsButton">&#8635;</button>
+                        </div>
+                    </div>
+                </div>
+ 
+ 
+                <div class="row mb-4 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Cadastral Parcel ID") }}</label>
+                        <div id="multiselect-parcel-container" class="selected-option"></div>
+                        <div class="select-box">
+                            <select id="multiSelectParcel" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select Parcel ID") }}</option>
+                            </select>
+                            <button class="refresh-btn" id="refreshParcelButton">&#8635;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Cadastral Parcel Number") }}</label>
+                        <div id="multiselect-parcel-number-container" class="selected-option"></div>
+                        <div class="select-box">
+                            <select id="multiSelectParcelNumber" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select Parcel Number") }}</option>
+                            </select>
+                            <button class="refresh-btn" id="refreshParcelNumberButton">&#8635;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Cadastral Parcel Address") }}</label>
+                        <div id="multiselect-parcel-address" class="selected-option"></div>
+                        <div class="select-box">
+                            <select id="multiSelectParcelAddress" class="form-control form-control-lg filter-select-box">
+                                <option value="">{{ __("Select Parcel Address") }}</option>
+                            </select>
+                            <button class="refresh-btn" id="refreshParcelAddressButton">&#8635;</button>
+                        </div>
+                    </div>
+                </div>
+ 
+                <hr class="title-divider">
+
+
+                </div>
+            </div>
+
+
+            <!-- 🔹 Section 2: Scrollable Filters -->
+            <div class="filter-scroll-section">
+                <div class="collapsible-header" id="reportFiltersHeader2">
+                    <span>Report on cadastral parcels</span>
+                    <i class="fas fa-chevron-down collapse-arrow"></i>
+                </div>
+                <div class="collapsible-content" id="reportFiltersContent2">
+
+                <!-- Date of creation of the cadastral parcel -->
+                <div class="mb-3">
+                    <label class="form-label">{{ __("Date of creation of the cadastral parcel") }}</label>
+                    <div class="row">
+                        <div class="col-6 pe-1">
+                            <label class="form-label text-muted" style="font-size: 11px; font-weight: 500;">[Between]</label>
+                            <input id="creation-date-start" class="form-control form-control-sm date-control" type="date">
+                        </div>
+                        <div class="col-6 ps-1">
+                            <label class="form-label text-muted" style="font-size: 11px; font-weight: 500;">[And]</label>
+                            <input id="creation-date-end" class="form-control form-control-sm date-control" type="date">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date of modification of the cadastral parcel -->
+                <div class="mb-3">
+                    <label class="form-label">{{ __("Date of modification of the cadastral parcel") }}</label>
+                    <div class="row">
+                        <div class="col-6 pe-1">
+                            <label class="form-label text-muted" style="font-size: 11px; font-weight: 500;">(Between)</label>
+                            <input id="modification-date-start" class="form-control form-control-sm date-control" type="date">
+                        </div>
+                        <div class="col-6 ps-1">
+                            <label class="form-label text-muted" style="font-size: 11px; font-weight: 500;">[And]</label>
+                            <input id="modification-date-end" class="form-control form-control-sm date-control" type="date">
+                        </div>
+                    </div>
+                </div>
+
+
+                </div>
+            </div>
+
+
+            <!-- 🔹 Section 3: Scrollable Filters -->
+            <div class="filter-scroll-section">
+                <div class="collapsible-header" id="reportFiltersHeader3">
+                    <span>Filter by SAID</span>
+                    <i class="fas fa-chevron-down collapse-arrow"></i>
+                </div>
+                <div class="collapsible-content" id="reportFiltersContent3">
+
+                <!-- SAID -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("SAID") }}</label>
+                        <div id="multiselect-said-container" class="selected-option"></div>
+                        <select id="multiSelectSaid" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select SAID") }}</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <!-- Chief SAID -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Chief SAID") }}</label>
+                        <div id="multiselect-chief-said-container" class="selected-option"></div>
+                        <select id="multiSelectChiefSaid" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Chief SAID") }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Supervisor -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Supervisor") }}</label>
+                        <div id="multiselect-supervisor-container" class="selected-option"></div>
+                        <select id="multiSelectSupervisor" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Supervisor") }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Investigator Assessor -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Investigator Assessor") }}</label>
+                        <div id="multiselect-investigator-assessor-container" class="selected-option"></div>
+                        <select id="multiSelectInvestigatorAssessor" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Investigator Assessor") }}</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <!-- Investigator -->
+                <div class="row mb-3 filter-layout">
+                    <div class="col-12">
+                        <label>{{ __("Investigator") }}</label>
+                        <div id="multiselect-investigator-container" class="selected-option"></div>
+                        <select id="multiSelectInvestigator" class="form-control form-control-lg filter-select-box">
+                            <option value="">{{ __("Select Investigator") }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                </div>
+            </div>
+        </div>
+        
+
+
+        <!-- Section Loader -->
+        <div class="section-loader hidden">
+            <div class="loader-dialog">
+                <p class="loader-text">{{ __("Please wait...") }}</p>
+                <div class="spinner"></div>
+                <p class="loader-subtext">{{ __("Getting data from the Region...") }}</p>
+                <div class="loader-logos">
+                    <img src="https://portail.groupstrategy7.com/files/logo-1.png" alt="Logo 1">
+                    <img src="https://portail.groupstrategy7.com/files/logo-2.png" alt="Logo 2">
+                    <img src="https://portail.groupstrategy7.com/files/logo-3.png" alt="Logo 3">
+                </div>
+            </div>
+        </div>
+
+    </div>
+ </div>
+ 
+ 
+ 
+ 

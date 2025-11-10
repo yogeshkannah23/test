@@ -1,0 +1,23 @@
+{
+ "content": null,
+ "creation": "2025-11-04 12:58:58.097852",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2025-11-05 15:03:50.694059",
+ "modified_by": "Administrator",
+ "module": "Strategy Custom App",
+ "name": "cadastral-parcels-report",
+ "owner": "Administrator",
+ "page_name": "cadastral-parcels-report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 1,
+ "title": "Cadastral Parcels Report"
+}
