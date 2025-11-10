@@ -28,7 +28,11 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
             region: null,
             municipalities: [],
             sections: [],
+            lots: [],
+            ilots: [],
             parcels: [],
+            parcel_numbers: [],
+            parcel_addresses: [],
             parcel_status: [],
             assigned: [],
             enterprise: false,  // Changed from activity array to boolean
@@ -39,9 +43,13 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
             start_date: null,
             end_date: null
         };
- 
- 
+
+
         this.full_section = [];
+        this.full_lots = [];
+        this.full_ilots = [];
+        this.full_parcel_ids = [];
+        this.full_parcel_addresses = [];
         this.cacheStore = {
             municipality: null,
             sections: {},
@@ -181,6 +189,10 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
         this.initRegionFilter();
         this.initMunicipalityFilter();
         this.initSectionFilter();
+        this.initLotFilter();
+        this.initIlotFilter();
+        this.initParcelNumberFilter();
+        this.initParcelAddressFilter();
         this.initRefreshButtons();
         this.initApplyResetButtons();
     }
@@ -396,9 +408,76 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
         }
     }
 
+    initLotFilter() {
+        const multiSelectLot = this.root_element.querySelector('#multiSelectLots');
+        if (multiSelectLot) {
+            multiSelectLot.addEventListener('change', (e) => {
+                const value = e.target.value;
+
+                if (value === "all_lots") {
+                    this.filterState.lots = [...this.full_lots];
+                    this.renderSelectedItems("#multiselect-lots-container", this.filterState.lots);
+                } else if (value && !this.filterState.lots.includes(value)) {
+                    this.filterState.lots.push(value);
+                    this.renderSelectedItems("#multiselect-lots-container", this.filterState.lots);
+                }
+                e.target.value = "";
+            });
+        }
+    }
+
+    initIlotFilter() {
+        const multiSelectIlot = this.root_element.querySelector('#multiSelectIlots');
+        if (multiSelectIlot) {
+            multiSelectIlot.addEventListener('change', (e) => {
+                const value = e.target.value;
+
+                if (value && !this.filterState.ilots.includes(value)) {
+                    this.filterState.ilots.push(value);
+                    this.renderSelectedItems("#multiselect-ilots-container", this.filterState.ilots);
+                }
+                e.target.value = "";
+            });
+        }
+    }
+
+    initParcelNumberFilter() {
+        const multiSelectParcelNumber = this.root_element.querySelector('#multiSelectParcelNumber');
+        if (multiSelectParcelNumber) {
+            multiSelectParcelNumber.addEventListener('change', (e) => {
+                const value = e.target.value;
+
+                if (value && !this.filterState.parcel_numbers.includes(value)) {
+                    this.filterState.parcel_numbers.push(value);
+                    this.renderSelectedItems("#multiselect-parcel-number-container", this.filterState.parcel_numbers);
+                }
+                e.target.value = "";
+            });
+        }
+    }
+
+    initParcelAddressFilter() {
+        const multiSelectParcelAddress = this.root_element.querySelector('#multiSelectParcelAddress');
+        if (multiSelectParcelAddress) {
+            multiSelectParcelAddress.addEventListener('change', (e) => {
+                const value = e.target.value;
+
+                if (value && !this.filterState.parcel_addresses.includes(value)) {
+                    this.filterState.parcel_addresses.push(value);
+                    this.renderSelectedItems("#multiselect-parcel-address", this.filterState.parcel_addresses);
+                }
+                e.target.value = "";
+            });
+        }
+    }
+
     initRefreshButtons() {
         this.initSectionRefreshButton();
         this.initParcelRefreshButton();
+        this.initLotRefreshButton();
+        this.initIlotRefreshButton();
+        this.initParcelNumberRefreshButton();
+        this.initParcelAddressRefreshButton();
     }
 
     initMunicipalityFilter() {
@@ -438,52 +517,53 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
                     <span class="sr-only">Loading...</span>
                 </div>`;
                 selectBox.insertAdjacentHTML('beforeend', loaderHTML);
- 
- 
+
+
                 let selectedValues = [];
                 this.root_element.querySelectorAll('#multiselect-municipality-container .selected-item a').forEach(item => {
                     selectedValues.push(item.dataset.value);
                 });
- 
- 
-                let tablebody = `<option value="">Select Section</option><option value="all_sections">All Sections</option>`;
-                let completedCalls = 0;
-                this.full_section = [];
- 
- 
+
+
                 if (selectedValues.length > 0) {
-                    selectedValues.forEach(municipality => {
-                        frappe.call({
-                            method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_section_based_on_municipality',
-                            args: { municipality: municipality },
-                            callback: (r) => {
-                                if (r.message) {
-                                    r.message.forEach(item => {
+                    // OPTIMIZED: Single batch API call instead of multiple calls
+                    frappe.call({
+                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_sections_batch_api',
+                        args: { municipalities: selectedValues },
+                        callback: (r) => {
+                            let tablebody = `<option value="">Select Section</option><option value="all_sections">All Sections</option>`;
+                            this.full_section = [];
+
+                            if (r.message) {
+                                // Process results from batch API
+                                Object.keys(r.message).forEach(municipality => {
+                                    const sections = r.message[municipality];
+                                    sections.forEach(item => {
                                         const value = `${municipality}:${item}`;
                                         tablebody += `<option value="${value}">${item}</option>`;
                                         this.full_section.push(value);
                                     });
-                                }
-                                completedCalls++;
- 
- 
-                                if (completedCalls === selectedValues.length) {
-                                    const selectElement = this.root_element.querySelector('#multiSelectSection');
-                                    if (selectElement) selectElement.innerHTML = tablebody;
- 
- 
-                                    refreshSectionButton.style.display = 'block';
-                                    const loader = selectBox.querySelector('.spinner-border');
-                                    if (loader) loader.remove();
-                                }
+                                });
                             }
-                        });
+
+                            const selectElement = this.root_element.querySelector('#multiSelectSection');
+                            if (selectElement) selectElement.innerHTML = tablebody;
+
+                            refreshSectionButton.style.display = 'block';
+                            const loader = selectBox.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                        },
+                        error: () => {
+                            refreshSectionButton.style.display = 'block';
+                            const loader = selectBox.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                            frappe.msgprint('Error fetching sections');
+                        }
                     });
                 } else {
                     const selectElement = this.root_element.querySelector('#multiSelectSection');
-                    if (selectElement) selectElement.innerHTML = tablebody;
- 
- 
+                    if (selectElement) selectElement.innerHTML = `<option value="">Select Section</option><option value="all_sections">All Sections</option>`;
+
                     refreshSectionButton.style.display = 'block';
                     const loader = selectBox.querySelector('.spinner-border');
                     if (loader) loader.remove();
@@ -499,64 +579,399 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
         if (refreshParcelButton) {
             refreshParcelButton.addEventListener('click', () => {
                 refreshParcelButton.style.display = 'none';
-                const selectBoxParcel = this.root_element.querySelectorAll('.select-box')[1];
+                const selectBoxParcel = this.root_element.querySelectorAll('.select-box')[3];
                 const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
                     <span class="sr-only">Loading...</span>
                 </div>`;
                 selectBoxParcel.insertAdjacentHTML('beforeend', loaderHTML);
- 
- 
+
+
                 let selectedValues = [];
                 this.root_element.querySelectorAll('#multiselect-section-container .selected-item a').forEach(item => {
                     selectedValues.push(item.dataset.value);
                 });
- 
- 
-                let tablebody = `<option value="">Select Parcel</option>`;
-                let completedCalls = 0;
- 
- 
+
+
                 if (selectedValues.length > 0) {
-                    selectedValues.forEach(sectionValue => {
+                    // Parse sections into format needed for batch API
+                    const sectionsData = selectedValues.map(sectionValue => {
                         const parts = sectionValue.split(':');
-                        const municipality = parts[0];
-                        const section = parts[1];
- 
- 
-                        frappe.call({
-                            method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcel_based_on_section',
-                            args: { municipality: municipality, section: section },
-                            callback: (r) => {
-                                if (r.message) {
-                                    r.message.forEach(item => {
+                        return {
+                            municipality: parts[0],
+                            section: parts[1]
+                        };
+                    });
+
+                    // OPTIMIZED: Single batch API call instead of multiple calls
+                    frappe.call({
+                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_cadastral_parcel_ids_batch_api',
+                        args: { sections_data: sectionsData },
+                        callback: (r) => {
+                            let tablebody = `<option value="">Select Parcel</option>`;
+
+                            if (r.message) {
+                                // Process results from batch API
+                                Object.keys(r.message).forEach(key => {
+                                    const parcels = r.message[key];
+                                    const parts = key.split(':');
+                                    const municipality = parts[0];
+                                    const section = parts[1];
+
+                                    parcels.forEach(item => {
                                         tablebody += `<option value="${municipality}:${section}:${item}">${section}: ${item}</option>`;
                                     });
-                                }
-                                completedCalls++;
- 
- 
-                                if (completedCalls === selectedValues.length) {
-                                    const selectElement = this.root_element.querySelector('#multiSelectParcel');
-                                    if (selectElement) selectElement.innerHTML = tablebody;
- 
- 
-                                    refreshParcelButton.style.display = 'block';
-                                    const loader = selectBoxParcel.querySelector('.spinner-border');
-                                    if (loader) loader.remove();
-                                }
+                                });
                             }
-                        });
+
+                            const selectElement = this.root_element.querySelector('#multiSelectParcel');
+                            if (selectElement) selectElement.innerHTML = tablebody;
+
+                            refreshParcelButton.style.display = 'block';
+                            const loader = selectBoxParcel.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                        },
+                        error: () => {
+                            refreshParcelButton.style.display = 'block';
+                            const loader = selectBoxParcel.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                            frappe.msgprint('Error fetching parcels');
+                        }
                     });
                 } else {
                     const selectElement = this.root_element.querySelector('#multiSelectParcel');
-                    if (selectElement) selectElement.innerHTML = tablebody;
- 
- 
+                    if (selectElement) selectElement.innerHTML = `<option value="">Select Parcel</option>`;
+
+
                     refreshParcelButton.style.display = 'block';
                     const loader = selectBoxParcel.querySelector('.spinner-border');
                     if (loader) loader.remove();
- 
- 
+
+
+                    frappe.msgprint('Please select sections first');
+                }
+            });
+        }
+    }
+
+    initLotRefreshButton() {
+        const refreshLotButton = this.root_element.querySelector('#refreshLotsButton');
+        if (refreshLotButton) {
+            refreshLotButton.addEventListener('click', () => {
+                refreshLotButton.style.display = 'none';
+                const selectBoxLot = this.root_element.querySelectorAll('.select-box')[1];
+                const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
+                    <span class="sr-only">Loading...</span>
+                </div>`;
+                selectBoxLot.insertAdjacentHTML('beforeend', loaderHTML);
+
+
+                let selectedValues = [];
+                this.root_element.querySelectorAll('#multiselect-section-container .selected-item a').forEach(item => {
+                    selectedValues.push(item.dataset.value);
+                });
+
+
+                if (selectedValues.length > 0) {
+                    // Parse sections into format needed for batch API
+                    const sectionsData = selectedValues.map(sectionValue => {
+                        const parts = sectionValue.split(':');
+                        return {
+                            municipality: parts[0],
+                            section: parts[1]
+                        };
+                    });
+
+                    // OPTIMIZED: Single batch API call instead of multiple calls
+                    frappe.call({
+                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_lots_batch_api',
+                        args: { sections_data: sectionsData },
+                        callback: (r) => {
+                            let tablebody = `<option value="">Select LOTS</option><option value="all_lots">All LOTS</option>`;
+                            this.full_lots = [];
+
+                            if (r.message) {
+                                // Process results from batch API
+                                Object.keys(r.message).forEach(key => {
+                                    const lots = r.message[key];
+                                    const parts = key.split(':');
+                                    const municipality = parts[0];
+                                    const section = parts[1];
+
+                                    lots.forEach(item => {
+                                        const value = `${municipality}:${section}:${item}`;
+                                        tablebody += `<option value="${value}">${section}: ${item}</option>`;
+                                        this.full_lots.push(value);
+                                    });
+                                });
+                            }
+
+                            const selectElement = this.root_element.querySelector('#multiSelectLots');
+                            if (selectElement) selectElement.innerHTML = tablebody;
+
+                            refreshLotButton.style.display = 'block';
+                            const loader = selectBoxLot.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                        },
+                        error: () => {
+                            refreshLotButton.style.display = 'block';
+                            const loader = selectBoxLot.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                            frappe.msgprint('Error fetching lots');
+                        }
+                    });
+                } else {
+                    const selectElement = this.root_element.querySelector('#multiSelectLots');
+                    if (selectElement) selectElement.innerHTML = `<option value="">Select LOTS</option>`;
+
+
+                    refreshLotButton.style.display = 'block';
+                    const loader = selectBoxLot.querySelector('.spinner-border');
+                    if (loader) loader.remove();
+
+
+                    frappe.msgprint('Please select sections first');
+                }
+            });
+        }
+    }
+
+    initIlotRefreshButton() {
+        const refreshIlotButton = this.root_element.querySelector('#refreshIlotsButton');
+        if (refreshIlotButton) {
+            refreshIlotButton.addEventListener('click', () => {
+                refreshIlotButton.style.display = 'none';
+                const selectBoxIlot = this.root_element.querySelectorAll('.select-box')[2];
+                const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
+                    <span class="sr-only">Loading...</span>
+                </div>`;
+                selectBoxIlot.insertAdjacentHTML('beforeend', loaderHTML);
+
+
+                let selectedValues = [];
+                this.root_element.querySelectorAll('#multiselect-section-container .selected-item a').forEach(item => {
+                    selectedValues.push(item.dataset.value);
+                });
+
+
+                if (selectedValues.length > 0) {
+                    // Parse sections into format needed for batch API
+                    const sectionsData = selectedValues.map(sectionValue => {
+                        const parts = sectionValue.split(':');
+                        return {
+                            municipality: parts[0],
+                            section: parts[1]
+                        };
+                    });
+
+                    // OPTIMIZED: Single batch API call instead of multiple calls
+                    frappe.call({
+                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_ilots_batch_api',
+                        args: { sections_data: sectionsData },
+                        callback: (r) => {
+                            let tablebody = `<option value="">Select ILOTS</option><option value="all_ilots">All ILOTS</option>`;
+                            this.full_ilots = [];
+
+                            if (r.message) {
+                                // Process results from batch API
+                                Object.keys(r.message).forEach(key => {
+                                    const ilots = r.message[key];
+                                    const parts = key.split(':');
+                                    const municipality = parts[0];
+                                    const section = parts[1];
+
+                                    ilots.forEach(item => {
+                                        const value = `${municipality}:${section}:${item}`;
+                                        tablebody += `<option value="${value}">${section}: ${item}</option>`;
+                                        this.full_ilots.push(value);
+                                    });
+                                });
+                            }
+
+                            const selectElement = this.root_element.querySelector('#multiSelectIlots');
+                            if (selectElement) selectElement.innerHTML = tablebody;
+
+                            refreshIlotButton.style.display = 'block';
+                            const loader = selectBoxIlot.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                        },
+                        error: () => {
+                            refreshIlotButton.style.display = 'block';
+                            const loader = selectBoxIlot.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                            frappe.msgprint('Error fetching ilots');
+                        }
+                    });
+                } else {
+                    const selectElement = this.root_element.querySelector('#multiSelectIlots');
+                    if (selectElement) selectElement.innerHTML = `<option value="">Select ILOTS</option>`;
+
+
+                    refreshIlotButton.style.display = 'block';
+                    const loader = selectBoxIlot.querySelector('.spinner-border');
+                    if (loader) loader.remove();
+
+
+                    frappe.msgprint('Please select sections first');
+                }
+            });
+        }
+    }
+
+    initParcelNumberRefreshButton() {
+        const refreshParcelNumberButton = this.root_element.querySelector('#refreshParcelNumberButton');
+        if (refreshParcelNumberButton) {
+            refreshParcelNumberButton.addEventListener('click', () => {
+                refreshParcelNumberButton.style.display = 'none';
+                const selectBoxParcelNumber = this.root_element.querySelectorAll('.select-box')[4];
+                const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
+                    <span class="sr-only">Loading...</span>
+                </div>`;
+                selectBoxParcelNumber.insertAdjacentHTML('beforeend', loaderHTML);
+
+
+                let selectedValues = [];
+                this.root_element.querySelectorAll('#multiselect-section-container .selected-item a').forEach(item => {
+                    selectedValues.push(item.dataset.value);
+                });
+
+
+                if (selectedValues.length > 0) {
+                    // Parse sections into format needed for batch API
+                    const sectionsData = selectedValues.map(sectionValue => {
+                        const parts = sectionValue.split(':');
+                        return {
+                            municipality: parts[0],
+                            section: parts[1]
+                        };
+                    });
+
+                    // OPTIMIZED: Single batch API call to fetch from database
+                    frappe.call({
+                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcels_batch_api',
+                        args: { sections_data: sectionsData },
+                        callback: (r) => {
+                            let tablebody = `<option value="">Select Parcel Number</option>`;
+
+                            if (r.message) {
+                                // Process results from batch API
+                                Object.keys(r.message).forEach(key => {
+                                    const parcelIds = r.message[key];
+                                    const parts = key.split(':');
+                                    const municipality = parts[0];
+                                    const section = parts[1];
+
+                                    parcelIds.forEach(parcelId => {
+                                        tablebody += `<option value="${municipality}:${section}:${parcelId}">${section}: ${parcelId}</option>`;
+                                    });
+                                });
+                            }
+
+                            const selectElement = this.root_element.querySelector('#multiSelectParcelNumber');
+                            if (selectElement) selectElement.innerHTML = tablebody;
+
+                            refreshParcelNumberButton.style.display = 'block';
+                            const loader = selectBoxParcelNumber.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                        },
+                        error: () => {
+                            refreshParcelNumberButton.style.display = 'block';
+                            const loader = selectBoxParcelNumber.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                            frappe.msgprint('Error fetching parcel numbers');
+                        }
+                    });
+                } else {
+                    const selectElement = this.root_element.querySelector('#multiSelectParcelNumber');
+                    if (selectElement) selectElement.innerHTML = `<option value="">Select Parcel Number</option>`;
+
+
+                    refreshParcelNumberButton.style.display = 'block';
+                    const loader = selectBoxParcelNumber.querySelector('.spinner-border');
+                    if (loader) loader.remove();
+
+
+                    frappe.msgprint('Please select sections first');
+                }
+            });
+        }
+    }
+
+    initParcelAddressRefreshButton() {
+        const refreshParcelAddressButton = this.root_element.querySelector('#refreshParcelAddressButton');
+        if (refreshParcelAddressButton) {
+            refreshParcelAddressButton.addEventListener('click', () => {
+                refreshParcelAddressButton.style.display = 'none';
+                const selectBoxParcelAddress = this.root_element.querySelectorAll('.select-box')[5];
+                const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
+                    <span class="sr-only">Loading...</span>
+                </div>`;
+                selectBoxParcelAddress.insertAdjacentHTML('beforeend', loaderHTML);
+
+
+                let selectedValues = [];
+                this.root_element.querySelectorAll('#multiselect-section-container .selected-item a').forEach(item => {
+                    selectedValues.push(item.dataset.value);
+                });
+
+
+                if (selectedValues.length > 0) {
+                    // Parse sections into format needed for batch API
+                    const sectionsData = selectedValues.map(sectionValue => {
+                        const parts = sectionValue.split(':');
+                        return {
+                            municipality: parts[0],
+                            section: parts[1]
+                        };
+                    });
+
+                    // OPTIMIZED: Single batch API call to fetch from database
+                    frappe.call({
+                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_cadastral_parcel_addresses_batch_api',
+                        args: { sections_data: sectionsData },
+                        callback: (r) => {
+                            let tablebody = `<option value="">Select Parcel Address</option>`;
+
+                            if (r.message) {
+                                // Process results from batch API
+                                Object.keys(r.message).forEach(key => {
+                                    const parcels = r.message[key];
+                                    const parts = key.split(':');
+                                    const municipality = parts[0];
+                                    const section = parts[1];
+
+                                    parcels.forEach(parcel => {
+                                        const displayText = parcel.address
+                                            ? `${section}: ${parcel.name} - ${parcel.address}`
+                                            : `${section}: ${parcel.name}`;
+                                        tablebody += `<option value="${municipality}:${section}:${parcel.name}">${displayText}</option>`;
+                                    });
+                                });
+                            }
+
+                            const selectElement = this.root_element.querySelector('#multiSelectParcelAddress');
+                            if (selectElement) selectElement.innerHTML = tablebody;
+
+                            refreshParcelAddressButton.style.display = 'block';
+                            const loader = selectBoxParcelAddress.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                        },
+                        error: () => {
+                            refreshParcelAddressButton.style.display = 'block';
+                            const loader = selectBoxParcelAddress.querySelector('.spinner-border');
+                            if (loader) loader.remove();
+                            frappe.msgprint('Error fetching parcel addresses');
+                        }
+                    });
+                } else {
+                    const selectElement = this.root_element.querySelector('#multiSelectParcelAddress');
+                    if (selectElement) selectElement.innerHTML = `<option value="">Select Parcel Address</option>`;
+
+
+                    refreshParcelAddressButton.style.display = 'block';
+                    const loader = selectBoxParcelAddress.querySelector('.spinner-border');
+                    if (loader) loader.remove();
+
+
                     frappe.msgprint('Please select sections first');
                 }
             });
@@ -633,6 +1048,14 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
             this.resetParcel();
             this.filterState.sections = this.filterState.sections.filter(i => i !== value);
             this.map.flyTo(this.map.getCenter(), 15, { animate: true, duration: 1 });
+        } else if (containerSelector.includes('lots')) {
+            this.filterState.lots = this.filterState.lots.filter(i => i !== value);
+        } else if (containerSelector.includes('ilots')) {
+            this.filterState.ilots = this.filterState.ilots.filter(i => i !== value);
+        } else if (containerSelector.includes('parcel-number')) {
+            this.filterState.parcel_numbers = this.filterState.parcel_numbers.filter(i => i !== value);
+        } else if (containerSelector.includes('parcel-address')) {
+            this.filterState.parcel_addresses = this.filterState.parcel_addresses.filter(i => i !== value);
         } else if (containerSelector.includes('parcel') && !containerSelector.includes('status')) {
             this.filterState.parcels = this.filterState.parcels.filter(i => i !== value);
             this.map.flyTo(this.map.getCenter(), 17, { animate: true, duration: 1 });
@@ -663,9 +1086,13 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
     getFilterStateKey(containerSelector) {
         if (containerSelector.includes('municipality')) return 'municipalities';
         if (containerSelector.includes('section')) return 'sections';
+        if (containerSelector.includes('lots')) return 'lots';
+        if (containerSelector.includes('ilots')) return 'ilots';
+        if (containerSelector.includes('parcel-number')) return 'parcel_numbers';
+        if (containerSelector.includes('parcel-address')) return 'parcel_addresses';
+        if (containerSelector.includes('parcel-status')) return 'parcel_status';
         if (containerSelector.includes('parcel') && !containerSelector.includes('status')) return 'parcels';
         if (containerSelector.includes('assigned')) return 'assigned';
-        if (containerSelector.includes('parcel-status')) return 'parcel_status';
         if (containerSelector.includes('entstatus')) return 'status_ent';
         if (containerSelector.includes('economic')) return 'economic_inactivity';
         if (containerSelector.includes('taxpayer')) return 'tax_payer';
@@ -674,17 +1101,45 @@ frappe.pages['cadastral-parcels-report'].on_page_load = function (wrapper) {
 
     resetSection() {
         this.filterState.sections = [];
+        this.filterState.lots = [];
+        this.filterState.ilots = [];
         this.filterState.parcels = [];
- 
- 
+        this.filterState.parcel_numbers = [];
+        this.filterState.parcel_addresses = [];
+
+
         const multiSelectSection = this.root_element.querySelector('#multiSelectSection');
         const sectionContainer = this.root_element.querySelector("#multiselect-section-container");
- 
- 
+
+
         if (multiSelectSection) multiSelectSection.innerHTML = '<option value="">' + __('Select Section') + '</option>';
         if (sectionContainer) sectionContainer.innerHTML = "";
- 
- 
+
+        // Reset lots
+        const multiSelectLots = this.root_element.querySelector('#multiSelectLots');
+        const lotsContainer = this.root_element.querySelector("#multiselect-lots-container");
+        if (multiSelectLots) multiSelectLots.innerHTML = '<option value="">' + __('Select LOTS') + '</option>';
+        if (lotsContainer) lotsContainer.innerHTML = "";
+
+        // Reset ilots
+        const multiSelectIlots = this.root_element.querySelector('#multiSelectIlots');
+        const ilotsContainer = this.root_element.querySelector("#multiselect-ilots-container");
+        if (multiSelectIlots) multiSelectIlots.innerHTML = '<option value="">' + __('Select ILOTS') + '</option>';
+        if (ilotsContainer) ilotsContainer.innerHTML = "";
+
+        // Reset parcel numbers
+        const multiSelectParcelNumber = this.root_element.querySelector('#multiSelectParcelNumber');
+        const parcelNumberContainer = this.root_element.querySelector("#multiselect-parcel-number-container");
+        if (multiSelectParcelNumber) multiSelectParcelNumber.innerHTML = '<option value="">' + __('Select Parcel Number') + '</option>';
+        if (parcelNumberContainer) parcelNumberContainer.innerHTML = "";
+
+        // Reset parcel addresses
+        const multiSelectParcelAddress = this.root_element.querySelector('#multiSelectParcelAddress');
+        const parcelAddressContainer = this.root_element.querySelector("#multiselect-parcel-address");
+        if (multiSelectParcelAddress) multiSelectParcelAddress.innerHTML = '<option value="">' + __('Select Parcel Address') + '</option>';
+        if (parcelAddressContainer) parcelAddressContainer.innerHTML = "";
+
+
         this.resetParcel();
     }
 

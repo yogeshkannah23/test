@@ -14,12 +14,16 @@ from frappe import _
 
 from strategy_custom_app.strategy_custom_app.api.constant import get_address
 from strategy_custom_app.strategy_custom_app.api.geoserver import (
-    get_the_geospatial_data_section_wise, 
+    get_the_geospatial_data_section_wise,
     get_the_geospatial_data_lots_wise,
     get_the_geospatial_data_ilots_wise,
     get_count_cads,
     get_geodata_cadastrals,
-    get_parcel_based_on_section_wise
+    get_parcel_based_on_section_wise,
+    get_sections_batch,
+    get_parcels_batch,
+    get_lots_batch,
+    get_ilots_batch
     )
 
 
@@ -319,6 +323,198 @@ def get_ilots_based_on_section(municipality, section):
 @frappe.whitelist()
 def get_count(municipality, section=None, lots=None, ilots=None):
     return get_count_cads(municipality, section, lots, ilots)
+
+
+# ============================================================================
+# OPTIMIZED BATCH API ENDPOINTS FOR BETTER PERFORMANCE
+# ============================================================================
+
+@frappe.whitelist()
+def get_sections_batch_api(municipalities):
+    """
+    Batch API to get sections for multiple municipalities.
+
+    Args:
+        municipalities (str or list): JSON string or list of municipality names
+
+    Returns:
+        dict: {municipality: [sections]}
+    """
+    if isinstance(municipalities, str):
+        municipalities = json.loads(municipalities)
+
+    return get_sections_batch(municipalities)
+
+
+@frappe.whitelist()
+def get_parcels_batch_api(sections_data):
+    """
+    Batch API to get parcels for multiple sections.
+    Optimized to minimize API calls by grouping sections by municipality.
+
+    Args:
+        sections_data (str or list): JSON string or list of dicts with 'municipality' and 'section' keys
+        Example: '[{"municipality": "MUN1", "section": "SEC1"}, ...]'
+
+    Returns:
+        dict: {municipality:section: [parcels]}
+    """
+    if isinstance(sections_data, str):
+        sections_data = json.loads(sections_data)
+
+    return get_parcels_batch(sections_data)
+
+
+@frappe.whitelist()
+def get_lots_batch_api(sections_data):
+    """
+    Batch API to get lots for multiple sections.
+    Optimized to minimize API calls by grouping sections by municipality.
+
+    Args:
+        sections_data (str or list): JSON string or list of dicts with 'municipality' and 'section' keys
+
+    Returns:
+        dict: {municipality:section: [lots]}
+    """
+    if isinstance(sections_data, str):
+        sections_data = json.loads(sections_data)
+
+    return get_lots_batch(sections_data)
+
+
+@frappe.whitelist()
+def get_ilots_batch_api(sections_data):
+    """
+    Batch API to get ilots for multiple sections.
+    Optimized to minimize API calls by grouping sections by municipality.
+
+    Args:
+        sections_data (str or list): JSON string or list of dicts with 'municipality' and 'section' keys
+
+    Returns:
+        dict: {municipality:section: [ilots]}
+    """
+    if isinstance(sections_data, str):
+        sections_data = json.loads(sections_data)
+
+    return get_ilots_batch(sections_data)
+
+
+@frappe.whitelist()
+def get_cadastral_parcel_ids_batch_api(sections_data):
+    """
+    Batch API to get cadastral parcel IDs (name field) for multiple sections.
+    Fetches from database instead of GeoServer for better performance.
+
+    Args:
+        sections_data (str or list): JSON string or list of dicts with 'municipality' and 'section' keys
+
+    Returns:
+        dict: {municipality:section: [parcel IDs]}
+    """
+    if isinstance(sections_data, str):
+        sections_data = json.loads(sections_data)
+
+    result = {}
+
+    # Group sections by municipality for efficient querying
+    municipality_sections = {}
+    for item in sections_data:
+        mun = item['municipality']
+        sec = item['section']
+        if mun not in municipality_sections:
+            municipality_sections[mun] = []
+        municipality_sections[mun].append(sec)
+
+    # Query database for each municipality
+    for municipality, sections in municipality_sections.items():
+        try:
+            # Fetch all cadastral parcels for this municipality and sections in one query
+            parcels = frappe.db.get_all(
+                'Cadastral Parcel',
+                filters={
+                    'municipality': municipality,
+                    'section': ['in', sections]
+                },
+                fields=['name', 'section'],
+                order_by='section, name'
+            )
+
+            # Group results by section
+            for section in sections:
+                section_parcels = [p['name'] for p in parcels if p['section'] == section]
+                key = f"{municipality}:{section}"
+                result[key] = section_parcels
+
+        except Exception as e:
+            frappe.log_error(f"Error fetching parcel IDs for {municipality}: {str(e)}")
+            # Return empty lists for failed sections
+            for section in sections:
+                result[f"{municipality}:{section}"] = []
+
+    return result
+
+
+@frappe.whitelist()
+def get_cadastral_parcel_addresses_batch_api(sections_data):
+    """
+    Batch API to get cadastral parcel addresses for multiple sections.
+    Fetches from database instead of GeoServer for better performance.
+
+    Args:
+        sections_data (str or list): JSON string or list of dicts with 'municipality' and 'section' keys
+
+    Returns:
+        dict: {municipality:section: [{name, address}]}
+    """
+    if isinstance(sections_data, str):
+        sections_data = json.loads(sections_data)
+
+    result = {}
+
+    # Group sections by municipality for efficient querying
+    municipality_sections = {}
+    for item in sections_data:
+        mun = item['municipality']
+        sec = item['section']
+        if mun not in municipality_sections:
+            municipality_sections[mun] = []
+        municipality_sections[mun].append(sec)
+
+    # Query database for each municipality
+    for municipality, sections in municipality_sections.items():
+        try:
+            # Fetch all cadastral parcels with addresses for this municipality and sections
+            parcels = frappe.db.get_all(
+                'Cadastral Parcel',
+                filters={
+                    'municipality': municipality,
+                    'section': ['in', sections]
+                },
+                fields=['name', 'section', 'cadastral_parcel_address'],
+                order_by='section, name'
+            )
+
+            # Group results by section
+            for section in sections:
+                section_parcels = [
+                    {
+                        'name': p['name'],
+                        'address': p.get('cadastral_parcel_address') or ''
+                    }
+                    for p in parcels if p['section'] == section
+                ]
+                key = f"{municipality}:{section}"
+                result[key] = section_parcels
+
+        except Exception as e:
+            frappe.log_error(f"Error fetching parcel addresses for {municipality}: {str(e)}")
+            # Return empty lists for failed sections
+            for section in sections:
+                result[f"{municipality}:{section}"] = []
+
+    return result
 
 
 @frappe.whitelist()
