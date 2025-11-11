@@ -56,14 +56,14 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
  
         // Marker configurations
         this.markerColors = {
-            enterprise: "#ffffff",
-            enterprise_identification: "#ffffff",
+            enterprise: "#FFFFFF",
+            enterprise_identification: "#FFFFFF",
             status_ent: {
                 "pending verification": "#9370DB",  // Purple
                 "pending supervisor validation": "#FFA500",  // Orange
                 "supervisor rejected": "#8B0000",  // Dark red
                 "said cheif rejected": "#DC143C",  // Red
-                "pending said cheif approval": "#4169E1",  // Blue
+                "pending said chief approval": "#4169E1",  // Blue
                 "submitted": "#32CD32"  // Green (Soumis)
             },
             tax_payer: {
@@ -869,6 +869,7 @@ renderEnterpriseMarkers(parcels) {
         // Determine border color and style based on tax payer type
         let borderColor = this.markerColors.enterprise;  // Default
         let borderStyle = 'solid';
+        let width = 0.5
         let fillColor = '#FFFFFF';  // Default: white fill
         let fillOpacity = 0;  // Default: transparent
         let width = 0.5
@@ -881,7 +882,7 @@ renderEnterpriseMarkers(parcels) {
             if (parcel.tax_payer) {
                 const taxpayerLower = parcel.tax_payer.toLowerCase();
                 borderColor = this.markerColors.tax_payer[taxpayerLower] || borderColor;
-                width = this.markerColors.tax_payer[taxpayerLower] ? 2.5 : width;
+                width = 3
  
  
                 // Dashed border for Natural Person, solid for Legal Entity
@@ -907,7 +908,7 @@ renderEnterpriseMarkers(parcels) {
         if (this.filterState.tax_payer.length > 0 && parcel.tax_payer) {
             const taxpayerLower = parcel.tax_payer.toLowerCase();
             borderColor = this.markerColors.tax_payer[taxpayerLower] || borderColor;
-            width = this.markerColors.tax_payer[taxpayerLower] ? 2.5 : width;
+            width = 3
  
  
             // Dashed border for Natural Person, solid for Legal Entity
@@ -1412,7 +1413,7 @@ renderEnterpriseMarkers(parcels) {
         items.forEach(item => {
             container.innerHTML += `
                 <span class="selected-item badge m-1 custom-multiselect-color">
-                    ${item} <a href="#" data-value="${item}" class="remove-item">×</a>
+                    ${__(item)} <a href="#" data-value="${item}" class="remove-item">×</a>
                 </span>`;
         });
  
