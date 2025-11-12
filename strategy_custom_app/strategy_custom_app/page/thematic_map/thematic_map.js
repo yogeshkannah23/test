@@ -872,7 +872,6 @@ renderEnterpriseMarkers(parcels) {
         let width = 0.5
         let fillColor = '#FFFFFF';  // Default: white fill
         let fillOpacity = 0;  // Default: transparent
-        let width = 0.5
  
  
         let popupInfo = `<b>${__("Enterprise")}:</b> ${parcel.ent_name || ""}<br><b>${__("Type")}:</b> ${__("Enterprise")}`;
