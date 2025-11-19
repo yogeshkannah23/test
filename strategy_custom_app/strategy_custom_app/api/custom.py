@@ -329,12 +329,12 @@ def get_cadastral_parcels_by_user():
 
     limit_page_length = args.get("limit_page_length")
     if limit_page_length == "*":
-        limit_page_length = None  
+        limit_page_length = None
     else:
         try:
             limit_page_length = int(limit_page_length)
         except (ValueError, TypeError):
-            limit_page_length = 5 
+            limit_page_length = 5
 
     order_by = args.get("order_by", "creation desc")
 
@@ -363,10 +363,9 @@ def get_cadastral_parcels_by_user():
     if not user:
         return {}
 
+    # fetch assigned parcels
     if user == "Administrator":
-        assigned_parcel_names_data = frappe.db.sql("""
-            SELECT name FROM `tabCadastral Parcel`
-        """, as_list=True)
+        assigned_parcel_names_data = frappe.db.sql("SELECT name FROM `tabCadastral Parcel`", as_list=True)
     else:
         assigned_parcel_names_data = frappe.db.sql("""
             SELECT parent FROM `tabCadastral Emails` WHERE email = %s
@@ -377,14 +376,16 @@ def get_cadastral_parcels_by_user():
     if not assigned_parcel_names and user != "Administrator":
         return {}
 
-    
+    # WHERE clause + params
     where_clauses = []
     sql_params = []
+
     where_clauses.append("name IN ({})".format(", ".join(["%s"] * len(assigned_parcel_names))))
     sql_params.extend(assigned_parcel_names)
+
     if filters:
         if isinstance(filters, list):
-            for i, f in enumerate(filters):
+            for f in filters:
                 if isinstance(f, list) and len(f) == 3:
                     field, operator, value = f
                     op_lwr = operator.lower()
@@ -409,11 +410,9 @@ def get_cadastral_parcels_by_user():
     where_clause = " AND ".join(where_clauses)
 
     all_columns = frappe.db.get_table_columns("Cadastral Parcel")
-    if fields == ["*"]:
-        select_fields = "*"
-    else:
-        select_fields = ", ".join([f for f in fields if f in all_columns])
+    select_fields = "*" if fields == ["*"] else ", ".join([f for f in fields if f in all_columns])
 
+    # query parcels
     parcel_query = f"""
         SELECT {select_fields}
         FROM `tabCadastral Parcel`
@@ -427,46 +426,47 @@ def get_cadastral_parcels_by_user():
     result_columns = fields if fields != ["*"] else all_columns
     assigned_df = pd.DataFrame(assigned_data, columns=result_columns)
 
+    # region filter
     if region and "region" in assigned_df.columns:
         assigned_df = assigned_df[assigned_df["region"] == region].copy()
 
-    visited_from_enterprise = frappe.db.sql("""
-        SELECT DISTINCT cadastral_parent FROM `tabEnterprise`
-    """, as_list=True)
-
-    visited_from_identification = frappe.db.sql("""
-        SELECT DISTINCT cadastral_parent FROM `tabEnterprise Identification`
-    """, as_list=True)
+    # visited logic
+    visited_from_enterprise = frappe.db.sql("""SELECT DISTINCT cadastral_parent FROM `tabEnterprise`""", as_list=True)
+    visited_from_identification = frappe.db.sql("""SELECT DISTINCT cadastral_parent FROM `tabEnterprise Identification`""", as_list=True)
 
     visited_names = {row[0] for row in visited_from_enterprise + visited_from_identification if row[0]}
-    assigned_df["__is_visited"] = (assigned_df["name"].isin(visited_names) 
-        |(assigned_df["is_absence_of_economic_activity"] == "Yes")
+
+    assigned_df["__is_visited"] = (
+        assigned_df["name"].isin(visited_names)
+        | (assigned_df["is_absence_of_economic_activity"] == "Yes")
     )
+
     if visited_flag == "true":
         assigned_df = assigned_df[assigned_df["__is_visited"] == True].copy()
     elif visited_flag == "false":
         assigned_df = assigned_df[assigned_df["__is_visited"] == False].copy()
 
+    # total BEFORE pagination
     total_count = len(assigned_df)
-    # pagination
-    if limit_page_length is not None:
-        assigned_df = assigned_df.iloc[limit_start : limit_start + limit_page_length]
-    elif limit_start > 0:
-        assigned_df = assigned_df.iloc[limit_start:]
-   
-    enterprise_counts_data = frappe.db.sql("""
-        SELECT cadastral_parent, COUNT(*) AS enterprise_count
-        FROM `tabEnterprise`
-        GROUP BY cadastral_parent
-    """, as_list=True)
-    enterprise_counts_df = pd.DataFrame(enterprise_counts_data, columns=["name", "enterprise_count"])
 
-    enterprise_id_counts_data = frappe.db.sql("""
-        SELECT cadastral_parent, COUNT(*) AS enterprise_identification_count
-        FROM `tabEnterprise Identification`
-        GROUP BY cadastral_parent
-    """, as_list=True)
-    enterprise_id_counts_df = pd.DataFrame(enterprise_id_counts_data, columns=["name", "enterprise_identification_count"])
+    # enterprise counts
+    enterprise_counts_df = pd.DataFrame(
+        frappe.db.sql("""
+            SELECT cadastral_parent, COUNT(*) 
+            FROM `tabEnterprise`
+            GROUP BY cadastral_parent
+        """, as_list=True),
+        columns=["name", "enterprise_count"]
+    )
+
+    enterprise_id_counts_df = pd.DataFrame(
+        frappe.db.sql("""
+            SELECT cadastral_parent, COUNT(*) 
+            FROM `tabEnterprise Identification`
+            GROUP BY cadastral_parent
+        """, as_list=True),
+        columns=["name", "enterprise_identification_count"]
+    )
 
     assigned_df = assigned_df.merge(enterprise_counts_df, on="name", how="left")
     assigned_df = assigned_df.merge(enterprise_id_counts_df, on="name", how="left")
@@ -476,32 +476,74 @@ def get_cadastral_parcels_by_user():
 
     assigned_df.drop(columns=["__is_visited"], inplace=True, errors="ignore")
 
-    file_data = []
-    # Fetch attachments for each cadastral parcel
+    # attachments
     if not assigned_df.empty:
         file_data = frappe.db.sql("""
-        SELECT attached_to_name, file_url
-        FROM `tabFile`
-        WHERE attached_to_doctype = 'Cadastral Parcel'
-        AND attached_to_name IN %(names)s
-    """, {"names": tuple(assigned_df["name"].tolist())}, as_list=True)
+            SELECT attached_to_name, file_url
+            FROM `tabFile`
+            WHERE attached_to_doctype = 'Cadastral Parcel'
+            AND attached_to_name IN %(names)s
+        """, {"names": tuple(assigned_df["name"].tolist())}, as_list=True)
+    else:
+        file_data = []
 
     if file_data:
         file_df = pd.DataFrame(file_data, columns=["attached_to_name", "file_url"])
-        # Group file URLs as list per cadastral parcel
         attachment_group = file_df.groupby("attached_to_name")["file_url"].apply(list).reset_index()
         attachment_group.rename(columns={"attached_to_name": "name", "file_url": "attachments"}, inplace=True)
-        # Merge with main assigned_df
         assigned_df = assigned_df.merge(attachment_group, on="name", how="left")
         assigned_df["attachments"] = assigned_df["attachments"].apply(lambda x: x if isinstance(x, list) else [])
     else:
         assigned_df["attachments"] = [[] for _ in range(len(assigned_df))]
 
+    # Apply filters
+    is_absence_of_economic_activity = args.get('is_absence_of_economic_activity')
+    enterprise = args.get('enterprise')
+    enterprise_identification = args.get('enterprise_identification')
+ 
+    mask = pd.Series([True] * len(assigned_df))
+
+
+    # Filter 1: enterprise identification count >=1
+    if enterprise_identification == 1:
+        mask &= (assigned_df["enterprise_identification_count"] >= 1)
+    else:
+        mask &= (assigned_df["enterprise_identification_count"] == 0)
+
+    # Filter 2: enterprise count >=1
+    if enterprise == 1:
+        mask &= (assigned_df["enterprise_count"] >= 1)
+    else:
+        mask &= (assigned_df["enterprise_count"] == 0)
+        
+
+    # Filter 3: absence of economic activity
+    if is_absence_of_economic_activity is not None:
+        if is_absence_of_economic_activity == "Yes":
+            mask &= (assigned_df["is_absence_of_economic_activity"] == is_absence_of_economic_activity)
+        else:
+            mask &= (
+                (assigned_df["is_absence_of_economic_activity"] == is_absence_of_economic_activity)
+                | (assigned_df["is_absence_of_economic_activity"].isna())
+                | (assigned_df["is_absence_of_economic_activity"] == "")
+            )
+
+    assigned_df = assigned_df[mask]
+
+
+    # ============================
+    # APPLY PAGINATION LAST
+    # ============================
+    if limit_page_length is not None:
+        assigned_df = assigned_df.iloc[limit_start : limit_start + limit_page_length]
+    elif limit_start > 0:
+        assigned_df = assigned_df.iloc[limit_start:]
 
     return {
         "total_count": total_count,
         "data": assigned_df.to_dict(orient="records")
     }
+
 
 @frappe.whitelist()
 def get_section_by_current_user():
