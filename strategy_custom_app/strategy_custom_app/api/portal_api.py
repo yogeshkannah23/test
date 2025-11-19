@@ -1,6 +1,6 @@
 import frappe
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_sections_by_region(region, municipality):
     sections = frappe.db.sql(f"""
        SELECT distinct section from `tabCadastral Parcel`
@@ -11,7 +11,7 @@ def get_sections_by_region(region, municipality):
     return {"data": [data['section'] for data in sections if data['section']]}
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_lots_by_region(region, municipality, sections):
     sections = frappe.db.sql(f"""
        SELECT distinct lots from `tabCadastral Parcel`
@@ -23,7 +23,7 @@ def get_lots_by_region(region, municipality, sections):
     return {"data": [data['lots'] for data in sections if data['lots']]}
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_ilots_by_region(region, municipality, sections, lots):
     sections = frappe.db.sql(f"""
        SELECT distinct ilots from `tabCadastral Parcel`
@@ -36,7 +36,7 @@ def get_ilots_by_region(region, municipality, sections, lots):
     return {"data": [data['ilots'] for data in sections if data['ilots']]}
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_cadastral_parcels(filters=None, page=1, page_size=20):
     
     import json
