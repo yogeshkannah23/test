@@ -1,7 +1,8 @@
 import frappe
 
-@frappe.whitelist(allow_guest=True)
-def get_sections_by_region(region, municipality):
+@frappe.whitelist()
+def get_sections_by_region(region=None, municipality=None):
+    frappe.flags.ignore_csrf = True 
     sections = frappe.db.sql(f"""
        SELECT distinct section from `tabCadastral Parcel`
         where region = '{region}'
@@ -11,34 +12,38 @@ def get_sections_by_region(region, municipality):
     return {"data": [data['section'] for data in sections if data['section']]}
 
 
-@frappe.whitelist(allow_guest=True)
-def get_lots_by_region(region, municipality, sections):
+@frappe.whitelist()
+def get_lots_by_region(region=None, municipality=None, sections=None):
+    frappe.flags.ignore_csrf = True
+    args = frappe.local.form_dict
     sections = frappe.db.sql(f"""
        SELECT distinct lots from `tabCadastral Parcel`
-        where region = '{region}'
-        and municipality = '{municipality}'
-        and section = '{sections}'
+        where region = '{args.get('region')}'
+        and municipality = '{args.get('municipality')}'
+        and section = '{args.get('section')}'
         """, as_dict=True)
     
     return {"data": [data['lots'] for data in sections if data['lots']]}
 
 
-@frappe.whitelist(allow_guest=True)
-def get_ilots_by_region(region, municipality, sections, lots):
+@frappe.whitelist()
+def get_ilots_by_region(region=None, municipality=None, sections=None, lots=None):
+    frappe.flags.ignore_csrf = True
+    args = frappe.local.form_dict
     sections = frappe.db.sql(f"""
        SELECT distinct ilots from `tabCadastral Parcel`
-        where region = '{region}'
-        and municipality = '{municipality}'
-        and section = '{sections}'
-        and lots = '{lots}'
+        where region = '{args.get('region')}'
+        and municipality = '{args.get('municipality')}'
+        and section = '{args.get('section')}'
+        and lots = '{args.get('lot')}'
         """, as_dict=True)
     
     return {"data": [data['ilots'] for data in sections if data['ilots']]}
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist()
 def get_cadastral_parcels(filters=None, page=1, page_size=20):
-    
+    frappe.flags.ignore_csrf = True
     import json
 
     # Parse JSON if needed
