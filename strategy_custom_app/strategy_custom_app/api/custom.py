@@ -505,16 +505,18 @@ def get_cadastral_parcels_by_user():
 
 
     # Filter 1: enterprise identification count >=1
-    if enterprise_identification == 1:
-        mask &= (assigned_df["enterprise_identification_count"] >= 1)
-    else:
-        mask &= (assigned_df["enterprise_identification_count"] == 0)
+    if enterprise_identification is not None:
+        if int(enterprise_identification) == 1:
+            mask &= (assigned_df["enterprise_identification_count"] >= 1)
+        else:
+            mask &= (assigned_df["enterprise_identification_count"] == 0)
 
     # Filter 2: enterprise count >=1
-    if enterprise == 1:
-        mask &= (assigned_df["enterprise_count"] >= 1)
-    else:
-        mask &= (assigned_df["enterprise_count"] == 0)
+    if enterprise is not None:
+        if int(enterprise) == 1:
+            mask &= (assigned_df["enterprise_count"] >= 1)
+        else:
+            mask &= (assigned_df["enterprise_count"] == 0)
         
 
     # Filter 3: absence of economic activity
