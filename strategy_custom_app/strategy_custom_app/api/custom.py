@@ -359,6 +359,7 @@ def get_cadastral_parcels_by_user():
     user = args.get("user")
     visited_flag = args.get("visited", "").lower()
     region = args.get("region")
+    said = args.get("said")
 
     if not user:
         return {}
@@ -406,6 +407,12 @@ def get_cadastral_parcels_by_user():
             for key, val in filters.items():
                 where_clauses.append(f"{key} = %s")
                 sql_params.append(val)
+    
+    if said:
+        said = eval(said)
+        placeholders = ", ".join(["%s"] * len(said))
+        where_clauses.append(f"said IN ({placeholders})")
+        sql_params.extend(said)
 
     where_clause = " AND ".join(where_clauses)
 
@@ -445,9 +452,6 @@ def get_cadastral_parcels_by_user():
         assigned_df = assigned_df[assigned_df["__is_visited"] == True].copy()
     elif visited_flag == "false":
         assigned_df = assigned_df[assigned_df["__is_visited"] == False].copy()
-
-    # total BEFORE pagination
-    total_count = len(assigned_df)
 
     # enterprise counts
     enterprise_counts_df = pd.DataFrame(
@@ -542,7 +546,7 @@ def get_cadastral_parcels_by_user():
         assigned_df = assigned_df.iloc[limit_start:]
 
     return {
-        "total_count": total_count,
+        "total_count": len(assigned_df),
         "data": assigned_df.to_dict(orient="records")
     }
 
