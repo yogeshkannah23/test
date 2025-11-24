@@ -40,6 +40,42 @@ def get_ilots_by_region(region=None, municipality=None, sections=None, lots=None
     
     return {"data": [data['ilots'] for data in sections if data['ilots']]}
 
+@frappe.whitelist()
+def get_said_by_region():
+    conditions = []
+    values = {}
+    filters = frappe.local.form_dict
+
+        # Build WHERE conditions
+    if filters.get("region"):
+        conditions.append("region = %(region)s")
+        values["region"] = filters.get("region")
+
+    if filters.get("municipality"):
+        conditions.append("municipality = %(municipality)s")
+        values["municipality"] = filters.get("municipality")
+
+    if filters.get("section"):
+        conditions.append("section = %(section)s")
+        values["section"] = filters.get("section")
+
+    if filters.get("lot"):
+        conditions.append("lots = %(lots)s")
+        values["lots"] = filters.get("lot")
+
+    if filters.get("ilot"):
+        conditions.append("ilots = %(ilots)s")
+        values["ilots"] = filters.get("ilot")
+
+    where_clause = " AND ".join(conditions) if conditions else "1=1"
+    
+    query = f"""
+       SELECT distinct said from `tabCadastral Parcel`
+        where  {where_clause}
+        """
+    saids = frappe.db.sql(query, values, as_dict=True)
+    
+    return {"data": [data['said'] for data in saids if data['said']]}
 
 @frappe.whitelist()
 def get_cadastral_parcels(filters=None, page=1, page_size=20):
