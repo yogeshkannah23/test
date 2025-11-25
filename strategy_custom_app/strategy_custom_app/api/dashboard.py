@@ -424,13 +424,44 @@ def mobile_dashboard(user, start_date, end_date):
 @frappe.whitelist()
 def get_seen_parcel_count():
     user = frappe.session.user
-    query = """
-        SELECT COUNT(*) AS seen_parcel_count
-        FROM `tabCadastral Parcel`
-        WHERE _seen LIKE %s
+
+    # Admin sees all parcels
+    if user == "Administrator":
+        assigned_condition = ""
+        assigned_params = []
+    else:
+        assigned_condition = """
+            AND cp.name IN (
+                SELECT parent
+                FROM `tabCadastral Emails`
+                WHERE email = %s
+            )
+        """
+        assigned_params = [user]
+
+    visited_parcels_query = """
+        SELECT DISTINCT cadastral_parent
+        FROM `tabEnterprise`
+        UNION
+        SELECT DISTINCT cadastral_parent
+        FROM `tabEnterprise Identification`
     """
-    result = frappe.db.sql(query, ('%' + user + '%',), as_dict=True)
-    return result[0].seen_parcel_count if result else 0
+
+    final_query = f"""
+        SELECT COUNT(DISTINCT cp.name) AS visited_count
+        FROM `tabCadastral Parcel` cp
+        LEFT JOIN ({visited_parcels_query}) vp
+               ON vp.cadastral_parent = cp.name
+        WHERE (
+            vp.cadastral_parent IS NOT NULL
+            OR cp.is_absence_of_economic_activity = 'Yes'
+        )
+        {assigned_condition}
+    """
+
+    visited_count = frappe.db.sql(final_query, tuple(assigned_params))[0][0]
+
+    return visited_count or 0
     
 
 @frappe.whitelist()
