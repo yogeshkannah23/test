@@ -410,9 +410,10 @@ def get_cadastral_parcels_by_user():
     
     if said:
         said = eval(said)
-        placeholders = ", ".join(["%s"] * len(said))
-        where_clauses.append(f"said IN ({placeholders})")
-        sql_params.extend(said)
+        if len(said) > 0:
+            placeholders = ", ".join(["%s"] * len(said))
+            where_clauses.append(f"said IN ({placeholders})")
+            sql_params.extend(said)
 
     where_clause = " AND ".join(where_clauses)
 
