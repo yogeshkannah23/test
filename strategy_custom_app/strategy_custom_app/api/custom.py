@@ -478,7 +478,7 @@ def get_cadastral_parcels_by_user():
     assigned_df["enterprise_count"] = assigned_df["enterprise_count"].fillna(0).astype(int)
     assigned_df["enterprise_identification_count"] = assigned_df["enterprise_identification_count"].fillna(0).astype(int)
 
-    assigned_df.drop(columns=["__is_visited"], inplace=True, errors="ignore")
+    # assigned_df.drop(columns=["__is_visited"], inplace=True, errors="ignore")
 
     # attachments
     if not assigned_df.empty:
@@ -535,7 +535,9 @@ def get_cadastral_parcels_by_user():
             )
 
     assigned_df = assigned_df[mask]
-
+    total = len(assigned_df)
+    to_visit_count = assigned_df[assigned_df["__is_visited"]==False]
+    visited_count = assigned_df[assigned_df["__is_visited"]==True]
 
     # ============================
     # APPLY PAGINATION LAST
@@ -546,9 +548,12 @@ def get_cadastral_parcels_by_user():
         assigned_df = assigned_df.iloc[limit_start:]
 
     return {
-        "total_count": len(assigned_df),
-        "data": assigned_df.to_dict(orient="records")
-    }
+        "total_count": total,
+        "data": assigned_df.to_dict(orient="records"),
+        "to_visit_count": len(to_visit_count),
+        "visited_count":len(visited_count),
+        "cp_total": total
+        }
 
 
 @frappe.whitelist()
