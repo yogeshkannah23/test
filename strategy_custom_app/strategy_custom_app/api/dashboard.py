@@ -424,43 +424,41 @@ def mobile_dashboard(user, start_date, end_date):
 def get_seen_parcel_count():
     user = frappe.session.user
 
-    # Admin sees all parcels
+    # Assignment filter
     if user == "Administrator":
-        assigned_condition = ""
-        assigned_params = []
+        assigned_filter = ""
+        params = []
     else:
-        assigned_condition = """
-            AND cp.name IN (
-                SELECT parent
-                FROM `tabCadastral Emails`
-                WHERE email = %s
+        assigned_filter = """
+            AND EXISTS (
+                SELECT 1
+                FROM `tabCadastral Emails` ce
+                WHERE ce.parent = cp.name
+                AND ce.email = %s
             )
         """
-        assigned_params = [user]
+        params = [user]
 
-    visited_parcels_query = """
-        SELECT DISTINCT cadastral_parent
-        FROM `tabEnterprise`
-        UNION
-        SELECT DISTINCT cadastral_parent
-        FROM `tabEnterprise Identification`
-    """
-
-    final_query = f"""
-        SELECT COUNT(DISTINCT cp.name) AS visited_count
+    query = f"""
+        SELECT COUNT(*) 
         FROM `tabCadastral Parcel` cp
-        LEFT JOIN ({visited_parcels_query}) vp
-               ON vp.cadastral_parent = cp.name
-        WHERE (
-            vp.cadastral_parent IS NOT NULL
-            OR cp.is_absence_of_economic_activity = 'Yes'
-        )
-        {assigned_condition}
+        WHERE 
+            cp.is_absence_of_economic_activity = 'Yes'
+            OR EXISTS (
+                SELECT 1
+                FROM `tabEnterprise` e
+                WHERE e.cadastral_parent = cp.name
+            )
+            OR EXISTS (
+                SELECT 1
+                FROM `tabEnterprise Identification` ei
+                WHERE ei.cadastral_parent = cp.name
+            )
+        {assigned_filter}
     """
 
-    visited_count = frappe.db.sql(final_query, tuple(assigned_params))[0][0]
+    return frappe.db.sql(query, params)[0][0] or 0
 
-    return visited_count or 0
 
     
 
