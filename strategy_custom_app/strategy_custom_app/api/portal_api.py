@@ -218,3 +218,31 @@ def get_enterprise(filters=None, page=1, page_size=20):
         "page_size": page_size,
         "total_pages": -(-total // page_size)  
     }
+
+
+@frappe.whitelist()
+def get_parcel_details():
+    filters = frappe.local.form_dict
+    if filters.get('parcel_id'):    
+        data = frappe.db.sql(f"""
+            select * from `tabCadastral Parcel` tcp
+            where tcp.name = '{filters.get('parcel_id')}' 
+        """, as_dict=True)
+
+        return data[0] if data else []
+    return None
+
+
+@frappe.whitelist()
+def get_attached_files():
+    filters = frappe.local.form_dict
+    if filters.get('parcel_id'):    
+        data = frappe.db.sql(f"""
+             SELECT file_name,file_type, is_private, file_url
+            FROM `tabFile`
+            WHERE attached_to_doctype = 'Cadastral Parcel'
+            AND attached_to_name = '{filters.get('parcel_id')}' 
+        """, as_dict=True)
+        
+        return data if data else []
+    return None
