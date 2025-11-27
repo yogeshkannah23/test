@@ -117,6 +117,17 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
         conditions.append("ilots = %(ilots)s")
         values["ilots"] = filters.get("ilot")
 
+    if filters.get("creationStartDate") and filters.get("creationEndDate"):
+        conditions.append("creation BETWEEN %(creation_start)s AND %(creation_end)s")
+        values["creation_start"] = filters.get("creationStartDate")
+        values["creation_end"] = filters.get("creationEndDate")
+
+    if filters.get("modificationStartDate") and filters.get("modificationEndDate"):
+        conditions.append("creation BETWEEN %(modification_start)s AND %(modification_end)s")
+        values["modification_start"] = filters.get("modificationStartDate")
+        values["modification_end"] = filters.get("modificationEndDate")
+    
+
     where_clause = " AND ".join(conditions) if conditions else "1=1"
 
     # ---- Query total count ----
@@ -146,7 +157,6 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
         "page_size": page_size,
         "total_pages": -(-total // page_size)  
     }
-
 
 
 @frappe.whitelist()
@@ -189,6 +199,43 @@ def get_enterprise(filters=None, page=1, page_size=20):
         conditions.append("tcp.ilots = %(ilots)s")
         values["ilots"] = filters.get("ilot")
 
+    if filters.get("legalForm"):
+        conditions.append("te.legal_form = %(legalForm)s")
+        values["legalForm"] = filters.get("legalForm")
+    
+    if filters.get("companyName"):
+        conditions.append("te.name_or_business_name = %(companyName)s")
+        values["companyName"] = filters.get("companyName")
+
+    if filters.get("mainActivity"):
+        conditions.append("tma.libel = %(mainActivity)s")
+        values["mainActivity"] = filters.get("mainActivity")
+
+    if filters.get("sectors") and isinstance(filters.get("sectors"), list):
+        sectors = tuple(filters["sectors"])
+
+        if sectors:
+            conditions.append("te.activity_type IN %(sectors)s")
+            values["sectors"] = sectors
+    
+    if filters.get("status") and isinstance(filters.get("status"), list):
+        status = tuple(filters["status"])
+
+        if status:
+            conditions.append("te.status IN %(status)s")
+            values["status"] = status
+        
+    if filters.get("creationStartDate") and filters.get("creationEndDate"):
+        conditions.append("te.creation BETWEEN %(creation_start)s AND %(creation_end)s")
+        values["creation_start"] = filters.get("creationStartDate")
+        values["creation_end"] = filters.get("creationEndDate")
+
+    if filters.get("modificationStartDate") and filters.get("modificationEndDate"):
+        conditions.append("te.modification BETWEEN %(modification_start)s AND %(modification_end)s")
+        values["modification_start"] = filters.get("modificationStartDate")
+        values["modification_end"] = filters.get("modificationEndDate")
+
+
     where_clause = " AND ".join(conditions) if conditions else "1=1"
 
     # # ---- Query total count ----
@@ -204,6 +251,7 @@ def get_enterprise(filters=None, page=1, page_size=20):
         select te.name, te.status, tcp.section, tcp.cadastral_parcel,
         tcp.cadastral_parcel_address, tcp.region, tcp.municipality, tcp.said from `tabCadastral Parcel` tcp 
         join tabEnterprise te on tcp.name = te.cadastral_parent
+        join `tabEnterprise Main Activity` tma on tma.name = te.main_activity 
         WHERE {where_clause}
         LIMIT {page_size} OFFSET {offset}
     """
@@ -225,8 +273,17 @@ def get_parcel_details():
     filters = frappe.local.form_dict
     if filters.get('parcel_id'):    
         data = frappe.db.sql(f"""
-            select * from `tabCadastral Parcel` tcp
+            SELECT 
+                tcp.*,
+                COUNT(DISTINCT te.name) AS enterprise_count,
+                COUNT(DISTINCT ti.name) AS enterprise_identification_count
+            FROM `tabCadastral Parcel` tcp
+            LEFT JOIN `tabEnterprise` te
+                ON tcp.name = te.cadastral_parent
+            LEFT JOIN `tabEnterprise Identification` ti
+                ON tcp.name = ti.cadastral_parent
             where tcp.name = '{filters.get('parcel_id')}' 
+            GROUP BY tcp.name
         """, as_dict=True)
 
         return data[0] if data else []
@@ -245,4 +302,232 @@ def get_attached_files():
         """, as_dict=True)
         
         return data if data else []
+    
+    if filters.get('enterprise_id'):    
+        data = frappe.db.sql(f"""
+             SELECT file_name,file_type, is_private, file_url
+            FROM `tabFile`
+            WHERE attached_to_doctype = 'Enterprise'
+            AND attached_to_name = '{filters.get('enterprise_id')}' 
+        """, as_dict=True)
+        
+        return data if data else []
+    return None
+
+
+@frappe.whitelist()
+def get_legal_form(filters=None):
+    frappe.flags.ignore_csrf = True
+    import json
+
+    # Parse JSON if needed
+    if isinstance(filters, str):
+        filters = json.loads(filters)
+
+    filters = filters or {}
+
+    conditions = []
+    values = {}
+
+    # Build WHERE conditions
+    if filters.get("region"):
+        conditions.append("tcp.region = %(region)s")
+        values["region"] = filters.get("region")
+
+    if filters.get("municipalities"):
+        conditions.append("tcp.municipality = %(municipality)s")
+        values["municipality"] = filters.get("municipalities")
+
+    if filters.get("sections"):
+        conditions.append("tcp.section = %(sections)s")
+        values["sections"] = filters.get("sections")
+
+    if filters.get("lot"):
+        conditions.append("tcp.lots = %(lots)s")
+        values["lots"] = filters.get("lot")
+
+    if filters.get("ilot"):
+        conditions.append("tcp.ilots = %(ilots)s")
+        values["ilots"] = filters.get("ilot")
+
+    if filters.get("sectors") and isinstance(filters.get("sectors"), list):
+        sectors = tuple(filters["sectors"])
+
+        if sectors:
+            conditions.append("te.activity_type IN %(sectors)s")
+            values["sectors"] = sectors
+        
+    if filters.get("creationStartDate") and filters.get("creationEndDate"):
+        conditions.append("te.creation BETWEEN %(creation_start)s AND %(creation_end)s")
+        values["creation_start"] = filters.get("creationStartDate")
+        values["creation_end"] = filters.get("creationEndDate")
+
+    if filters.get("modificationStartDate") and filters.get("modificationEndDate"):
+        conditions.append("te.modification BETWEEN %(modification_start)s AND %(modification_end)s")
+        values["modification_start"] = filters.get("modificationStartDate")
+        values["modification_end"] = filters.get("modificationEndDate")
+
+
+    where_clause = " AND ".join(conditions) if conditions else "1=1"
+
+
+    # ---- Query paginated data ----
+    legal_form = f"""
+        select Distinct te.legal_form from `tabCadastral Parcel` tcp 
+        join tabEnterprise te on tcp.name = te.cadastral_parent
+        WHERE {where_clause}
+    """
+
+    legal_form = frappe.db.sql(legal_form, values, as_dict=True)
+
+    return {
+        "legal_form": [form.get('legal_form') for form in legal_form]
+    }
+
+@frappe.whitelist()
+def get_main_activity(filters=None):
+    frappe.flags.ignore_csrf = True
+    import json
+
+    # Parse JSON if needed
+    if isinstance(filters, str):
+        filters = json.loads(filters)
+
+    filters = filters or {}
+
+    conditions = []
+    values = {}
+
+    # Build WHERE conditions
+    if filters.get("region"):
+        conditions.append("tcp.region = %(region)s")
+        values["region"] = filters.get("region")
+
+    if filters.get("municipalities"):
+        conditions.append("tcp.municipality = %(municipality)s")
+        values["municipality"] = filters.get("municipalities")
+
+    if filters.get("sections"):
+        conditions.append("tcp.section = %(sections)s")
+        values["sections"] = filters.get("sections")
+
+    if filters.get("lot"):
+        conditions.append("tcp.lots = %(lots)s")
+        values["lots"] = filters.get("lot")
+
+    if filters.get("ilot"):
+        conditions.append("tcp.ilots = %(ilots)s")
+        values["ilots"] = filters.get("ilot")
+
+    if filters.get("sectors") and isinstance(filters.get("sectors"), list):
+        sectors = tuple(filters["sectors"])
+
+        if sectors:
+            conditions.append("te.activity_type IN %(sectors)s")
+            values["sectors"] = sectors
+        
+    if filters.get("creationStartDate") and filters.get("creationEndDate"):
+        conditions.append("te.creation BETWEEN %(creation_start)s AND %(creation_end)s")
+        values["creation_start"] = filters.get("creationStartDate")
+        values["creation_end"] = filters.get("creationEndDate")
+
+    if filters.get("modificationStartDate") and filters.get("modificationEndDate"):
+        conditions.append("te.modification BETWEEN %(modification_start)s AND %(modification_end)s")
+        values["modification_start"] = filters.get("modificationStartDate")
+        values["modification_end"] = filters.get("modificationEndDate")
+
+
+    where_clause = " AND ".join(conditions) if conditions else "1=1"
+
+
+    main_activity = f"""
+        select Distinct tma.libel from `tabCadastral Parcel` tcp 
+        join tabEnterprise te on tcp.name = te.cadastral_parent
+        join `tabEnterprise Main Activity` tma on tma.name = te.main_activity
+        WHERE {where_clause}
+    """
+    main_activity = frappe.db.sql(main_activity, values, as_dict=True)
+    return {
+        "main_activity":  [form.get('libel') for form in main_activity]
+    }
+
+
+@frappe.whitelist()
+def get_name_or_business_name(filters=None):
+    frappe.flags.ignore_csrf = True
+    import json
+
+    # Parse JSON if needed
+    if isinstance(filters, str):
+        filters = json.loads(filters)
+
+    filters = filters or {}
+
+    conditions = []
+    values = {}
+
+    # Build WHERE conditions
+    if filters.get("region"):
+        conditions.append("tcp.region = %(region)s")
+        values["region"] = filters.get("region")
+
+    if filters.get("municipalities"):
+        conditions.append("tcp.municipality = %(municipality)s")
+        values["municipality"] = filters.get("municipalities")
+
+    if filters.get("sections"):
+        conditions.append("tcp.section = %(sections)s")
+        values["sections"] = filters.get("sections")
+
+    if filters.get("lot"):
+        conditions.append("tcp.lots = %(lots)s")
+        values["lots"] = filters.get("lot")
+
+    if filters.get("ilot"):
+        conditions.append("tcp.ilots = %(ilots)s")
+        values["ilots"] = filters.get("ilot")
+
+    if filters.get("sectors") and isinstance(filters.get("sectors"), list):
+        sectors = tuple(filters["sectors"])
+
+        if sectors:
+            conditions.append("te.activity_type IN %(sectors)s")
+            values["sectors"] = sectors
+        
+    if filters.get("creationStartDate") and filters.get("creationEndDate"):
+        conditions.append("te.creation BETWEEN %(creation_start)s AND %(creation_end)s")
+        values["creation_start"] = filters.get("creationStartDate")
+        values["creation_end"] = filters.get("creationEndDate")
+
+    if filters.get("modificationStartDate") and filters.get("modificationEndDate"):
+        conditions.append("te.modification BETWEEN %(modification_start)s AND %(modification_end)s")
+        values["modification_start"] = filters.get("modificationStartDate")
+        values["modification_end"] = filters.get("modificationEndDate")
+
+
+    where_clause = " AND ".join(conditions) if conditions else "1=1"
+
+    name_or_business_name = f"""
+        select Distinct te.name_or_business_name from `tabCadastral Parcel` tcp 
+        join tabEnterprise te on tcp.name = te.cadastral_parent
+        WHERE {where_clause}
+    """
+    name_or_business_name = frappe.db.sql(name_or_business_name, values, as_dict=True)
+
+    return {
+        "name_or_business_name": [form.get('name_or_business_name') for form in name_or_business_name]
+    }
+
+@frappe.whitelist()
+def get_enterprise_details():
+    filters = frappe.local.form_dict
+    if filters.get('enterprise_id'):    
+        data = frappe.db.sql(f"""
+            SELECT 
+                *
+            FROM `tabEnterprise` te 
+            where te.name = '{filters.get('enterprise_id')}'
+        """, as_dict=True)
+
+        return data[0] if data else []
     return None
