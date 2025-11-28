@@ -116,6 +116,10 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
     if filters.get("ilot"):
         conditions.append("ilots = %(ilots)s")
         values["ilots"] = filters.get("ilot")
+    
+    if filters.get("said"):
+        conditions.append("said = %(said)s")
+        values["said"] = filters.get("said")
 
     if filters.get("creationStartDate") and filters.get("creationEndDate"):
         conditions.append("creation BETWEEN %(creation_start)s AND %(creation_end)s")
@@ -531,3 +535,32 @@ def get_enterprise_details():
 
         return data[0] if data else []
     return None
+
+
+@frappe.whitelist()
+def get_linked_enterprise_of_cp(filters):
+    enterprises = f"""
+        select te.date_and_time_of_the_inspection,te.name_or_business_name,tma.libel, te.name, te.status from `tabCadastral Parcel` tcp 
+        join tabEnterprise te on tcp.name = te.cadastral_parent
+        join `tabEnterprise Main Activity` tma on tma.name = te.main_activity
+        WHERE tcp.name = '{filters}'
+    """
+
+    enterprises = frappe.db.sql(enterprises, as_dict=True)
+    return enterprises
+
+
+@frappe.whitelist()
+def get_linked_enterprise_identification_of_cp(filters):
+    enterprise_identifications = frappe.db.sql(f"""
+            SELECT 
+                ti.name_or_trade_name,
+                ti.date_and_time_of_the_appointment,
+                ti.survey_admin__check_carried_out_time
+            FROM `tabCadastral Parcel` tcp
+            JOIN `tabEnterprise Identification` ti
+                ON tcp.name = ti.cadastral_parent
+            where tcp.name = '{filters}' 
+        """, as_dict=True)
+
+    return enterprise_identifications
