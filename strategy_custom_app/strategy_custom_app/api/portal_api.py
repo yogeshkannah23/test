@@ -1,4 +1,6 @@
 import frappe
+import pandas as pd
+import json
 
 @frappe.whitelist()
 def get_sections_by_region(region=None, municipality=None):
@@ -93,73 +95,118 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
 
     offset = (page - 1) * page_size
 
-    conditions = []
-    values = {}
-
-    # Build WHERE conditions
-    if filters.get("region"):
-        conditions.append("region = %(region)s")
-        values["region"] = filters.get("region")
-
-    if filters.get("municipalities"):
-        conditions.append("municipality = %(municipality)s")
-        values["municipality"] = filters.get("municipalities")
-
-    if filters.get("sections"):
-        conditions.append("section = %(sections)s")
-        values["sections"] = filters.get("sections")
-
-    if filters.get("lot"):
-        conditions.append("lots = %(lots)s")
-        values["lots"] = filters.get("lot")
-
-    if filters.get("ilot"):
-        conditions.append("ilots = %(ilots)s")
-        values["ilots"] = filters.get("ilot")
-    
-    if filters.get("said"):
-        conditions.append("said = %(said)s")
-        values["said"] = filters.get("said")
-
-    if filters.get("creationStartDate") and filters.get("creationEndDate"):
-        conditions.append("creation BETWEEN %(creation_start)s AND %(creation_end)s")
-        values["creation_start"] = filters.get("creationStartDate")
-        values["creation_end"] = filters.get("creationEndDate")
-
-    if filters.get("modificationStartDate") and filters.get("modificationEndDate"):
-        conditions.append("creation BETWEEN %(modification_start)s AND %(modification_end)s")
-        values["modification_start"] = filters.get("modificationStartDate")
-        values["modification_end"] = filters.get("modificationEndDate")
-    
-
-    where_clause = " AND ".join(conditions) if conditions else "1=1"
-
-    # ---- Query total count ----
-    total_query = f"""
-        SELECT COUNT(*) AS total
-        FROM `tabCadastral Parcel`
-        WHERE {where_clause}
-    """
-    total = frappe.db.sql(total_query, values, as_dict=True)[0].total
-
-    # ---- Query paginated data ----
-    data_query = f"""
+    parcels_data = frappe.db.sql("""
         SELECT 
             name, status, section, cadastral_parcel,
-            cadastral_parcel_address, region, municipality, said
+            cadastral_parcel_address, region, municipality,
+            said, is_absence_of_economic_activity,
+            creation, modified
         FROM `tabCadastral Parcel`
-        WHERE {where_clause}
-        LIMIT {page_size} OFFSET {offset}
-    """
+    """, as_list=True)
 
-    data = frappe.db.sql(data_query, values, as_dict=True)
-    print("Length of data: ", len(data))
+    if not parcels_data:
+        return {"data": [], "total": 0}
+
+    parcels_df = pd.DataFrame(parcels_data, columns=[
+        "name", "status", "section", "cadastral_parcel", "cadastral_parcel_address",
+        "region", "municipality", "said", "is_absence",
+        "creation", "modified"
+    ])
+
+    # Convert date columns to datetime
+    parcels_df["creation"] = pd.to_datetime(parcels_df["creation"])
+    parcels_df["modified"] = pd.to_datetime(parcels_df["modified"])
+
+    # Load enterprise tables
+    enterprise_df = pd.DataFrame(
+        frappe.db.sql("SELECT name, cadastral_parent FROM `tabEnterprise`", as_list=True),
+        columns=["ent_name", "cadastral_parent"]
+    )
+
+    idn_df = pd.DataFrame(
+        frappe.db.sql("SELECT name, cadastral_parent FROM `tabEnterprise Identification`", as_list=True),
+        columns=["idn_name", "cadastral_parent"]
+    )
+
+    # -----------------------------
+    # APPLY FILTERS USING DATAFRAME
+    # -----------------------------
+    df = parcels_df.copy()
+
+    # REGION
+    if filters.get("region"):
+        df = df[df["region"] == filters["region"]]
+
+    # MUNICIPALITY
+    if filters.get("municipalities"):
+        df = df[df["municipality"] == filters["municipalities"]]
+
+    # SECTION
+    if filters.get("sections"):
+        df = df[df["section"] == filters["sections"]]
+
+    # LOT
+    if filters.get("lot"):
+        df = df[df["cadastral_parcel"] == filters["lot"]]
+
+    # ILOT 
+    if filters.get("ilot"):
+        df = df[df["section"] == filters["ilot"]]
+
+    # SAID
+    if filters.get("said"):
+        df = df[df["said"] == filters["said"]]
+
+    if filters.get("creationStartDate") and filters.get("creationEndDate"):
+        start = pd.to_datetime(filters["creationStartDate"])
+        end = pd.to_datetime(filters["creationEndDate"])
+        df = df[(df["creation"] >= start) & (df["creation"] <= end)]
+
+    if filters.get("modificationStartDate") and filters.get("modificationEndDate"):
+        start = pd.to_datetime(filters["modificationStartDate"])
+        end = pd.to_datetime(filters["modificationEndDate"])
+        df = df[(df["modified"] >= start) & (df["modified"] <= end)]
+
+    total = len(df)
+
+    audits_count = (
+        enterprise_df.groupby("cadastral_parent")["ent_name"]
+        .nunique()
+        .reset_index()
+        .rename(columns={"ent_name": "total_number_of_audits"})
+    )
+
+    df = df.merge(
+        audits_count, how="left",
+        left_on="name", right_on="cadastral_parent"
+    ).drop(columns=["cadastral_parent"])
+
+    df["total_number_of_audits"] = df["total_number_of_audits"].fillna(0).astype(int)
+
+    idn_count = (
+        idn_df.groupby("cadastral_parent")["idn_name"]
+        .nunique()
+        .reset_index()
+        .rename(columns={"idn_name": "total_number_of_identification_investigations"})
+    )
+
+    df = df.merge(
+        idn_count, how="left",
+        left_on="name", right_on="cadastral_parent"
+    ).drop(columns=["cadastral_parent"])
+
+    df["total_number_of_identification_investigations"] = (
+        df["total_number_of_identification_investigations"].fillna(0).astype(int)
+    )
+
+    paginated_df = df.iloc[offset : offset + page_size]
+
     return {
-        "data": data,
+        "data": paginated_df.to_dict(orient="records"),
         "total": total,
         "page": page,
         "page_size": page_size,
-        "total_pages": -(-total // page_size)  
+        "total_pages": -(-total // page_size),
     }
 
 
