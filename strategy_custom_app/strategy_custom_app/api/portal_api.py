@@ -92,122 +92,135 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
 
     page = int(page)
     page_size = int(page_size)
-
     offset = (page - 1) * page_size
 
-    parcels_data = frappe.db.sql("""
+    conditions = []
+    values = {}
+
+    # ------- BUILD FILTER CONDITIONS -------
+    if filters.get("region"):
+        conditions.append("region = %(region)s")
+        values["region"] = filters["region"]
+
+    if filters.get("municipalities"):
+        conditions.append("municipality = %(municipality)s")
+        values["municipality"] = filters["municipalities"]
+
+    if filters.get("sections") and isinstance(filters.get("sections"), list):
+        sections = tuple(filters["sections"])
+        if sections:
+            conditions.append("section IN %(sections)s")
+            values["sections"] = sections
+    elif filters.get("sections"):
+        conditions.append("section = %(sections)s")
+        values["sections"] = filters["sections"]
+
+    if filters.get("lot") and isinstance(filters.get("lot"), list):
+        lots = tuple(filters["lot"])
+        if lots:
+            conditions.append("lots IN %(lot)s")
+            values["lot"] = lots
+    elif filters.get("lot"):
+        conditions.append("lots = %(lot)s")
+        values["lot"] = filters["lot"]
+
+    if filters.get("ilot"):
+        conditions.append("ilots = %(ilot)s") 
+        values["ilot"] = filters["ilot"]
+
+    if filters.get("said"):
+        conditions.append("said = %(said)s")
+        values["said"] = filters["said"]
+
+    if filters.get("creationStartDate") and filters.get("creationEndDate"):
+        conditions.append("creation BETWEEN %(creation_start)s AND %(creation_end)s")
+        values["creation_start"] = filters["creationStartDate"]
+        values["creation_end"] = filters["creationEndDate"]
+
+    if filters.get("modificationStartDate") and filters.get("modificationEndDate"):
+        conditions.append("modified BETWEEN %(modification_start)s AND %(modification_end)s")
+        values["modification_start"] = filters["modificationStartDate"]
+        values["modification_end"] = filters["modificationEndDate"]
+
+    where_clause = " AND ".join(conditions) if conditions else "1=1"
+
+    total = frappe.db.sql(
+        f"""SELECT COUNT(*) AS total
+            FROM `tabCadastral Parcel`
+            WHERE {where_clause}""",
+        values,
+        as_dict=True,
+    )[0].total
+
+    parcels = frappe.db.sql(
+        f"""
         SELECT 
             name, status, section, cadastral_parcel,
             cadastral_parcel_address, region, municipality,
-            said, is_absence_of_economic_activity,
-            creation, modified
+            said, is_absence_of_economic_activity
         FROM `tabCadastral Parcel`
-    """, as_list=True)
-
-    if not parcels_data:
-        return {"data": [], "total": 0}
-
-    parcels_df = pd.DataFrame(parcels_data, columns=[
-        "name", "status", "section", "cadastral_parcel", "cadastral_parcel_address",
-        "region", "municipality", "said", "is_absence",
-        "creation", "modified"
-    ])
-
-    # Convert date columns to datetime
-    parcels_df["creation"] = pd.to_datetime(parcels_df["creation"])
-    parcels_df["modified"] = pd.to_datetime(parcels_df["modified"])
-
-    # Load enterprise tables
-    enterprise_df = pd.DataFrame(
-        frappe.db.sql("SELECT name, cadastral_parent FROM `tabEnterprise`", as_list=True),
-        columns=["ent_name", "cadastral_parent"]
+        WHERE {where_clause}
+        LIMIT {page_size} OFFSET {offset}
+        """,
+        values,
+        as_dict=True,
     )
 
-    idn_df = pd.DataFrame(
-        frappe.db.sql("SELECT name, cadastral_parent FROM `tabEnterprise Identification`", as_list=True),
-        columns=["idn_name", "cadastral_parent"]
+    if not parcels:
+        return {
+            "data": [],
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "total_pages": -(-total // page_size),
+        }
+
+    parcel_ids = [p["name"] for p in parcels]
+
+    id_tuple = tuple(parcel_ids)
+
+    combined = frappe.db.sql(
+        """
+        SELECT 
+            cp.name AS parcel_id,
+            COUNT(DISTINCT ent.name) AS total_number_of_audits,
+            COUNT(DISTINCT idn.name) AS total_number_of_identification_investigations
+        FROM `tabCadastral Parcel` cp
+        LEFT JOIN `tabEnterprise` ent
+            ON ent.cadastral_parent = cp.name
+        LEFT JOIN `tabEnterprise Identification` idn
+            ON idn.cadastral_parent = cp.name
+        WHERE cp.name IN %(ids)s
+        GROUP BY cp.name
+        """,
+        {"ids": id_tuple},
+        as_dict=True,
     )
 
-    # -----------------------------
-    # APPLY FILTERS USING DATAFRAME
-    # -----------------------------
-    df = parcels_df.copy()
+    combined_map = {
+        row["parcel_id"]: row for row in combined
+    }
 
-    # REGION
-    if filters.get("region"):
-        df = df[df["region"] == filters["region"]]
+    for row in parcels:
+        cid = row["name"]
 
-    # MUNICIPALITY
-    if filters.get("municipalities"):
-        df = df[df["municipality"] == filters["municipalities"]]
+        stats = combined_map.get(cid, {
+            "total_number_of_audits": 0,
+            "total_number_of_identification_investigations": 0
+        })
 
-    # SECTION
-    if filters.get("sections"):
-        df = df[df["section"] == filters["sections"]]
-
-    # LOT
-    if filters.get("lot"):
-        df = df[df["cadastral_parcel"] == filters["lot"]]
-
-    # ILOT 
-    if filters.get("ilot"):
-        df = df[df["section"] == filters["ilot"]]
-
-    # SAID
-    if filters.get("said"):
-        df = df[df["said"] == filters["said"]]
-
-    if filters.get("creationStartDate") and filters.get("creationEndDate"):
-        start = pd.to_datetime(filters["creationStartDate"])
-        end = pd.to_datetime(filters["creationEndDate"])
-        df = df[(df["creation"] >= start) & (df["creation"] <= end)]
-
-    if filters.get("modificationStartDate") and filters.get("modificationEndDate"):
-        start = pd.to_datetime(filters["modificationStartDate"])
-        end = pd.to_datetime(filters["modificationEndDate"])
-        df = df[(df["modified"] >= start) & (df["modified"] <= end)]
-
-    total = len(df)
-
-    audits_count = (
-        enterprise_df.groupby("cadastral_parent")["ent_name"]
-        .nunique()
-        .reset_index()
-        .rename(columns={"ent_name": "total_number_of_audits"})
-    )
-
-    df = df.merge(
-        audits_count, how="left",
-        left_on="name", right_on="cadastral_parent"
-    ).drop(columns=["cadastral_parent"])
-
-    df["total_number_of_audits"] = df["total_number_of_audits"].fillna(0).astype(int)
-
-    idn_count = (
-        idn_df.groupby("cadastral_parent")["idn_name"]
-        .nunique()
-        .reset_index()
-        .rename(columns={"idn_name": "total_number_of_identification_investigations"})
-    )
-
-    df = df.merge(
-        idn_count, how="left",
-        left_on="name", right_on="cadastral_parent"
-    ).drop(columns=["cadastral_parent"])
-
-    df["total_number_of_identification_investigations"] = (
-        df["total_number_of_identification_investigations"].fillna(0).astype(int)
-    )
-
-    paginated_df = df.iloc[offset : offset + page_size]
+        row["is_absence"] = row.pop("is_absence_of_economic_activity")
+        row["total_number_of_audits"] = stats["total_number_of_audits"]
+        row["total_number_of_identification_investigations"] = stats["total_number_of_identification_investigations"]
 
     return {
-        "data": paginated_df.to_dict(orient="records"),
+        "data": parcels,
         "total": total,
         "page": page,
         "page_size": page_size,
         "total_pages": -(-total // page_size),
     }
+
 
 
 @frappe.whitelist()
@@ -238,11 +251,21 @@ def get_enterprise(filters=None, page=1, page_size=20):
         conditions.append("tcp.municipality = %(municipality)s")
         values["municipality"] = filters.get("municipalities")
 
-    if filters.get("sections"):
+    if filters.get("sections") and isinstance(filters.get("sections"), list):
+        sections = tuple(filters["sections"])
+        if sections:
+            conditions.append("tcp.section IN %(sections)s")
+            values["sections"] = sections
+    elif filters.get("sections"):
         conditions.append("tcp.section = %(sections)s")
         values["sections"] = filters.get("sections")
 
-    if filters.get("lot"):
+    if filters.get("lot") and isinstance(filters.get("lot"), list):
+        lots = tuple(filters["lot"])
+        if lots:
+            conditions.append("tcp.lots IN %(lots)s")
+            values["lots"] = lots
+    elif filters.get("lot"):
         conditions.append("tcp.lots = %(lots)s")
         values["lots"] = filters.get("lot")
 
@@ -389,11 +412,21 @@ def get_legal_form(filters=None):
         conditions.append("tcp.municipality = %(municipality)s")
         values["municipality"] = filters.get("municipalities")
 
-    if filters.get("sections"):
+    if filters.get("sections") and isinstance(filters.get("sections"), list):
+        sections = tuple(filters["sections"])
+        if sections:
+            conditions.append("tcp.section IN %(sections)s")
+            values["sections"] = sections
+    elif filters.get("sections"):
         conditions.append("tcp.section = %(sections)s")
         values["sections"] = filters.get("sections")
 
-    if filters.get("lot"):
+    if filters.get("lot") and isinstance(filters.get("lot"), list):
+        lots = tuple(filters["lot"])
+        if lots:
+            conditions.append("tcp.lots IN %(lots)s")
+            values["lots"] = lots
+    elif filters.get("lot"):
         conditions.append("tcp.lots = %(lots)s")
         values["lots"] = filters.get("lot")
 
@@ -458,11 +491,21 @@ def get_main_activity(filters=None):
         conditions.append("tcp.municipality = %(municipality)s")
         values["municipality"] = filters.get("municipalities")
 
-    if filters.get("sections"):
+    if filters.get("sections") and isinstance(filters.get("sections"), list):
+        sections = tuple(filters["sections"])
+        if sections:
+            conditions.append("tcp.section IN %(sections)s")
+            values["sections"] = sections
+    elif filters.get("sections"):
         conditions.append("tcp.section = %(sections)s")
         values["sections"] = filters.get("sections")
 
-    if filters.get("lot"):
+    if filters.get("lot") and isinstance(filters.get("lot"), list):
+        lots = tuple(filters["lot"])
+        if lots:
+            conditions.append("tcp.lots IN %(lots)s")
+            values["lots"] = lots
+    elif filters.get("lot"):
         conditions.append("tcp.lots = %(lots)s")
         values["lots"] = filters.get("lot")
 
@@ -526,11 +569,21 @@ def get_name_or_business_name(filters=None):
         conditions.append("tcp.municipality = %(municipality)s")
         values["municipality"] = filters.get("municipalities")
 
-    if filters.get("sections"):
+    if filters.get("sections") and isinstance(filters.get("sections"), list):
+        sections = tuple(filters["sections"])
+        if sections:
+            conditions.append("tcp.section IN %(sections)s")
+            values["sections"] = sections
+    elif filters.get("sections"):
         conditions.append("tcp.section = %(sections)s")
         values["sections"] = filters.get("sections")
 
-    if filters.get("lot"):
+    if filters.get("lot") and isinstance(filters.get("lot"), list):
+        lots = tuple(filters["lot"])
+        if lots:
+            conditions.append("tcp.lots IN %(lots)s")
+            values["lots"] = lots
+    elif filters.get("lot"):
         conditions.append("tcp.lots = %(lots)s")
         values["lots"] = filters.get("lot")
 
