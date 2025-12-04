@@ -29,18 +29,32 @@ def get_lots_by_region(region=None, municipality=None, sections=None):
 
 
 @frappe.whitelist()
-def get_ilots_by_region(region=None, municipality=None, sections=None, lots=None):
+def get_ilots_by_region(region=None, municipality=None):
     frappe.flags.ignore_csrf = True
-    args = frappe.local.form_dict
-    sections = frappe.db.sql(f"""
-       SELECT distinct ilots from `tabCadastral Parcel`
-        where region = '{args.get('region')}'
-        and municipality = '{args.get('municipality')}'
-        and section = '{args.get('section')}'
-        and lots = '{args.get('lot')}'
-        """, as_dict=True)
-    
-    return {"data": [data['ilots'] for data in sections if data['ilots']]}
+
+    sections = frappe.request.args.getlist("section")
+    lots = frappe.request.args.getlist("lot")
+
+    query = """
+        SELECT DISTINCT ilots 
+        FROM `tabCadastral Parcel`
+        WHERE region = %s
+        AND municipality = %s
+    """
+
+    values = [region, municipality]
+
+    if sections:
+        query += " AND section IN (%s)" % ", ".join(["%s"] * len(sections))
+        values.extend(sections)
+
+    if lots:
+        query += " AND lots IN (%s)" % ", ".join(["%s"] * len(lots))
+        values.extend(lots)
+
+    rows = frappe.db.sql(query, values, as_dict=True)
+
+    return {"data": [r["ilots"] for r in rows if r["ilots"]]}
 
 @frappe.whitelist()
 def get_said_by_region():
@@ -65,7 +79,12 @@ def get_said_by_region():
         conditions.append("lots = %(lots)s")
         values["lots"] = filters.get("lot")
 
-    if filters.get("ilot"):
+    if filters.get("ilot") and isinstance(filters.get("ilot"), list):
+        ilots = tuple(filters["ilot"])
+        if ilots:
+            conditions.append("ilots IN %(ilots)s")
+            values["ilots"] = ilots
+    elif filters.get("ilot"):
         conditions.append("ilots = %(ilots)s")
         values["ilots"] = filters.get("ilot")
 
@@ -124,8 +143,13 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
         conditions.append("lots = %(lot)s")
         values["lot"] = filters["lot"]
 
-    if filters.get("ilot"):
-        conditions.append("ilots = %(ilot)s") 
+    if filters.get("ilot") and isinstance(filters.get("ilot"), list):
+        ilots = tuple(filters["ilot"])
+        if ilots:
+            conditions.append("ilots IN %(ilot)s")
+            values["ilot"] = ilots
+    elif filters.get("ilot"):
+        conditions.append("ilots = %(ilot)s")
         values["ilot"] = filters["ilot"]
 
     if filters.get("said"):
@@ -269,7 +293,12 @@ def get_enterprise(filters=None, page=1, page_size=20):
         conditions.append("tcp.lots = %(lots)s")
         values["lots"] = filters.get("lot")
 
-    if filters.get("ilot"):
+    if filters.get("ilot") and isinstance(filters.get("ilot"), list):
+        ilots = tuple(filters["ilot"])
+        if ilots:
+            conditions.append("tcp.ilots IN %(ilots)s")
+            values["ilots"] = ilots
+    elif filters.get("ilot"):
         conditions.append("tcp.ilots = %(ilots)s")
         values["ilots"] = filters.get("ilot")
 
@@ -331,7 +360,6 @@ def get_enterprise(filters=None, page=1, page_size=20):
     """
 
     data = frappe.db.sql(data_query, values, as_dict=True)
-    print("Length of data: ", len(data))
 
     return {
         "data": data,
@@ -430,7 +458,12 @@ def get_legal_form(filters=None):
         conditions.append("tcp.lots = %(lots)s")
         values["lots"] = filters.get("lot")
 
-    if filters.get("ilot"):
+    if filters.get("ilot") and isinstance(filters.get("ilot"), list):
+        ilots = tuple(filters["ilot"])
+        if ilots:
+            conditions.append("tcp.ilots IN %(ilots)s")
+            values["ilots"] = ilots
+    elif filters.get("ilot"):
         conditions.append("tcp.ilots = %(ilots)s")
         values["ilots"] = filters.get("ilot")
 
@@ -509,7 +542,12 @@ def get_main_activity(filters=None):
         conditions.append("tcp.lots = %(lots)s")
         values["lots"] = filters.get("lot")
 
-    if filters.get("ilot"):
+    if filters.get("ilot") and isinstance(filters.get("ilot"), list):
+        ilots = tuple(filters["ilot"])
+        if ilots:
+            conditions.append("tcp.ilots IN %(ilots)s")
+            values["ilots"] = ilots
+    elif filters.get("ilot"):
         conditions.append("tcp.ilots = %(ilots)s")
         values["ilots"] = filters.get("ilot")
 
@@ -587,7 +625,12 @@ def get_name_or_business_name(filters=None):
         conditions.append("tcp.lots = %(lots)s")
         values["lots"] = filters.get("lot")
 
-    if filters.get("ilot"):
+    if filters.get("ilot") and isinstance(filters.get("ilot"), list):
+        ilots = tuple(filters["ilot"])
+        if ilots:
+            conditions.append("tcp.ilots IN %(ilots)s")
+            values["ilots"] = ilots
+    elif filters.get("ilot"):
         conditions.append("tcp.ilots = %(ilots)s")
         values["ilots"] = filters.get("ilot")
 
