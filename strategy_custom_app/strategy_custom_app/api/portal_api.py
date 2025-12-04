@@ -707,3 +707,11 @@ def get_linked_enterprise_identification_of_cp(filters):
         """, as_dict=True)
 
     return enterprise_identifications
+
+@frappe.whitelist()
+def get_user_language(username):
+    if not username:
+        return None
+
+    user = frappe.db.get_value("User", {"username": username}, "language")
+    return user or None
