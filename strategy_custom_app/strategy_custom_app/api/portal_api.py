@@ -15,17 +15,26 @@ def get_sections_by_region(region=None, municipality=None):
 
 
 @frappe.whitelist()
-def get_lots_by_region(region=None, municipality=None, sections=None):
+def get_lots_by_region(region=None, municipality=None):
     frappe.flags.ignore_csrf = True
-    args = frappe.local.form_dict
-    sections = frappe.db.sql(f"""
-       SELECT distinct lots from `tabCadastral Parcel`
-        where region = '{args.get('region')}'
-        and municipality = '{args.get('municipality')}'
-        and section = '{args.get('section')}'
-        """, as_dict=True)
     
-    return {"data": [data['lots'] for data in sections if data['lots']]}
+    sections = frappe.request.args.getlist("section")
+
+    query = """
+        SELECT DISTINCT lots
+        FROM `tabCadastral Parcel`
+        WHERE region = %s
+        AND municipality = %s
+    """
+    values = [region, municipality]
+
+    if sections and "ALL" not in sections:
+        query += " AND section IN (%s)" % ", ".join(["%s"] * len(sections))
+        values.extend(sections)
+
+    rows = frappe.db.sql(query, values, as_dict=True)
+    return {"data": [r["lots"] for r in rows if r["lots"]]}
+
 
 
 @frappe.whitelist()
@@ -35,8 +44,13 @@ def get_ilots_by_region(region=None, municipality=None):
     sections = frappe.request.args.getlist("section")
     lots = frappe.request.args.getlist("lot")
 
+    if "ALL" in sections:
+        sections = []
+    if "ALL" in lots:
+        lots = []
+
     query = """
-        SELECT DISTINCT ilots 
+        SELECT DISTINCT ilots
         FROM `tabCadastral Parcel`
         WHERE region = %s
         AND municipality = %s
@@ -125,33 +139,37 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
         conditions.append("municipality = %(municipality)s")
         values["municipality"] = filters["municipalities"]
 
-    if filters.get("sections") and isinstance(filters.get("sections"), list):
-        sections = tuple(filters["sections"])
-        if sections:
+    # Handle sections filter: Ignore if "ALL"
+    if filters.get("sections") and filters["sections"] != "ALL":
+        if isinstance(filters["sections"], list):
+            sections = tuple(filters["sections"])
             conditions.append("section IN %(sections)s")
             values["sections"] = sections
-    elif filters.get("sections"):
-        conditions.append("section = %(sections)s")
-        values["sections"] = filters["sections"]
+        else:
+            conditions.append("section = %(sections)s")
+            values["sections"] = filters["sections"]
 
-    if filters.get("lot") and isinstance(filters.get("lot"), list):
-        lots = tuple(filters["lot"])
-        if lots:
+    # Handle lot filter: Ignore if "ALL"
+    if filters.get("lot") and filters["lot"] != "ALL":
+        if isinstance(filters["lot"], list):
+            lots = tuple(filters["lot"])
             conditions.append("lots IN %(lot)s")
             values["lot"] = lots
-    elif filters.get("lot"):
-        conditions.append("lots = %(lot)s")
-        values["lot"] = filters["lot"]
+        else:
+            conditions.append("lots = %(lot)s")
+            values["lot"] = filters["lot"]
 
-    if filters.get("ilot") and isinstance(filters.get("ilot"), list):
-        ilots = tuple(filters["ilot"])
-        if ilots:
+    # Handle ilot filter: Ignore if "ALL"
+    if filters.get("ilot") and filters["ilot"] != "ALL":
+        if isinstance(filters["ilot"], list):
+            ilots = tuple(filters["ilot"])
             conditions.append("ilots IN %(ilot)s")
             values["ilot"] = ilots
-    elif filters.get("ilot"):
-        conditions.append("ilots = %(ilot)s")
-        values["ilot"] = filters["ilot"]
+        else:
+            conditions.append("ilots = %(ilot)s")
+            values["ilot"] = filters["ilot"]
 
+    # Handle other filters
     if filters.get("said"):
         conditions.append("said = %(said)s")
         values["said"] = filters["said"]
@@ -168,6 +186,7 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
 
     where_clause = " AND ".join(conditions) if conditions else "1=1"
 
+    # ---- Query total count ----
     total = frappe.db.sql(
         f"""SELECT COUNT(*) AS total
             FROM `tabCadastral Parcel`
@@ -176,12 +195,13 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
         as_dict=True,
     )[0].total
 
+    # ---- Query paginated data ----
     parcels = frappe.db.sql(
         f"""
         SELECT 
             name, status, section, cadastral_parcel,
             cadastral_parcel_address, region, municipality,
-            said, is_absence_of_economic_activity
+            said, is_absence_of_economic_activity, ilots
         FROM `tabCadastral Parcel`
         WHERE {where_clause}
         LIMIT {page_size} OFFSET {offset}
@@ -203,6 +223,7 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
 
     id_tuple = tuple(parcel_ids)
 
+    # ---- Join with related data ----
     combined = frappe.db.sql(
         """
         SELECT 
@@ -237,6 +258,9 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
         row["total_number_of_audits"] = stats["total_number_of_audits"]
         row["total_number_of_identification_investigations"] = stats["total_number_of_identification_investigations"]
 
+        # Safely handle 'ilots' if the column is missing in the row
+        row["ilots"] = row.get("ilots", [])
+
     return {
         "data": parcels,
         "total": total,
@@ -244,7 +268,6 @@ def get_cadastral_parcels(filters=None, page=1, page_size=20):
         "page_size": page_size,
         "total_pages": -(-total // page_size),
     }
-
 
 
 @frappe.whitelist()
