@@ -45,26 +45,42 @@ body {
 }
 
 .marker-details-content {
-    overflow-y: auto;
+    overflow: hidden;
     max-height: calc(100vh - 205px);
-    padding-bottom: 50px;
+    display: flex;
+    flex-direction: column;
 }
 
-/* Scrollbar styling for marker details */
-.marker-details-content::-webkit-scrollbar {
+/* Fixed Header Section - Non-scrollable */
+.detail-fixed-header {
+    flex-shrink: 0;
+    background: #fff;
+}
+
+/* Scrollable Body Section */
+.detail-scrollable-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: calc(100vh - 500px);
+    min-height: 0;
+}
+
+/* Scrollbar styling for scrollable body */
+.detail-scrollable-body::-webkit-scrollbar {
     width: 6px;
 }
 
-.marker-details-content::-webkit-scrollbar-track {
+.detail-scrollable-body::-webkit-scrollbar-track {
     background: #f5f5f5;
 }
 
-.marker-details-content::-webkit-scrollbar-thumb {
+.detail-scrollable-body::-webkit-scrollbar-thumb {
     background: #ccc;
     border-radius: 3px;
 }
 
-.marker-details-content::-webkit-scrollbar-thumb:hover {
+.detail-scrollable-body::-webkit-scrollbar-thumb:hover {
     background: #aaa;
 }
 

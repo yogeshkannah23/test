@@ -141,6 +141,72 @@ def enterprise_with_cadastrals(doctype, fields=None, filters=None):
 
 
 def get_documents_with_cadastrals(doctype_name, fields, filters):
+    ent_filter=[]
+    cas_filter=[]
+    
+    if filters!=None:
+        filters = json.loads(filters)
+        for f in filters:
+            if f[0] == 'Cadastral Parcel':
+                cas_filter.append(f[1:])
+            else:
+                ent_filter.append(f[1:])
+    
+    match_parcels=frappe.get_list('Cadastral Parcel',fields=fields,filters=cas_filter)
+    parcel_map = {p['name']: p for p in match_parcels}
+    name_list = list(parcel_map.keys())
+    if name_list:
+        ent_filter.append(["cadastral_parent", "in", name_list])
+    match_enterprise_data=frappe.get_list(doctype_name,fields=fields,filters=ent_filter)
+
+    for enterprise in match_enterprise_data:
+        cadastral_name = enterprise.get("cadastral_parent")
+        enterprise["cadastral_parent_details"] = parcel_map.get(cadastral_name)
+
+    return match_enterprise_data
+
+
+@frappe.whitelist(allow_guest=True)
+def enterprise_with_cadastrals_v2(doctype, fields=None, filters=None):
+    """
+    Optimized Custom API to get enterprise with cadastrals.
+
+    Args:
+        doctype (str): The target DocType.
+        detail (dict): The detail for the new document.
+
+    Returns:
+        dict: The newly created document.
+    """
+
+    method = frappe.local.request.method.upper()
+    if method.upper() == "GET":
+        return get_documents_with_cadastrals_v2(doctype, fields, filters)
+    
+
+def get_documents_with_cadastrals_v2(doctype_name, fields, filters):
+    user = frappe.session.user
+
+    parcels_data = frappe.db.sql("""
+    SELECT name FROM `tabCadastral Parcel`
+    """, as_list=True)
+
+    parcels_df = pd.DataFrame(parcels_data, columns=["parcel"])
+
+    if user == "Administrator":
+        allowed_parcels = set(parcels_df["parcel"])
+    else:
+        email_parcels = frappe.db.sql("""
+            SELECT parent FROM `tabCadastral Emails`
+            WHERE email = %s
+        """, (user,), as_list=True)
+
+        email_df = pd.DataFrame(email_parcels, columns=["parcel"])
+        allowed_parcels = set(email_df["parcel"])
+
+    if not allowed_parcels:
+        return []
+    
     ent_filter, cas_filter = [], []
     if filters:
         for f in json.loads(filters):
@@ -156,10 +222,10 @@ def get_documents_with_cadastrals(doctype_name, fields, filters):
 
     if fields == ["*"]:
         ent_sql = ", ".join([f"e.`{c}`" for c in ent_cols])
-        cp_sql  = ", ".join([f"cp.`{c}` AS cp_{c}" for c in cp_cols])
+        cp_sql = ", ".join([f"cp.`{c}` AS cp_{c}" for c in cp_cols])
     else:
         ent_sql = ", ".join([f"e.`{f}`" for f in fields if f in ent_cols]) or "e.name"
-        cp_sql  = ", ".join([f"cp.`{f}` AS cp_{f}" for f in fields if f in cp_cols])
+        cp_sql = ", ".join([f"cp.`{f}` AS cp_{f}" for f in fields if f in cp_cols])
 
     select_sql = f"{ent_sql}, {cp_sql}" if cp_sql else ent_sql
 
@@ -180,23 +246,36 @@ def get_documents_with_cadastrals(doctype_name, fields, filters):
         return " AND ".join(clauses) or "1=1", params
 
     ent_where, ent_params = build_where("e.", ent_filter)
-    cas_where, cas_params = build_where("",   cas_filter)
+    cas_where, cas_params = build_where("", cas_filter)
+
+    allowed_placeholders = ", ".join(["%s"] * len(allowed_parcels))
+    parcel_filter_sql = f"cp.name IN ({allowed_placeholders})"
+    parcel_filter_params = list(allowed_parcels)
 
     sql = f"""
         SELECT {select_sql}
         FROM `tab{doctype_name}` e
         LEFT JOIN `tabCadastral Parcel` cp ON cp.name = e.cadastral_parent
         WHERE {ent_where}
-        AND cp.name IN (SELECT name FROM `tabCadastral Parcel` WHERE {cas_where})
+        AND cp.name IN (
+            SELECT name FROM `tabCadastral Parcel`
+            WHERE {cas_where}
+        )
+        AND {parcel_filter_sql}
     """
 
-    rows = frappe.db.sql(sql, tuple(ent_params + cas_params), as_dict=True)
+    params = tuple(ent_params + cas_params + parcel_filter_params)
+
+    rows = frappe.db.sql(sql, params, as_dict=True)
 
     result = []
     for r in rows:
         ent, cp = {}, {}
         for k, v in r.items():
-            (cp if k.startswith("cp_") else ent)[k[3:] if k.startswith("cp_") else k] = v
+            if k.startswith("cp_"):
+                cp[k[3:]] = v
+            else:
+                ent[k] = v
         if cp:
             ent["cadastral_parent_details"] = cp
         result.append(ent)
