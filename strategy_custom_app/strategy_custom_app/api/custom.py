@@ -141,30 +141,67 @@ def enterprise_with_cadastrals(doctype, fields=None, filters=None):
 
 
 def get_documents_with_cadastrals(doctype_name, fields, filters):
-    ent_filter=[]
-    cas_filter=[]
-    
-    if filters!=None:
-        filters = json.loads(filters)
-        for f in filters:
-            if f[0] == 'Cadastral Parcel':
-                cas_filter.append(f[1:])
+    ent_filter, cas_filter = [], []
+    if filters:
+        for f in json.loads(filters):
+            (cas_filter if f[0] == "Cadastral Parcel" else ent_filter).append(f[1:])
+
+    if not fields:
+        fields = ["*"]
+    else:
+        fields = json.loads(fields) if isinstance(fields, str) else fields
+
+    ent_cols = frappe.db.get_table_columns(doctype_name)
+    cp_cols = frappe.db.get_table_columns("Cadastral Parcel")
+
+    if fields == ["*"]:
+        ent_sql = ", ".join([f"e.`{c}`" for c in ent_cols])
+        cp_sql  = ", ".join([f"cp.`{c}` AS cp_{c}" for c in cp_cols])
+    else:
+        ent_sql = ", ".join([f"e.`{f}`" for f in fields if f in ent_cols]) or "e.name"
+        cp_sql  = ", ".join([f"cp.`{f}` AS cp_{f}" for f in fields if f in cp_cols])
+
+    select_sql = f"{ent_sql}, {cp_sql}" if cp_sql else ent_sql
+
+    def build_where(prefix, flist):
+        clauses, params = [], []
+        for field, op, val in flist:
+            op_low = op.lower()
+            if op_low == "in":
+                placeholders = ", ".join(["%s"] * len(val))
+                clauses.append(f"{prefix}`{field}` IN ({placeholders})")
+                params.extend(val)
+            elif op_low == "between":
+                clauses.append(f"{prefix}`{field}` BETWEEN %s AND %s")
+                params.extend(val)
             else:
-                ent_filter.append(f[1:])
-    
-    match_parcels=frappe.get_list('Cadastral Parcel',fields=fields,filters=cas_filter)
-    parcel_map = {p['name']: p for p in match_parcels}
-    name_list = list(parcel_map.keys())
-    if name_list:
-        ent_filter.append(["cadastral_parent", "in", name_list])
-    match_enterprise_data=frappe.get_list(doctype_name,fields=fields,filters=ent_filter)
+                clauses.append(f"{prefix}`{field}` {op} %s")
+                params.append(val)
+        return " AND ".join(clauses) or "1=1", params
 
-    for enterprise in match_enterprise_data:
-        cadastral_name = enterprise.get("cadastral_parent")
-        enterprise["cadastral_parent_details"] = parcel_map.get(cadastral_name)
+    ent_where, ent_params = build_where("e.", ent_filter)
+    cas_where, cas_params = build_where("",   cas_filter)
 
-    return match_enterprise_data
+    sql = f"""
+        SELECT {select_sql}
+        FROM `tab{doctype_name}` e
+        LEFT JOIN `tabCadastral Parcel` cp ON cp.name = e.cadastral_parent
+        WHERE {ent_where}
+        AND cp.name IN (SELECT name FROM `tabCadastral Parcel` WHERE {cas_where})
+    """
 
+    rows = frappe.db.sql(sql, tuple(ent_params + cas_params), as_dict=True)
+
+    result = []
+    for r in rows:
+        ent, cp = {}, {}
+        for k, v in r.items():
+            (cp if k.startswith("cp_") else ent)[k[3:] if k.startswith("cp_") else k] = v
+        if cp:
+            ent["cadastral_parent_details"] = cp
+        result.append(ent)
+
+    return result
 
 
 @frappe.whitelist()
