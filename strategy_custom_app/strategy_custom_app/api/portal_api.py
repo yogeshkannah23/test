@@ -738,3 +738,68 @@ def get_user_language(username):
 
     user = frappe.db.get_value("User", {"username": username}, "language")
     return user or None
+
+
+@frappe.whitelist()
+def get_enterprise_markers(parcel_id=None):
+
+    if not parcel_id:
+        frappe.msgprint(_("Please select a Cadastral Parcel."))
+        return []
+
+    try:
+        parcel_id = json.loads(parcel_id)
+    except:
+        pass
+
+    query = """
+        SELECT
+            cp.name,
+            e.name as ent_name,
+            cp.latitude,
+            cp.longitude,
+            e.status as status_ent,
+            e.taxpayer_type as tax_payer,
+            cp.cadastral_parcel_number
+        FROM `tabCadastral Parcel` cp
+        INNER JOIN `tabEnterprise` e ON cp.name = e.cadastral_parent
+        WHERE cp.name = %(parcel)s
+    """
+
+    results = frappe.db.sql(query, {"parcel": parcel_id}, as_dict=True)
+
+    return results or []
+
+
+@frappe.whitelist()
+def get_enterprise_identification_markers(parcel_id=None):
+    """
+    Get Enterprise Identification markers for a specific cadastral parcel
+    """
+
+    if not parcel_id:
+        frappe.msgprint(_("Please select a Cadastral Parcel."))
+        return []
+
+    # If parcel_id comes as JSON, decode it
+    try:
+        parcel_id = json.loads(parcel_id)
+    except:
+        pass
+
+    query = """
+        SELECT
+            cp.name,
+            ei.name as ent_idn_name,
+            ei.status,
+            cp.latitude,
+            cp.longitude,
+            cp.cadastral_parcel_number
+        FROM `tabCadastral Parcel` cp
+        INNER JOIN `tabEnterprise Identification` ei ON cp.name = ei.cadastral_parent
+        WHERE cp.name = %(parcel_id)s
+    """
+
+    results = frappe.db.sql(query, {"parcel_id": parcel_id}, as_dict=True)
+
+    return results or []
