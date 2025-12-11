@@ -39,6 +39,9 @@ frappe.pages['thematic-map'].on_page_load = function (wrapper) {
             start_date: null,
             end_date: null
         };
+
+        this.filterState.allParcelsSelected = false;
+        this.full_parcels = [];
  
  
         this.full_section = [];
@@ -1743,41 +1746,46 @@ renderEnterpriseMarkers(parcels) {
  
  
     initParcelFilter() {
-        const multiSelectParcel = this.root_element.querySelector('#multiSelectParcel');
-        if (multiSelectParcel) {
-            multiSelectParcel.addEventListener('change', (e) => {
-                const value = e.target.value;
+    const multiSelectParcel = this.root_element.querySelector('#multiSelectParcel');
+    if (multiSelectParcel) {
+        multiSelectParcel.addEventListener('change', (e) => {
+            const value = e.target.value;
+
+            if (value === "all_parcels") {
+                // EXACT SAME BEHAVIOR AS "ALL SECTIONS"
+                this.filterState.parcels = [...this.full_parcels]; // Add ALL parcels to filter
+                this.renderSelectedItems("#multiselect-parcel-container", this.filterState.parcels);
+
+                // Optional: zoom out a bit to show context
+                this.map.flyTo(this.map.getCenter(), 16, { animate: true, duration: 1 });
+
+            } else if (value) {
+                // Normal individual parcel
                 const parts = value.split(':');
                 const mun = parts[0];
                 const sec = parts[1];
                 const par = parts[2];
- 
- 
-                if (value && !this.filterState.parcels.includes(value)) {
+
+                if (!this.filterState.parcels.includes(value)) {
                     this.filterState.parcels.push(value);
                     this.renderSelectedItems("#multiselect-parcel-container", this.filterState.parcels);
- 
- 
-                    let municipality = mun;
-                    let section = sec;
- 
- 
-                    if (municipality && section) {
-                        if (this.filterState.parcels.length === 1) {
-                            let parcel = par;
-                            let parcelData = this.cacheStore.parcels[section][parcel];
-                            if (parcelData) {
-                                this.map.flyTo([parcelData.lat, parcelData.lng], 21, { animate: true, duration: 1.5 });
-                            }
-                        } else {
-                            this.map.flyTo(this.map.getCenter(), 17, { animate: true, duration: 1 });
-                        }
-                    }
                 }
-                e.target.value = "";
-            });
-        }
+
+                // Zoom to first selected parcel
+                if (this.filterState.parcels.length === 1) {
+                    const parcelData = this.cacheStore.parcels[sec]?.[par];
+                    if (parcelData) {
+                        this.map.flyTo([parcelData.lat, parcelData.lng], 21, { animate: true, duration: 1.5 });
+                    }
+                } else {
+                    this.map.flyTo(this.map.getCenter(), 17, { animate: true, duration: 1 });
+                }
+            }
+
+            e.target.value = ""; // Reset dropdown
+        });
     }
+}
  
  
     initParcelStatusFilter() {
@@ -2036,73 +2044,69 @@ renderEnterpriseMarkers(parcels) {
  
  
     initParcelRefreshButton() {
-        const refreshParcelButton = this.root_element.querySelector('#refreshParcelButton');
-        if (refreshParcelButton) {
-            refreshParcelButton.addEventListener('click', () => {
-                refreshParcelButton.style.display = 'none';
-                const selectBoxParcel = this.root_element.querySelectorAll('.select-box')[1];
-                const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
-                    <span class="sr-only">Loading...</span>
-                </div>`;
-                selectBoxParcel.insertAdjacentHTML('beforeend', loaderHTML);
- 
- 
-                let selectedValues = [];
-                this.root_element.querySelectorAll('#multiselect-section-container .selected-item a').forEach(item => {
-                    selectedValues.push(item.dataset.value);
-                });
- 
- 
-                let tablebody = `<option value="">Select Parcel</option>`;
-                let completedCalls = 0;
- 
- 
-                if (selectedValues.length > 0) {
-                    selectedValues.forEach(sectionValue => {
-                        const parts = sectionValue.split(':');
-                        const municipality = parts[0];
-                        const section = parts[1];
- 
- 
-                        frappe.call({
-                            method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcel_based_on_section',
-                            args: { municipality: municipality, section: section },
-                            callback: (r) => {
-                                if (r.message) {
-                                    r.message.forEach(item => {
-                                        tablebody += `<option value="${municipality}:${section}:${item}">${section}: ${item}</option>`;
-                                    });
-                                }
-                                completedCalls++;
- 
- 
-                                if (completedCalls === selectedValues.length) {
-                                    const selectElement = this.root_element.querySelector('#multiSelectParcel');
-                                    if (selectElement) selectElement.innerHTML = tablebody;
- 
- 
-                                    refreshParcelButton.style.display = 'block';
-                                    const loader = selectBoxParcel.querySelector('.spinner-border');
-                                    if (loader) loader.remove();
-                                }
-                            }
-                        });
-                    });
-                } else {
-                    const selectElement = this.root_element.querySelector('#multiSelectParcel');
-                    if (selectElement) selectElement.innerHTML = tablebody;
- 
- 
-                    refreshParcelButton.style.display = 'block';
-                    const loader = selectBoxParcel.querySelector('.spinner-border');
-                    if (loader) loader.remove();
- 
- 
-                    frappe.msgprint('Please select sections first');
-                }
+    const refreshParcelButton = this.root_element.querySelector('#refreshParcelButton');
+    if (refreshParcelButton) {
+        refreshParcelButton.addEventListener('click', () => {
+            refreshParcelButton.style.display = 'none';
+            const selectBoxParcel = this.root_element.querySelectorAll('.select-box')[1];
+            const loaderHTML = `<div class="spinner-border text-primary ms-2" role="status" style="width: 1.2rem; height: 1.2rem;">
+                <span class="sr-only">Loading...</span>
+            </div>`;
+            selectBoxParcel.insertAdjacentHTML('beforeend', loaderHTML);
+
+            let selectedValues = [];
+            this.root_element.querySelectorAll('#multiselect-section-container .selected-item a').forEach(item => {
+                selectedValues.push(item.dataset.value);
             });
-        }
+
+            // Start with "All Parcels" + default option
+            let tablebody = `<option value="">Select Parcel</option><option value="all_parcels">All Parcels</option>`;
+            let completedCalls = 0;
+            this.full_parcels = []; // We'll store all parcel keys here
+
+            if (selectedValues.length > 0) {
+                selectedValues.forEach(sectionValue => {
+                    const parts = sectionValue.split(':');
+                    const municipality = parts[0];
+                    const section = parts[1];
+
+                    frappe.call({
+                        method: 'strategy_custom_app.strategy_custom_app.doctype.cadastral_parcel.cadastral_parcel.get_parcel_based_on_section',
+                        args: { municipality: municipality, section: section },
+                        callback: (r) => {
+                            if (r.message) {
+                                r.message.forEach(item => {
+                                    const fullValue = `${municipality}:${section}:${item}`;
+                                    tablebody += `<option value="${fullValue}">${section}: ${item}</option>`;
+                                    this.full_parcels.push(fullValue); // Collect all for "All Parcels"
+                                });
+                            }
+                            completedCalls++;
+
+                            if (completedCalls === selectedValues.length) {
+                                const selectElement = this.root_element.querySelector('#multiSelectParcel');
+                                if (selectElement) selectElement.innerHTML = tablebody;
+
+                                refreshParcelButton.style.display = 'block';
+                                const loader = selectBoxParcel.querySelector('.spinner-border');
+                                if (loader) loader.remove();
+                            }
+                        }
+                    });
+                });
+            } else {
+                const selectElement = this.root_element.querySelector('#multiSelectParcel');
+                if (selectElement) selectElement.innerHTML = tablebody;
+
+                refreshParcelButton.style.display = 'block';
+                const loader = selectBoxParcel.querySelector('.spinner-border');
+                if (loader) loader.remove();
+
+                frappe.msgprint('Please select sections first');
+            }
+        });
     }
+}
  
  
     initApplyResetButtons() {
